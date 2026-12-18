@@ -1,4 +1,4 @@
-# PFARS BLS field reference
+# Pocket Pro
 
 Static, offline single-page app for a New Jersey EMT-B. Clinical text is the EMT/BLS portion of the NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025. This is a reference aid. PFARS SOP and medical command govern.
 

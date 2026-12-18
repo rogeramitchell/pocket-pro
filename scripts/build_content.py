@@ -87,7 +87,7 @@ def main() -> None:
 
     bundle = {
         "meta": {
-            "app": "PFARS BLS field reference",
+            "app": "Pocket Pro",
             "protocolEdition": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025",
             "builtFrom": "content/source",
         },
