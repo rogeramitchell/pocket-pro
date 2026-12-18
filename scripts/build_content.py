@@ -30,7 +30,7 @@ def load(name: str):
 
 def main() -> None:
     protocols = load("protocols.json")
-    tiles = load("tiles.json")
+    categories = load("categories.json")
     meds = load("bls-medications.json")
     medications = load("medications.json")
     conditions = load("conditions.json")
@@ -41,10 +41,22 @@ def main() -> None:
     protocol_ids = {item["id"] for item in protocols["protocols"]}
     med_ids = {item["id"] for item in meds["medications"]}
     errors = []
-    for tile in tiles["tiles"]:
-        for pid in tile["protocols"]:
-            if pid not in protocol_ids:
-                errors.append(f"Tile {tile['id']} references missing protocol {pid}")
+    if len(categories["categories"]) != 9:
+        errors.append("Home must have exactly 9 categories")
+    for category in categories["categories"]:
+        if not category.get("rows"):
+            errors.append(f"Category {category['id']} has no variation rows")
+        for row in category.get("rows") or []:
+            for variation in row:
+                ids = [variation.get(key) for key in ("both", "adult", "peds") if variation.get(key)]
+                if not ids and not variation.get("missingPeds"):
+                    errors.append(f"Category {category['id']} variation {variation.get('id')} has no protocol")
+                for pid in ids:
+                    if pid not in protocol_ids:
+                        errors.append(f"Category {category['id']} references missing protocol {pid}")
+                for rel in variation.get("pedsRelated") or []:
+                    if rel["id"] not in protocol_ids:
+                        errors.append(f"Category {category['id']} related link missing: {rel['id']}")
     for protocol in protocols["protocols"]:
         for rel in protocol.get("related") or []:
             if rel["id"] not in protocol_ids:
@@ -79,7 +91,7 @@ def main() -> None:
             "protocolEdition": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025",
             "builtFrom": "content/source",
         },
-        "tiles": tiles["tiles"],
+        "categories": categories["categories"],
         "protocols": protocols["protocols"],
         "protocolSource": protocols["source"],
         "blsMedications": meds["medications"],
@@ -106,11 +118,16 @@ def main() -> None:
     bundle_path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
 
     assets = []
+    tree = hashlib.sha256()
     for path in sorted(DIST.rglob("*")):
         if path.is_file() and path.name != "sw.js":
-            assets.append("./" + path.relative_to(DIST).as_posix())
+            rel = "./" + path.relative_to(DIST).as_posix()
+            assets.append(rel)
+            tree.update(rel.encode())
+            tree.update(path.read_bytes())
+    release = tree.hexdigest()[:12]
     sw = (APP / "sw.js").read_text(encoding="utf-8")
-    sw = sw.replace("__CACHE_NAME__", f"pfars-bls-{digest}")
+    sw = sw.replace("__CACHE_NAME__", f"pfars-bls-{release}")
     sw = sw.replace("__PRECACHE__", json.dumps(assets, indent=2))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
     # Keep the source app content in sync for local preview from app/.

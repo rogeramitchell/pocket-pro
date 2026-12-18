@@ -1,4 +1,5 @@
 const KEY = "pfars-call-v1";
+const UI_KEY = "pfars-ui-v1";
 
 export function emptyCall() {
   return {
@@ -15,9 +16,17 @@ export function emptyCall() {
   };
 }
 
+function readingId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function withIds(readings) {
+  return readings.map((reading) => (reading.id ? reading : { ...reading, id: readingId() }));
+}
+
 function migrateVitals(vitals) {
   if (!Array.isArray(vitals) || !vitals.length) return [];
-  if (vitals[0] && vitals[0].kind) return vitals;
+  if (vitals[0] && vitals[0].kind) return withIds(vitals);
   const readings = [];
   for (const set of vitals) {
     const time = set.time || "";
@@ -28,7 +37,26 @@ function migrateVitals(vitals) {
       readings.push({ time, kind: "bp", sbp: set.sbp ?? null, dbp: set.dbp ?? null });
     }
   }
-  return readings;
+  return withIds(readings);
+}
+
+export function emptyUi() {
+  return { bandOverride: null, variations: {} };
+}
+
+export function loadUi() {
+  try {
+    const raw = localStorage.getItem(UI_KEY);
+    if (!raw) return emptyUi();
+    const saved = JSON.parse(raw);
+    return { ...emptyUi(), ...saved, variations: { ...(saved.variations || {}) } };
+  } catch {
+    return emptyUi();
+  }
+}
+
+export function saveUi(ui) {
+  localStorage.setItem(UI_KEY, JSON.stringify(ui));
 }
 
 export function loadCall() {
@@ -52,4 +80,8 @@ export function saveCall(call) {
 export function clearCall() {
   localStorage.removeItem(KEY);
   return emptyCall();
+}
+
+export function newReadingId() {
+  return readingId();
 }

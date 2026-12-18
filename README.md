@@ -34,7 +34,7 @@ python3 -m http.server 4173 --directory dist
    - `content/source/bls-medications.json`
    - `content/source/vitals.json`
    - `content/source/als-dispatch.json`
-   - `content/source/tiles.json`
+   - `content/source/categories.json`
 4. Optional medication brand refresh, which needs the network:
 
    ```bash
@@ -52,9 +52,10 @@ Do not ship raw PDF extraction. If a page is a graphic and the text cannot be re
 
 ## App behavior
 
-- Protocol tiles open BLS steps with section and page citations.
+- Home is nine category tiles. A category shows variation buttons and the matching BLS steps, with an Adult | Peds switch. Before the 13th birthday the switch uses pediatric protocols.
 - See-related links push a screen. Back returns to the screen you left.
-- Call notes persist in `localStorage`. Dates show as M/d/yyyy. Each vital is logged on its own and grouped by the minute it was taken.
+- Call notes persist in `localStorage`. Dates show as M/d/yyyy. Each vital is logged on its own and grouped by the minute it was taken. A logged vital can be corrected or deleted. SpO2 values show with a % sign.
+- Clear call asks twice. The second step is a separate Yes, clear everything button.
 - The service worker caches the app on first online load. It does not reload when the network drops or returns. A new version waits until **Update content** is tapped.
 - Screen wake lock starts after a tap. If the Wake Lock API is missing, a muted looping video is used.
 

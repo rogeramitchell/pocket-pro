@@ -1,4 +1,4 @@
-import { clearCall, loadCall, saveCall } from "./storage.js";
+import { clearCall, loadCall, loadUi, newReadingId, saveCall, saveUi } from "./storage.js";
 import { ageFromDob, ageLabel, assessVital, formatDob, nowStamp, parseDob } from "./vitals.js";
 import { copyText, groupVitals, plainText, printHtml, vitalLabel } from "./report.js";
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
@@ -7,6 +7,7 @@ const state = {
   bundle: null,
   stack: [{ name: "home", page: 0 }],
   call: loadCall(),
+  ui: loadUi(),
   updateReady: false,
   waitingWorker: null,
   modal: null,
@@ -42,6 +43,10 @@ function persist() {
   saveCall(state.call);
 }
 
+function persistUi() {
+  saveUi(state.ui);
+}
+
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
@@ -59,12 +64,13 @@ function pageSlice(items, page, size) {
   return { slice: items.slice(start, start + fitted), pages: Math.max(1, Math.ceil(items.length / fitted)), size: fitted };
 }
 
-function header(title, back) {
+function header(title, back, extra = "") {
   const wake = wakeStatus();
   const wakeText = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Tap";
   return `<header class="top">
     ${back ? `<button class="icon-btn" data-act="back" aria-label="Back">Back</button>` : `<button class="icon-btn" data-act="call">Call</button>`}
     <h1>${esc(title)}</h1>
+    ${extra}
     <button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${wakeText}</button>
   </header>`;
 }
@@ -82,34 +88,105 @@ function note() {
   return `<p class="note">Reference aid only. PFARS SOP and medical command govern. Patient data stays on this device.</p>`;
 }
 
+function categoryById(id) {
+  return state.bundle.categories.find((item) => item.id === id);
+}
+
+function variationsOf(category) {
+  return (category?.rows || []).flat();
+}
+
+function variationIds(variation) {
+  return [variation.both, variation.adult, variation.peds].filter(Boolean);
+}
+
+function dobBand() {
+  const age = ageFromDob(state.call.dob);
+  if (!age) return "adult";
+  return age.years >= 13 ? "adult" : "peds";
+}
+
+function effectiveBand() {
+  return state.ui.bandOverride || dobBand();
+}
+
+function resolveVariation(variation, band = effectiveBand()) {
+  if (!variation) return { protocolId: null, note: "", related: [] };
+  if (variation.both) return { protocolId: variation.both, note: variation.note || "", related: [] };
+  if (band === "peds") {
+    if (variation.peds) return { protocolId: variation.peds, note: variation.pedsNote || "", related: [] };
+    if (variation.adult) {
+      return {
+        protocolId: variation.adult,
+        note: variation.missingPeds || "No pediatric protocol. Showing the adult protocol.",
+        related: [],
+      };
+    }
+    return { protocolId: null, note: variation.missingPeds || "No protocol for this age.", related: variation.pedsRelated || [] };
+  }
+  if (variation.adult) {
+    return { protocolId: variation.adult, note: variation.adultNote || "", related: [] };
+  }
+  if (variation.peds) {
+    return {
+      protocolId: variation.peds,
+      note: variation.missingAdult || "No adult protocol. Showing the pediatric protocol.",
+      related: [],
+    };
+  }
+  return { protocolId: null, note: variation.missingAdult || "", related: [] };
+}
+
+function selectedVariation(category) {
+  const list = variationsOf(category);
+  const remembered = state.ui.variations[category.id];
+  return list.find((item) => item.id === remembered) || list[0];
+}
+
+function findCategoryForProtocol(protocolId, preferCategoryId) {
+  const preferred = preferCategoryId ? categoryById(preferCategoryId) : null;
+  if (preferred && variationsOf(preferred).some((item) => variationIds(item).includes(protocolId))) return preferred;
+  return state.bundle.categories.find((category) => variationsOf(category).some((item) => variationIds(item).includes(protocolId))) || null;
+}
+
+function variationForProtocol(category, protocolId) {
+  const list = variationsOf(category);
+  const current = frame().name === "category" && frame().categoryId === category.id ? selectedVariation(category) : null;
+  if (current && variationIds(current).includes(protocolId)) return current;
+  return list.find((item) => variationIds(item).includes(protocolId)) || list[0];
+}
+
+function openRelated(protocolId) {
+  const prefer = frame().name === "category" ? frame().categoryId : null;
+  const category = findCategoryForProtocol(protocolId, prefer);
+  if (category) {
+    const variation = variationForProtocol(category, protocolId);
+    state.ui.variations[category.id] = variation.id;
+    persistUi();
+    return push("category", { categoryId: category.id, variationId: variation.id, tab: "bls" });
+  }
+  return push("protocol", { protocolId, tab: "bls" });
+}
+
+function bandSwitch() {
+  const band = effectiveBand();
+  return `<div class="band-switch" role="group" aria-label="Adult or pediatric">
+    <button data-act="band" data-band="adult" aria-pressed="${band === "adult"}">Adult</button>
+    <button data-act="band" data-band="peds" aria-pressed="${band === "peds"}">Peds</button>
+  </div>`;
+}
+
 function homeView() {
-  const tiles = state.bundle.tiles;
-  const size = 8;
-  const { slice, pages } = pageSlice(tiles, frame().page, size);
   const update = state.updateReady ? `<button class="primary" data-act="update">Update content</button>` : "";
   return `${header("NJ BLS protocols", false)}
     <div class="stage">
       ${update}
-      <div class="grid">${slice.map((tile) => `<button class="tile" data-act="tile" data-id="${esc(tile.id)}">${esc(tile.label)}</button>`).join("")}</div>
-      <div class="row">
+      <div class="grid home-grid">${state.bundle.categories.map((category) => `<button class="tile" data-act="category" data-id="${esc(category.id)}">${esc(category.label)}</button>`).join("")}</div>
+      <div class="row slim-links">
         <button data-act="als">ALS criteria</button>
         <button data-act="sources">Sources</button>
       </div>
     </div>
-    ${pager(frame().page, pages)}
-    ${note()}`;
-}
-
-function tileView() {
-  const tile = state.bundle.tiles.find((item) => item.id === frame().tileId);
-  const items = tile.protocols.map((id) => protocolById(id)).filter(Boolean);
-  const size = 5;
-  const { slice, pages } = pageSlice(items, frame().page, size);
-  return `${header(tile.label, true)}
-    <div class="stage">
-      ${slice.map((protocol) => `<button class="step" data-act="protocol" data-id="${esc(protocol.id)}"><span class="kicker">${esc(protocol.section)}</span><br>${esc(protocol.title)}</button>`).join("")}
-    </div>
-    ${pager(frame().page, pages)}
     ${note()}`;
 }
 
@@ -135,28 +212,65 @@ function protocolItems(protocol, tab) {
   return protocol.bls.map((step) => ({ kind: step.link ? "link" : "text", text: step.text, id: step.link, page: step.page }));
 }
 
-function protocolView() {
-  const protocol = protocolById(frame().protocolId);
-  const tab = frame().tab || "bls";
+function protocolBody(protocol, tab, emphasis) {
   const items = protocolItems(protocol, tab);
-  const size = tab === "bls" ? 3 : 4;
+  const size = tab === "bls" ? 2 : 3;
   const { slice, pages } = pageSlice(items, frame().page, size);
   const body = slice.map((item) => {
+    const hot = emphasis && item.text && item.text.includes(emphasis) ? " emphasis" : "";
     if (item.kind === "flag") return `<div class="flag ${esc(protocol.als.request)}">${esc(item.text)} · p. ${item.page}</div>`;
-    if (item.kind === "link") return `<button class="step" data-act="protocol" data-id="${esc(item.id)}">${esc(item.text)}<br><span class="kicker">See related · p. ${item.page}</span></button>`;
+    if (item.kind === "link") return `<button class="step" data-act="related" data-id="${esc(item.id)}">${esc(item.text)}<br><span class="kicker">See related · p. ${item.page}</span></button>`;
     if (item.kind === "med") return `<button class="step" data-act="med" data-id="${esc(item.id)}">${esc(item.text)}<br><span class="kicker">Indications, dose, contraindications</span></button>`;
     if (item.kind === "gap") return `<div class="card"><span class="kicker">Book gap</span><br>${esc(item.text)}</div>`;
-    return `<div class="card">${esc(item.text)}<div class="kicker">p. ${item.page}</div></div>`;
+    return `<div class="card${hot}">${esc(item.text)}<div class="kicker">p. ${item.page}</div></div>`;
   }).join("");
-  return `${header(protocol.section, true)}
-    <div class="stage">
-      <div class="kicker">${esc(protocol.title)} · pp. ${protocol.pages[0]}-${protocol.pages[1]}</div>
+  return {
+    html: `<div class="kicker">${esc(protocol.section)} · ${esc(protocol.title)} · pp. ${protocol.pages[0]}-${protocol.pages[1]}</div>
       <div class="tabs">
         ${["bls", "als", "meds", "more"].map((name) => `<button data-act="tab" data-tab="${name}" aria-selected="${tab === name}">${name === "bls" ? "BLS" : name === "als" ? "ALS" : name === "meds" ? "Meds" : "More"}</button>`).join("")}
       </div>
+      ${body}`,
+    pages,
+  };
+}
+
+function categoryView() {
+  const category = categoryById(frame().categoryId);
+  const variation = variationsOf(category).find((item) => item.id === frame().variationId) || selectedVariation(category);
+  frame().variationId = variation.id;
+  const resolved = resolveVariation(variation);
+  const tab = frame().tab || "bls";
+  const rows = category.rows.map((row) => `<div class="var-row" style="grid-template-columns:repeat(${row.length},1fr)">${row.map((item) => `<button data-act="variation" data-id="${esc(item.id)}" aria-pressed="${item.id === variation.id}">${esc(item.label)}</button>`).join("")}</div>`).join("");
+  let body = "";
+  let pages = 1;
+  if (resolved.note) body += `<div class="banner">${esc(resolved.note)}</div>`;
+  if (resolved.protocolId) {
+    const protocol = protocolById(resolved.protocolId);
+    const emphasis = effectiveBand() === "adult" ? variation.emphasis || "" : "";
+    const rendered = protocolBody(protocol, tab, emphasis);
+    body += rendered.html;
+    pages = rendered.pages;
+  } else {
+    body += (resolved.related || []).map((rel) => `<button class="step" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}<br><span class="kicker">See related</span></button>`).join("");
+  }
+  return `${header(category.label, true, bandSwitch())}
+    <div class="stage category-stage">
+      <div class="var-rows">${rows}</div>
       ${body}
     </div>
     ${pager(frame().page, pages)}
+    ${note()}`;
+}
+
+function protocolView() {
+  const protocol = protocolById(frame().protocolId);
+  const tab = frame().tab || "bls";
+  const rendered = protocolBody(protocol, tab, "");
+  return `${header(protocol.section, true)}
+    <div class="stage">
+      ${rendered.html}
+    </div>
+    ${pager(frame().page, rendered.pages)}
     ${note()}`;
 }
 
@@ -210,37 +324,55 @@ function sourcesView() {
     ${note()}`;
 }
 
-function callHub() {
-  const age = ageLabel(ageFromDob(state.call.dob));
-  return `${header("Call notes", true)}
-    <div class="stage">
-      <div class="card">${esc(`${state.call.firstName} ${state.call.lastName}`.trim() || "No name")} · ${esc(state.call.dob ? `${formatDob(state.call.dob)} · ${age}` : "No DOB")}<br>${esc(state.call.cc || "No chief complaint entered")}</div>
-      <div class="grid">
-        <button data-act="go" data-name="patient">Patient</button>
-        <button data-act="go" data-name="complaint">CC + HPI</button>
-        <button data-act="go" data-name="vitals">Vitals</button>
-        <button data-act="go" data-name="lists">History</button>
-        <button data-act="go" data-name="report">Print / copy</button>
-        <button class="danger" data-act="clear">Clear call</button>
-      </div>
-    </div>
-    ${pager(0, 1)}
-    ${note()}`;
+function patientSummary() {
+  const name = `${state.call.firstName} ${state.call.lastName}`.trim();
+  const age = state.call.dob ? ageLabel(ageFromDob(state.call.dob)) : "";
+  const empty = !name && !state.call.dob && !state.call.cc;
+  if (empty) {
+    return { line1: "Tap to add patient", line2: "Name, date of birth, and age" };
+  }
+  const bits = [name || "No name"];
+  if (state.call.dob) bits.push(formatDob(state.call.dob), age);
+  else bits.push("No DOB");
+  return { line1: bits.join(" · "), line2: state.call.cc || "No chief complaint entered" };
 }
 
-function patientView() {
-  const age = state.call.dob ? ageLabel(ageFromDob(state.call.dob)) : "";
-  const dobText = state.call.dob ? formatDob(state.call.dob) : (state.call.dobDraft ? "Continue date of birth" : "Enter date of birth");
-  return `${header("Patient", true)}
-    <div class="stage">
-      <div class="field"><label>First name</label><input data-field="firstName" value="${esc(state.call.firstName)}" autocomplete="off"></div>
-      <div class="field"><label>Last name</label><input data-field="lastName" value="${esc(state.call.lastName)}" autocomplete="off"></div>
-      <div class="field">
-        <label>Date of birth</label>
-        <div class="dob-line">
-          <button data-act="dob" aria-label="Date of birth">${esc(dobText)}</button>
-          ${age ? `<span class="age">${esc(age)}</span>` : ""}
-        </div>
+function listHint(list, emptyLabel) {
+  const items = state.call[list] || [];
+  if (!items.length) return emptyLabel;
+  if (items.length === 1 && (items[0] === "None" || items[0] === "NKDA")) return items[0];
+  if (list === "pmh") return `${items.length} PMH`;
+  if (list === "medications") return `${items.length} med${items.length === 1 ? "" : "s"}`;
+  return `${items.length} allerg${items.length === 1 ? "y" : "ies"}`;
+}
+
+function callHub() {
+  const summary = patientSummary();
+  const lastVital = state.call.vitals.length ? state.call.vitals[state.call.vitals.length - 1] : null;
+  const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "None";
+  const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Empty");
+  const medHint = `${listHint("medications", "No meds")} · ${listHint("allergies", "No allergies")}`;
+  const toast = state.toast ? `<div class="banner" id="copy-status">${esc(state.toast)}</div>` : "";
+  return `${header("Call notes", true)}
+    <div class="stage call-stage">
+      <button class="patient-card" data-act="go" data-name="patient" aria-label="Patient">
+        <span class="patient-copy">
+          <strong>${esc(summary.line1)}</strong>
+          <span>${esc(summary.line2)}</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      ${toast}
+      <div class="grid call-grid">
+        <button class="tile" data-act="go" data-name="complaint"><span>CC + HPI</span><span class="hint">${esc(ccHint)}</span></button>
+        <button class="tile" data-act="go" data-name="vitals"><span>Vitals</span><span class="hint">${esc(vitalHint)}</span></button>
+        <button class="tile" data-act="go" data-name="pmh"><span>PMH</span><span class="hint">${esc(listHint("pmh", "Empty"))}</span></button>
+        <button class="tile" data-act="go" data-name="meds"><span>Meds &amp; Allergies</span><span class="hint">${esc(medHint)}</span></button>
+      </div>
+      <div class="call-actions">
+        <button data-act="print">Print</button>
+        <button data-act="copy">Copy</button>
+        <button class="danger" data-act="clear">Clear</button>
       </div>
     </div>
     ${note()}`;
@@ -250,21 +382,45 @@ function emptyDobDraft() {
   return { m: "", d: "", y: "", part: "m", replace: true, error: "" };
 }
 
-function dobView() {
-  const draft = state.call.dobDraft || emptyDobDraft();
-  state.call.dobDraft = draft;
+function ensureDobDraft() {
+  if (state.call.dobDraft) return state.call.dobDraft;
+  if (state.call.dob) {
+    const [y, m, d] = state.call.dob.split("-");
+    state.call.dobDraft = { m: String(Number(m)), d: String(Number(d)), y, part: "m", replace: true, error: "" };
+  } else {
+    state.call.dobDraft = emptyDobDraft();
+  }
+  return state.call.dobDraft;
+}
+
+function dobPadHtml() {
+  const draft = ensureDobDraft();
   const shown = (part, blank) => draft[part] || blank;
-  return `${header("Date of birth", true)}
-    <div class="stage">
-      <div class="dob-segments">
-        <button data-act="dobpart" data-part="m" aria-pressed="${draft.part === "m"}"><span>Month</span><strong>${esc(shown("m", "MM"))}</strong></button>
-        <button data-act="dobpart" data-part="d" aria-pressed="${draft.part === "d"}"><span>Day</span><strong>${esc(shown("d", "DD"))}</strong></button>
-        <button data-act="dobpart" data-part="y" aria-pressed="${draft.part === "y"}"><span>Year</span><strong>${esc(shown("y", "YYYY"))}</strong></button>
+  return `<div class="pad-layout">
+    <div class="dob-segments">
+      <button data-act="dobpart" data-part="m" aria-pressed="${draft.part === "m"}"><span>Month</span><strong>${esc(shown("m", "MM"))}</strong></button>
+      <button data-act="dobpart" data-part="d" aria-pressed="${draft.part === "d"}"><span>Day</span><strong>${esc(shown("d", "DD"))}</strong></button>
+      <button data-act="dobpart" data-part="y" aria-pressed="${draft.part === "y"}"><span>Year</span><strong>${esc(shown("y", "YYYY"))}</strong></button>
+    </div>
+    <div class="pad-status-slot ${draft.error ? "status-high" : ""}">${draft.error ? esc(draft.error) : ""}</div>
+    <div class="pad">
+      ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
+    </div>
+  </div>`;
+}
+
+function patientView() {
+  const age = state.call.dob ? ageLabel(ageFromDob(state.call.dob)) : "";
+  const dobText = state.call.dob ? formatDob(state.call.dob) : "Date of birth";
+  return `${header("Patient", true)}
+    <div class="stage patient-stage">
+      <div class="field"><label>First name</label><input data-field="firstName" value="${esc(state.call.firstName)}" autocomplete="off"></div>
+      <div class="field"><label>Last name</label><input data-field="lastName" value="${esc(state.call.lastName)}" autocomplete="off"></div>
+      <div class="dob-line">
+        <div class="dob-readout" aria-label="Date of birth">${esc(dobText)}</div>
+        ${age ? `<span class="age">${esc(age)}</span>` : ""}
       </div>
-      ${draft.error ? `<div class="card status-high">${esc(draft.error)}</div>` : ""}
-      <div class="pad">
-        ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
-      </div>
+      ${dobPadHtml()}
     </div>
     ${note()}`;
 }
@@ -297,7 +453,7 @@ function vitalsView() {
         ${VITAL_BUTTONS.map(([id, name]) => `<button data-act="vital" data-kind="${id}">${name}</button>`).join("")}
       </div>
       <div class="vital-log">
-        ${slice.map((group) => `<div class="card vital-group"><div class="kicker">${esc(group.time)}</div>${group.readings.map((reading) => `<div class="${flagClass(reading.flag)}">${esc(vitalLabel(reading))}${reading.flag ? ` · ${esc(reading.flag)}` : ""}</div>`).join("")}</div>`).join("") || `<div class="card">No vitals yet.</div>`}
+        ${slice.map((group) => `<div class="card vital-group"><div class="kicker">${esc(group.time)}</div>${group.readings.map((reading) => `<button class="vital-row ${flagClass(reading.flag)}" data-act="editvital" data-id="${esc(reading.id)}">${esc(vitalLabel(reading))}${reading.flag ? ` · ${esc(reading.flag)}` : ""}</button>`).join("")}</div>`).join("") || `<div class="card">No vitals yet.</div>`}
       </div>
     </div>
     ${pager(frame().page, pages)}
@@ -326,33 +482,34 @@ function vitalPadView() {
   let assessment = null;
   let readout = "";
   if (draft.kind === "bp") {
-    readout = `BP ${draft.sbp || "—"}/${draft.dbp || "—"}`;
     assessment = assessBp(draft.sbp, draft.dbp, age);
+    readout = `<div class="vital-readout bp-readout"><span>BP </span><span class="bp-half ${draft.part === "sbp" ? "on" : ""}">${esc(draft.sbp || "—")}</span><span>/</span><span class="bp-half ${draft.part === "dbp" ? "on" : ""}">${esc(draft.dbp || "—")}</span></div>`;
   } else {
-    readout = `${label} ${draft.value || "—"}`;
+    const value = draft.value || "—";
+    const shown = draft.kind === "spo2" && draft.value ? `${draft.value}%` : value;
+    readout = `<div class="vital-readout">${esc(label)} ${esc(shown)}</div>`;
     assessment = draft.value ? assessVital(draft.kind, draft.value, age, state.bundle.vitals) : null;
   }
   const action = draft.kind === "bp" && draft.part === "sbp" ? "next" : "ok";
-  return `${header(label, true)}
-    <div class="stage">
-      <div class="vital-readout">${esc(readout)}</div>
-      ${draft.kind === "bp" ? `<div class="row"><button data-act="bppart" data-part="sbp" aria-pressed="${draft.part === "sbp"}">SBP</button><button data-act="bppart" data-part="dbp" aria-pressed="${draft.part === "dbp"}">DBP</button></div>` : ""}
-      ${assessment ? `<div class="card status-${assessment.status}"><strong>${esc(assessment.text)}</strong> · ${esc(assessment.range)}<br>${esc(assessment.note || "")}</div>` : `<div class="card">${esc(age ? ageLabel(age) : "Enter DOB to flag ranges")}</div>`}
-      <div class="pad">
-        ${["1","2","3","4","5","6","7","8","9","clr","0", action].map((key) => `<button data-act="vkey" data-key="${key}">${key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key}</button>`).join("")}
+  const status = assessment
+    ? `<strong>${esc(assessment.text)}</strong> · ${esc(assessment.range)} ${esc(assessment.note || "")}`
+    : esc(age ? ageLabel(age) : "Enter DOB to flag ranges");
+  const statusClass = assessment ? `status-${assessment.status}` : "";
+  return `${header(draft.editingId ? `Edit ${label}` : label, true)}
+    <div class="stage pad-stage">
+      <div class="pad-layout">
+        <div class="pad-readout-slot">${readout}</div>
+        ${draft.kind === "bp" ? `<div class="seg-row">
+          <button data-act="bppart" data-part="sbp" aria-pressed="${draft.part === "sbp"}">SBP ${esc(draft.sbp || "—")}</button>
+          <button data-act="bppart" data-part="dbp" aria-pressed="${draft.part === "dbp"}">DBP ${esc(draft.dbp || "—")}</button>
+        </div>` : ""}
+        <div class="pad-status-slot ${statusClass}">${status}</div>
+        ${draft.editingId ? `<button class="danger delete-vital" data-act="deletevital">Delete</button>` : `<div class="delete-slot" aria-hidden="true"></div>`}
+        <div class="pad">
+          ${["1","2","3","4","5","6","7","8","9","clr","0", action].map((key) => `<button data-act="vkey" data-key="${key}">${key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key}</button>`).join("")}
+        </div>
       </div>
     </div>
-    ${note()}`;
-}
-
-function listsView() {
-  return `${header("History", true)}
-    <div class="stage">
-      <button data-act="list" data-list="pmh">PMH (${state.call.pmh.length})</button>
-      <button data-act="list" data-list="medications">Medications (${state.call.medications.length})</button>
-      <button data-act="list" data-list="allergies">Allergies (${state.call.allergies.length})</button>
-    </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
@@ -370,50 +527,81 @@ function searchCatalog(list) {
   }));
 }
 
-function listView() {
-  const list = frame().list;
-  const query = (state.draft.query || "").trim().toLowerCase();
-  const catalog = searchCatalog(list);
-  const matches = query
-    ? catalog.filter((item) => item.terms.some((term) => term.toLowerCase().includes(query))).slice(0, 4)
-    : [];
-  const noneLabel = list === "allergies" ? "NKDA" : "None";
-  const chips = state.call[list];
-  const chipPage = pageSlice(chips, frame().page, 4);
-  const suggestion = state.draft.suggest || [];
-  return `${header(list === "pmh" ? "PMH" : list === "medications" ? "Medications" : "Allergies", true)}
+function matchesFor(list, query) {
+  const text = (query || "").trim().toLowerCase();
+  if (!text) return [];
+  return searchCatalog(list).filter((item) => item.terms.some((term) => term.toLowerCase().includes(text))).slice(0, 3);
+}
+
+function pmhView() {
+  const query = state.draft.query || "";
+  const matches = matchesFor("pmh", query);
+  const chips = state.call.pmh;
+  const chipPage = pageSlice(chips, frame().page, 6);
+  return `${header("PMH", true)}
     <div class="stage">
-      <div class="field"><label>Search or type a new item</label><input data-field="query" value="${esc(state.draft.query || "")}" autocomplete="off"></div>
-      <div class="row"><button data-act="none">${noneLabel}</button><button data-act="addtyped">Add typed</button></div>
-      <div class="suggest">${matches.map((item) => `<button data-act="pick" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
-      ${suggestion.length ? `<div class="card">Suggested PMH, not added: ${suggestion.map((name) => `<button data-act="suggest" data-value="${esc(name)}">${esc(name)}</button>`).join(" ")}</div>` : ""}
-      <div class="chips">${chipPage.slice.map((item) => `<button class="chip" data-act="drop" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+      <div class="field"><label>Search or type a condition</label><input data-field="query" value="${esc(query)}" autocomplete="off"></div>
+      <div class="row"><button data-act="none" data-list="pmh">None</button><button data-act="addtyped" data-list="pmh">Add typed</button></div>
+      <div class="suggest">${matches.map((item) => `<button data-act="pick" data-list="pmh" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
+      <div class="chips">${chipPage.slice.map((item) => `<button class="chip" data-act="drop" data-list="pmh" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
     </div>
     ${pager(frame().page, chipPage.pages)}
     ${note()}`;
 }
 
-function reportView() {
-  return `${header("Print / copy", true)}
-    <div class="stage">
-      <button class="primary" data-act="print">Print / PDF</button>
-      <button class="primary" data-act="copy">Copy</button>
-      <div class="card" id="copy-status">${esc(state.toast || "Copy puts plain text on the clipboard.")}</div>
-      <pre class="card" style="white-space:pre-wrap;margin:0;max-height:180px;overflow:hidden">${esc(plainText(state.call).split("\n").slice(0, 8).join("\n"))}</pre>
+function medsView() {
+  const medQuery = state.draft.medQuery || "";
+  const allergyQuery = state.draft.allergyQuery || "";
+  const medMatches = matchesFor("medications", medQuery);
+  const allergyMatches = matchesFor("allergies", allergyQuery);
+  const suggestion = state.draft.suggest || [];
+  return `${header("Meds & Allergies", true)}
+    <div class="stage meds-stage">
+      <div class="list-block">
+        <div class="field"><label>Medications</label><input data-field="medQuery" value="${esc(medQuery)}" autocomplete="off"></div>
+        <div class="row"><button data-act="none" data-list="medications">None</button><button data-act="addtyped" data-list="medications">Add typed</button></div>
+        <div class="suggest">${medMatches.map((item) => `<button data-act="pick" data-list="medications" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
+        <div class="chips">${state.call.medications.slice(0, 4).map((item) => `<button class="chip" data-act="drop" data-list="medications" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+      </div>
+      ${suggestion.length ? `<div class="card suggest-pmh">Suggested PMH: ${suggestion.map((name) => `<button data-act="suggest" data-value="${esc(name)}">${esc(name)}</button>`).join(" ")}</div>` : ""}
+      <div class="list-block">
+        <div class="field"><label>Allergies</label><input data-field="allergyQuery" value="${esc(allergyQuery)}" autocomplete="off"></div>
+        <div class="row"><button data-act="none" data-list="allergies">NKDA</button><button data-act="addtyped" data-list="allergies">Add typed</button></div>
+        <div class="suggest">${allergyMatches.map((item) => `<button data-act="pick" data-list="allergies" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
+        <div class="chips">${state.call.allergies.slice(0, 4).map((item) => `<button class="chip" data-act="drop" data-list="allergies" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+      </div>
     </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
 function modalView() {
   if (!state.modal) return "";
-  return `<div class="modal"><div class="card">
-    <p>${esc(state.modal.text)}</p>
-    <div class="row">
+  if (state.modal.kind === "clear1") {
+    return `<div class="modal"><div class="card">
+      <p>Clear all call data?</p>
+      <div class="row">
+        <button data-act="modal-no">Cancel</button>
+        <button data-act="clear-continue">Continue</button>
+      </div>
+    </div></div>`;
+  }
+  if (state.modal.kind === "clear2") {
+    return `<div class="modal modal-clear2"><div class="card">
+      <p>This removes the patient, complaint, vitals, and history from this device.</p>
+      <button class="danger clear-yes" data-act="clear-yes">Yes, clear everything</button>
       <button data-act="modal-no">Cancel</button>
-      <button class="danger" data-act="modal-yes">Clear</button>
-    </div>
-  </div></div>`;
+    </div></div>`;
+  }
+  if (state.modal.kind === "delete") {
+    return `<div class="modal"><div class="card">
+      <p>Delete this vital?</p>
+      <div class="row">
+        <button data-act="modal-no">Cancel</button>
+        <button class="danger" data-act="delete-yes">Delete</button>
+      </div>
+    </div></div>`;
+  }
+  return "";
 }
 
 function render() {
@@ -424,20 +612,18 @@ function render() {
   const current = frame();
   const views = {
     home: homeView,
-    tile: tileView,
+    category: categoryView,
     protocol: protocolView,
     med: medView,
     als: alsView,
     sources: sourcesView,
     call: callHub,
     patient: patientView,
-    dob: dobView,
     complaint: complaintView,
     vitals: vitalsView,
     vitalpad: vitalPadView,
-    lists: listsView,
-    list: listView,
-    report: reportView,
+    pmh: pmhView,
+    meds: medsView,
   };
   app.innerHTML = `<div class="shell">${views[current.name]()}</div>${modalView()}`;
   bind();
@@ -449,7 +635,7 @@ function fitStage() {
   if (!stage) return;
   const current = frame();
   if (stage.scrollHeight <= stage.clientHeight + 1) return;
-  const size = current.fitSize || 3;
+  const size = current.fitSize || 2;
   if (size <= 1) return;
   current.fitSize = size - 1;
   render();
@@ -459,10 +645,10 @@ function bind() {
   app.querySelectorAll("[data-field]").forEach((input) => {
     input.addEventListener("input", () => {
       const field = input.getAttribute("data-field");
-      if (field === "query") {
-        state.draft.query = input.value;
+      if (field === "query" || field === "medQuery" || field === "allergyQuery") {
+        state.draft[field] = input.value;
         render();
-        const again = app.querySelector("[data-field=query]");
+        const again = app.querySelector(`[data-field=${field}]`);
         if (again) {
           again.focus();
           again.setSelectionRange(again.value.length, again.value.length);
@@ -478,6 +664,26 @@ function bind() {
   });
 }
 
+function openVitalDraft(reading) {
+  if (reading.kind === "bp") {
+    state.draft.vital = {
+      kind: "bp",
+      time: reading.time,
+      editingId: reading.id,
+      sbp: reading.sbp == null ? "" : String(reading.sbp),
+      dbp: reading.dbp == null ? "" : String(reading.dbp),
+      part: "sbp",
+    };
+  } else {
+    state.draft.vital = {
+      kind: reading.kind,
+      time: reading.time,
+      editingId: reading.id,
+      value: reading.value == null ? "" : String(reading.value),
+    };
+  }
+}
+
 async function onAct(button) {
   const act = button.getAttribute("data-act");
   startWakeLock().then(() => {
@@ -489,34 +695,46 @@ async function onAct(button) {
     badge.classList.toggle("off", wake === "off");
   });
   if (act === "back") return pop();
-  if (act === "home") {
-    state.stack = [{ name: "home", page: 0 }];
-    return render();
-  }
   if (act === "prev") { frame().page = Math.max(0, frame().page - 1); frame().fitSize = 0; return render(); }
   if (act === "next") { frame().page += 1; frame().fitSize = 0; return render(); }
-  if (act === "tile") return push("tile", { tileId: button.dataset.id });
+  if (act === "category") {
+    const category = categoryById(button.dataset.id);
+    const variation = selectedVariation(category);
+    return push("category", { categoryId: category.id, variationId: variation.id, tab: "bls" });
+  }
+  if (act === "variation") {
+    frame().variationId = button.dataset.id;
+    frame().tab = "bls";
+    frame().page = 0;
+    frame().fitSize = 0;
+    state.ui.variations[frame().categoryId] = button.dataset.id;
+    persistUi();
+    return render();
+  }
+  if (act === "band") {
+    state.ui.bandOverride = button.dataset.band;
+    persistUi();
+    frame().page = 0;
+    frame().fitSize = 0;
+    return render();
+  }
+  if (act === "related") return openRelated(button.dataset.id);
   if (act === "protocol") return push("protocol", { protocolId: button.dataset.id, tab: "bls" });
   if (act === "med") return push("med", { medId: button.dataset.id });
   if (act === "tab") { frame().tab = button.dataset.tab; frame().page = 0; frame().fitSize = 0; return render(); }
   if (act === "als") return push("als");
   if (act === "sources") return push("sources");
   if (act === "call") return push("call");
-  if (act === "go") return push(button.dataset.name);
-  if (act === "dob") {
-    if (!state.call.dobDraft) {
-      if (state.call.dob) {
-        const [y, m, d] = state.call.dob.split("-");
-        state.call.dobDraft = { m: String(Number(m)), d: String(Number(d)), y, part: "m", replace: true, error: "" };
-      } else {
-        state.call.dobDraft = emptyDobDraft();
-      }
-      persist();
+  if (act === "go") {
+    if (button.dataset.name === "pmh" || button.dataset.name === "meds") {
+      state.draft.query = "";
+      state.draft.medQuery = "";
+      state.draft.allergyQuery = "";
     }
-    return push("dob");
+    return push(button.dataset.name);
   }
   if (act === "dobpart") {
-    const draft = state.call.dobDraft;
+    const draft = ensureDobDraft();
     draft.part = button.dataset.part;
     draft.replace = true;
     draft.error = "";
@@ -531,26 +749,40 @@ async function onAct(button) {
       : { kind, time: nowStamp(), value: "" };
     return push("vitalpad");
   }
+  if (act === "editvital") {
+    const reading = state.call.vitals.find((item) => item.id === button.dataset.id);
+    if (!reading) return;
+    openVitalDraft(reading);
+    return push("vitalpad");
+  }
   if (act === "bppart") { state.draft.vital.part = button.dataset.part; return render(); }
   if (act === "vkey") return vitalKey(button.dataset.key);
-  if (act === "list") {
-    state.draft.query = "";
-    state.draft.suggest = [];
-    return push("list", { list: button.dataset.list });
+  if (act === "deletevital") {
+    state.modal = { kind: "delete" };
+    return render();
+  }
+  if (act === "delete-yes") {
+    const id = state.draft.vital?.editingId;
+    state.call.vitals = state.call.vitals.filter((item) => item.id !== id);
+    state.modal = null;
+    persist();
+    return pop();
   }
   if (act === "none") {
-    const list = frame().list;
+    const list = button.dataset.list;
     state.call[list] = [list === "allergies" ? "NKDA" : "None"];
     persist();
     return render();
   }
   if (act === "addtyped") {
-    const typed = (state.draft.query || "").trim();
-    if (typed) addListValue(frame().list, typed, false);
+    const list = button.dataset.list;
+    const field = list === "medications" ? "medQuery" : list === "allergies" ? "allergyQuery" : "query";
+    const typed = (state.draft[field] || "").trim();
+    if (typed) addListValue(list, typed, false);
     return render();
   }
   if (act === "pick") {
-    addListValue(frame().list, button.dataset.value, true);
+    addListValue(button.dataset.list, button.dataset.value, true);
     return render();
   }
   if (act === "suggest") {
@@ -559,7 +791,7 @@ async function onAct(button) {
     return render();
   }
   if (act === "drop") {
-    const list = frame().list;
+    const list = button.dataset.list;
     state.call[list] = state.call[list].filter((item) => item !== button.dataset.value);
     persist();
     return render();
@@ -572,17 +804,33 @@ async function onAct(button) {
   }
   if (act === "copy") {
     const result = await copyText(plainText(state.call));
-    state.toast = result === "copied" ? "Copied plain text." : "Copy failed. Select the text and copy it.";
-    return render();
+    state.toast = result === "copied" ? "Copied" : "Copy failed. Select the text and copy it.";
+    render();
+    if (result === "copied") {
+      setTimeout(() => {
+        if (state.toast === "Copied") {
+          state.toast = "";
+          if (frame().name === "call") render();
+        }
+      }, 1600);
+    }
+    return;
   }
   if (act === "clear") {
-    state.modal = { text: "Clear all call data? Cached protocols stay on this device." };
+    state.modal = { kind: "clear1" };
+    return render();
+  }
+  if (act === "clear-continue") {
+    state.modal = { kind: "clear2" };
     return render();
   }
   if (act === "modal-no") { state.modal = null; return render(); }
-  if (act === "modal-yes") {
+  if (act === "clear-yes") {
     state.call = clearCall();
+    state.ui.bandOverride = null;
+    persistUi();
     state.modal = null;
+    state.toast = "";
     return render();
   }
   if (act === "wake") {
@@ -604,8 +852,7 @@ function dobSegmentDone(part, value) {
 }
 
 function dobKey(key) {
-  const draft = state.call.dobDraft || emptyDobDraft();
-  state.call.dobDraft = draft;
+  const draft = ensureDobDraft();
   draft.error = "";
   if (key === "clr") {
     draft[draft.part] = "";
@@ -622,8 +869,10 @@ function dobKey(key) {
     }
     state.call.dob = parsed.iso;
     state.call.dobDraft = null;
+    state.ui.bandOverride = null;
     persist();
-    return pop();
+    persistUi();
+    return render();
   }
   const limit = draft.part === "y" ? 4 : 2;
   const current = draft.replace ? "" : (draft[draft.part] || "");
@@ -640,30 +889,45 @@ function dobKey(key) {
   return render();
 }
 
-function saveVital() {
-  const draft = state.draft.vital;
-  const age = ageFromDob(state.call.dob);
+function vitalRecord(draft, age) {
   if (draft.kind === "bp") {
-    if (!draft.sbp && !draft.dbp) return render();
     const assessment = assessBp(draft.sbp, draft.dbp, age);
-    state.call.vitals.push({
+    return {
+      id: draft.editingId || newReadingId(),
       time: draft.time,
       kind: "bp",
       sbp: draft.sbp === "" ? null : Number(draft.sbp),
       dbp: draft.dbp === "" ? null : Number(draft.dbp),
       flag: assessment?.text || "",
       range: assessment?.range || "",
-    });
+    };
+  }
+  const assessment = assessVital(draft.kind, draft.value, age, state.bundle.vitals);
+  return {
+    id: draft.editingId || newReadingId(),
+    time: draft.time,
+    kind: draft.kind,
+    value: Number(draft.value),
+    flag: assessment.text,
+    range: assessment.range,
+  };
+}
+
+function saveVital() {
+  const draft = state.draft.vital;
+  const age = ageFromDob(state.call.dob);
+  if (draft.kind === "bp") {
+    if (!draft.sbp && !draft.dbp) return render();
+  } else if (!draft.value) {
+    return render();
+  }
+  const record = vitalRecord(draft, age);
+  if (draft.editingId) {
+    const index = state.call.vitals.findIndex((item) => item.id === draft.editingId);
+    if (index >= 0) state.call.vitals[index] = record;
+    else state.call.vitals.push(record);
   } else {
-    if (!draft.value) return render();
-    const assessment = assessVital(draft.kind, draft.value, age, state.bundle.vitals);
-    state.call.vitals.push({
-      time: draft.time,
-      kind: draft.kind,
-      value: Number(draft.value),
-      flag: assessment.text,
-      range: assessment.range,
-    });
+    state.call.vitals.push(record);
   }
   persist();
   return pop();
@@ -698,7 +962,9 @@ function addListValue(list, value, canonical) {
   const current = state.call[list].filter((item) => item !== "None" && item !== "NKDA");
   if (!current.includes(value)) current.push(value);
   state.call[list] = current;
-  state.draft.query = "";
+  if (list === "pmh") state.draft.query = "";
+  if (list === "medications") state.draft.medQuery = "";
+  if (list === "allergies") state.draft.allergyQuery = "";
   if (list === "medications" && canonical) {
     const med = state.bundle.medications.find((item) => item.generic === value);
     state.draft.suggest = (med?.conditions || []).filter((name) => !state.call.pmh.includes(name)).slice(0, 3);

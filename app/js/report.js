@@ -7,7 +7,9 @@ function line(label, value) {
 export function vitalLabel(reading) {
   if (reading.kind === "bp") return `BP ${reading.sbp ?? "—"}/${reading.dbp ?? "—"}`;
   const names = { hr: "HR", spo2: "SpO2", rr: "RR", glucose: "Glucose", race: "RACE" };
-  return `${names[reading.kind] || reading.kind} ${reading.value ?? "—"}`;
+  const value = reading.value ?? "—";
+  if (reading.kind === "spo2") return `SpO2 ${value}%`;
+  return `${names[reading.kind] || reading.kind} ${value}`;
 }
 
 export function groupVitals(vitals) {

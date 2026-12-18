@@ -1,0 +1,164 @@
+{
+  "categories": [
+    {
+      "id": "cardiac",
+      "label": "Cardiac",
+      "rows": [
+        [
+          { "id": "acs", "label": "ACS", "adult": "3.0", "missingPeds": "No pediatric ACS protocol. Showing the adult protocol." },
+          { "id": "brady", "label": "Brady", "adult": "3.1A", "peds": "3.1P" },
+          { "id": "tachy", "label": "Tachy", "adult": "3.5A", "peds": "3.5P" },
+          { "id": "chf", "label": "CHF", "adult": "3.3", "missingPeds": "No pediatric CHF protocol. Showing the adult protocol." }
+        ],
+        [
+          { "id": "arrest", "label": "Arrest", "adult": "3.2A", "peds": "3.2P" },
+          { "id": "rosc", "label": "ROSC", "adult": "3.4A", "peds": "3.4P" },
+          { "id": "dnr", "label": "DNR", "both": "8.4" },
+          { "id": "tor", "label": "TOR", "both": "8.7" },
+          { "id": "vad", "label": "VAD", "both": "8.5" }
+        ]
+      ]
+    },
+    {
+      "id": "respiratory",
+      "label": "Respiratory",
+      "rows": [
+        [
+          {
+            "id": "asthma",
+            "label": "Asthma",
+            "adult": "2.4A",
+            "peds": "2.4P-asthma",
+            "adultNote": "Shared adult protocol 2.4A for asthma, COPD, and reactive airway. Asthma oxygen target is SpO2 at least 94%.",
+            "emphasis": "94%"
+          },
+          {
+            "id": "copd",
+            "label": "COPD",
+            "adult": "2.4A",
+            "adultNote": "Shared adult protocol 2.4A for asthma, COPD, and reactive airway. In COPD the book oxygen target is 90%.",
+            "emphasis": "In COPD, 90%",
+            "missingPeds": "No pediatric COPD protocol. Pediatric 2.4P covers asthma, bronchiolitis, and croup.",
+            "pedsRelated": [
+              { "id": "2.4P-asthma", "label": "Asthma, pediatric" },
+              { "id": "2.4P-bronch", "label": "Bronchiolitis" },
+              { "id": "2.4P-croup", "label": "Croup" }
+            ]
+          },
+          { "id": "cpap", "label": "CPAP", "both": "5.3" }
+        ],
+        [
+          { "id": "chf", "label": "CHF", "adult": "3.3", "missingPeds": "No pediatric CHF protocol. Showing the adult protocol." },
+          { "id": "choking", "label": "Choking", "both": "5.4" },
+          { "id": "trach", "label": "Trach", "both": "5.9" }
+        ]
+      ]
+    },
+    {
+      "id": "allergic",
+      "label": "Allergic",
+      "rows": [
+        [
+          { "id": "reaction", "label": "Allergic Reaction", "adult": "2.2A", "peds": "2.2P" },
+          { "id": "anaphylaxis", "label": "Anaphylaxis", "adult": "2.2A-ana", "peds": "2.2P-ana" }
+        ]
+      ]
+    },
+    {
+      "id": "altered",
+      "label": "Altered",
+      "rows": [
+        [
+          { "id": "ams", "label": "AMS", "adult": "2.3A", "peds": "2.3P" },
+          { "id": "stroke", "label": "Stroke", "both": "2.23" },
+          { "id": "seizure", "label": "Seizure", "adult": "2.19A", "peds": "2.19P" }
+        ],
+        [
+          { "id": "hypoglycemia", "label": "Hypoglycemia", "adult": "2.8A", "peds": "2.8P" },
+          { "id": "hyperglycemia", "label": "Hyperglycemia", "adult": "2.7A", "peds": "2.7P" }
+        ]
+      ]
+    },
+    {
+      "id": "psych",
+      "label": "Psych & OD",
+      "rows": [
+        [
+          { "id": "overdose", "label": "Overdose", "adult": "2.18A", "peds": "2.18P" },
+          { "id": "behavioral", "label": "Behavioral", "both": "2.5" }
+        ],
+        [
+          { "id": "restraints", "label": "Restraints", "both": "6.5" },
+          { "id": "nerve", "label": "Nerve agent", "adult": "2.12A", "peds": "2.12P" }
+        ]
+      ]
+    },
+    {
+      "id": "sick",
+      "label": "Sick",
+      "rows": [
+        [
+          { "id": "abdominal", "label": "Abdominal", "adult": "2.0A", "peds": "2.0P" },
+          { "id": "nausea", "label": "Nausea", "both": "2.11" },
+          { "id": "sepsis", "label": "Sepsis", "adult": "2.20A", "peds": "2.20P" }
+        ],
+        [
+          { "id": "shock", "label": "Shock", "adult": "2.21A", "peds": "2.21P" },
+          { "id": "pain", "label": "Pain", "adult": "2.17A", "peds": "2.17P" },
+          { "id": "adrenal", "label": "Adrenal", "both": "2.1" }
+        ]
+      ]
+    },
+    {
+      "id": "trauma",
+      "label": "Trauma",
+      "rows": [
+        [
+          { "id": "bleeding", "label": "Bleeding", "both": "6.7" },
+          { "id": "head", "label": "Head", "both": "4.8" },
+          { "id": "chest", "label": "Chest", "both": "4.6" },
+          { "id": "extremity", "label": "Extremity", "both": "4.4" },
+          { "id": "spine", "label": "Spine", "both": "4.5" }
+        ],
+        [
+          { "id": "eye", "label": "Eye", "both": "4.2" },
+          { "id": "dental", "label": "Dental", "both": "4.3" },
+          { "id": "triage", "label": "Triage", "both": "8.2" },
+          { "id": "mci", "label": "MCI", "both": "9.1" }
+        ]
+      ]
+    },
+    {
+      "id": "environmental",
+      "label": "Environmental",
+      "rows": [
+        [
+          { "id": "heat", "label": "Heat", "both": "2.9" },
+          { "id": "cold", "label": "Cold", "both": "2.10" },
+          { "id": "drowning", "label": "Drowning", "both": "4.1" }
+        ],
+        [
+          { "id": "burns", "label": "Burns", "both": "4.0" },
+          { "id": "smoke", "label": "Smoke", "adult": "2.22A", "peds": "2.22P" },
+          { "id": "hazmat", "label": "Hazmat", "both": "9.0" }
+        ]
+      ]
+    },
+    {
+      "id": "ob",
+      "label": "OB & Newborn",
+      "rows": [
+        [
+          { "id": "labor", "label": "Labor", "both": "2.15" },
+          { "id": "obemerg", "label": "OB emerg.", "both": "2.16" },
+          { "id": "newborn", "label": "Newborn", "both": "2.13" }
+        ],
+        [
+          { "id": "nresus", "label": "NB resus", "both": "2.14" },
+          { "id": "brue", "label": "BRUE", "both": "2.6" },
+          { "id": "safehaven", "label": "Safe Haven", "both": "8.8" }
+        ]
+      ]
+    }
+  ]
+}

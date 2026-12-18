@@ -115,6 +115,14 @@ button:disabled { opacity: 0.45; }
 }
 .wake.on { color: var(--ok); }
 .wake.off { color: var(--warn); }
+.band-switch { display: flex; gap: 4px; }
+.band-switch button {
+  min-height: 40px;
+  min-width: 52px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
 
 .stage {
   flex: 1;
@@ -142,16 +150,39 @@ button:disabled { opacity: 0.45; }
   gap: 6px;
   overflow: hidden;
 }
+.home-grid {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
 .tile {
   min-height: 52px;
   font-weight: 700;
-  text-align: left;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
 }
+.hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slim-links button { min-height: 40px; font-size: 14px; }
 .card {
   background: var(--card);
   border: 2px solid var(--line);
   border-radius: 12px;
   padding: 8px 10px;
+}
+.card.emphasis {
+  border-color: var(--brand);
+  outline: 2px solid var(--brand);
 }
 .kicker { font-size: 13px; color: var(--muted); font-weight: 700; }
 .flag {
@@ -174,34 +205,58 @@ button:disabled { opacity: 0.45; }
 }
 .muted { color: var(--muted); }
 .tabs { display: flex; gap: 4px; }
-.tabs button { flex: 1; min-height: 44px; padding: 4px; font-size: 14px; }
+.tabs button { flex: 1; min-height: 40px; padding: 4px; font-size: 14px; }
 .tabs button[aria-selected="true"] { outline: 3px solid var(--brand); }
+.var-rows { display: flex; flex-direction: column; gap: 4px; }
+.var-row { display: grid; gap: 4px; }
+.var-row button {
+  min-height: 40px;
+  padding: 4px 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.category-stage .card, .category-stage .step { font-size: 15px; }
 
 .field label { display: block; font-weight: 700; font-size: 14px; }
 .field input, .field textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   border: 2px solid var(--line);
   border-radius: 10px;
   background: var(--card);
   padding: 8px;
 }
+.patient-stage .field input { min-height: 40px; }
 .dob-line {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 28px;
 }
-.dob-line button { flex: 1; text-align: left; }
+.dob-readout { font-weight: 800; flex: 1; }
 .age { font-weight: 800; white-space: nowrap; }
-.dob-segments { display: flex; gap: 6px; }
-.dob-segments button {
+.dob-segments, .seg-row { display: flex; gap: 6px; }
+.dob-segments button, .seg-row button {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
+  font-weight: 700;
 }
-.dob-segments button[aria-pressed="true"] { outline: 3px solid var(--brand); }
+.seg-row button { flex-direction: row; min-height: 44px; }
+.seg-spacer { min-height: 44px; }
+.dob-segments button[aria-pressed="true"],
+.seg-row button[aria-pressed="true"],
+.band-switch button[aria-pressed="true"],
+.var-row button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+  font-weight: 800;
+}
+.dob-segments button[aria-pressed="true"] span { color: var(--brand-ink); }
 .dob-segments span { font-size: 13px; color: var(--muted); font-weight: 700; }
 .dob-segments strong { font-size: 22px; }
 .complaint-stage { min-height: 0; }
@@ -231,32 +286,83 @@ button:disabled { opacity: 0.45; }
   overflow: hidden;
 }
 .vital-group { display: flex; flex-direction: column; gap: 2px; }
+.vital-row {
+  min-height: 36px;
+  text-align: left;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  font-weight: 700;
+}
 html.short-viewport .note { display: none; }
 html.short-viewport .complaint-stage .cc,
 html.short-viewport .complaint-stage .hpi { min-height: 44px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip {
-  min-height: 40px;
+  min-height: 36px;
   border-radius: 999px;
   padding: 4px 10px;
 }
 .suggest { display: flex; flex-direction: column; gap: 4px; }
+.meds-stage { gap: 4px; }
+.list-block { display: flex; flex-direction: column; gap: 4px; }
+.pad-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pad-readout-slot {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pad-status-slot {
+  height: 68px;
+  flex: none;
+  overflow: hidden;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.pad-status-slot:empty {
+  background: transparent;
+  border-color: transparent;
+}
+.delete-vital, .delete-slot {
+  flex: none;
+  min-height: 40px;
+  height: 40px;
+}
+.delete-slot { visibility: hidden; }
 .pad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
+  margin-top: auto;
+  flex: none;
 }
 .pad button { min-height: 46px; font-size: 22px; font-weight: 800; }
-.vital-fields {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-.vital-fields button { min-height: 40px; padding: 2px; font-size: 14px; }
 .vital-readout {
   font-size: 28px;
   font-weight: 800;
   text-align: center;
+}
+.bp-half.on {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-radius: 8px;
+  padding: 0 6px;
 }
 .status-normal { color: var(--ok); }
 .status-low, .status-high { color: var(--bad); }
@@ -267,7 +373,37 @@ html.short-viewport .complaint-stage .hpi { min-height: 44px; }
   border-radius: 10px;
   padding: 6px 8px;
   font-weight: 700;
+  font-size: 14px;
 }
+.patient-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  min-height: 64px;
+}
+.patient-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.patient-copy strong, .patient-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.patient-copy span { color: var(--muted); font-weight: 600; font-size: 14px; }
+.chevron { font-size: 28px; font-weight: 700; line-height: 1; }
+.call-grid .tile { align-items: flex-start; text-align: left; padding: 10px; }
+.call-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.call-actions button { min-height: 44px; font-weight: 700; }
 .modal {
   position: fixed;
   inset: 0;
@@ -279,19 +415,30 @@ html.short-viewport .complaint-stage .hpi { min-height: 44px; }
   z-index: 5;
 }
 .modal .card { width: min(100%, 400px); }
+.modal-clear2 .card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.modal-clear2 .clear-yes {
+  width: 100%;
+  min-height: 52px;
+  font-weight: 800;
+}
 
-/* Short phones: keep the vitals pad and its range note on screen without scrolling. */
 @media (max-height: 700px) {
   .shell { gap: 4px; padding-top: calc(4px + var(--safe-top)); padding-bottom: calc(4px + var(--safe-bottom)); }
   .top { min-height: 46px; }
   .top .icon-btn, .top .wake { min-height: 46px; }
   .stage { gap: 4px; }
-  .vital-fields button { min-height: 36px; }
   .vital-readout { font-size: 24px; }
   .pad { gap: 3px; }
   .pad button { min-height: 40px; font-size: 20px; }
+  .pad-status-slot { height: 60px; font-size: 13px; }
   .stage .card { padding: 6px 8px; font-size: 15px; }
   .note { font-size: 11px; }
+  .var-row button { min-height: 36px; font-size: 12px; }
+  .patient-stage .field label { font-size: 13px; }
 }
 
 #print-root { display: none; }

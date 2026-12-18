@@ -1,4 +1,4 @@
-const CACHE = "pfars-bls-df956442d8d4";
+const CACHE = "pfars-bls-f15dcbbde281";
 const PRECACHE = [
   "./content/bundle.json",
   "./css/app.css",
