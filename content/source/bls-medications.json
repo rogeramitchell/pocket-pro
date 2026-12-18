@@ -1,0 +1,167 @@
+{
+  "source": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025. Only items the BLS text authorizes or assists.",
+  "medications": [
+    {
+      "id": "oxygen",
+      "name": "Oxygen",
+      "kind": "gas",
+      "indications": [
+        {"text": "Routine care: keep SpO2 at least 94%. COPD and pediatric patients with a cardiac history: at least 90%.", "page": 11},
+        {"text": "ACS: only for dyspnea, SpO2 under 94%, or signs of heart failure.", "page": 114},
+        {"text": "Stroke: keep SpO2 between 94% and 99%.", "page": 111},
+        {"text": "Smoke inhalation: 100% oxygen by non-rebreather or BVM.", "page": 107}
+      ],
+      "dose": [
+        {"text": "Titrate to the target in the protocol being used. Inadequate breathing: BVM with 100% oxygen.", "page": 11}
+      ],
+      "contraindications": [
+        {"text": "The book does not print a general oxygen contraindication. It does warn to increase oxygen cautiously in COPD and to avoid both hypoxia and hyperoxia in traumatic brain injury.", "page": 35}
+      ],
+      "notes": [
+        "Some pediatric cardiac patients have a baseline SpO2 in the 80s. Ask the caregiver.",
+        "Pulse oximetry may be inaccurate in carbon monoxide poisoning, hypothermia, and poor perfusion."
+      ]
+    },
+    {
+      "id": "aspirin",
+      "name": "Aspirin",
+      "kind": "medication",
+      "indications": [
+        {"text": "Suspected acute coronary syndrome, unless a listed reason not to give it is present.", "page": 115}
+      ],
+      "dose": [
+        {"text": "324 mg by mouth, chewable. If the patient already took 81 mg, give the remaining 243 mg. Total dose should be 324 mg.", "page": 114}
+      ],
+      "contraindications": [
+        {"text": "History of anaphylaxis to aspirin or NSAIDs.", "page": 115},
+        {"text": "Evidence of active gastrointestinal or other internal bleeding.", "page": 115}
+      ],
+      "notes": [
+        "The ACS protocol says not every patient with chest pain should automatically receive aspirin and nitrates."
+      ]
+    },
+    {
+      "id": "nitroglycerin",
+      "name": "Nitroglycerin, patient's own",
+      "kind": "assist",
+      "indications": [
+        {"text": "ACS: facilitate the patient's own nitroglycerin while symptoms persist.", "page": 114}
+      ],
+      "dose": [
+        {"text": "Patient's own nitroglycerin every 3 to 5 minutes while symptoms persist and systolic BP remains at least 100 mmHg, to a total of 3 doses.", "page": 114}
+      ],
+      "contraindications": [
+        {"text": "Avoid nitroglycerin after sildenafil or vardenafil within 24 hours, or tadalafil within 48 hours.", "page": 114},
+        {"text": "Also avoid in patients receiving intravenous prostacyclins for pulmonary hypertension.", "page": 114},
+        {"text": "Use extreme caution, if at all, with inferior-wall STEMI or suspected right ventricular involvement.", "page": 114},
+        {"text": "Systolic BP must remain at least 100 mmHg.", "page": 114}
+      ],
+      "notes": [
+        "The EMT step is to facilitate the patient's own nitroglycerin. Agency nitroglycerin 0.4 mg is a Paramedic step.",
+        "The CHF protocol does not give an EMT nitroglycerin step."
+      ]
+    },
+    {
+      "id": "albuterol",
+      "name": "Albuterol",
+      "kind": "medication",
+      "indications": [
+        {"text": "Dyspnea and signs of respiratory distress associated with bronchospasm.", "page": 36},
+        {"text": "Adult asthma or COPD with wheezing, if the agency is approved.", "page": 35},
+        {"text": "Pediatric bronchospasm or asthma with wheezing, if approved by the agency medical director and NJ OEMS.", "page": 39}
+      ],
+      "dose": [
+        {"text": "2.5 mg nebulized. Protocol: may repeat every 5 minutes, maximum 3 doses.", "page": 35},
+        {"text": "Monograph: one ampule, 2.5 mg/3 mL. May repeat in 5 to 10 minutes if symptoms persist.", "page": 36},
+        {"text": "Or assist the patient's prescribed MDI dose. May repeat every 5 minutes, maximum 3 doses. Further doses: Medical Command.", "page": 35}
+      ],
+      "contraindications": [
+        {"text": "Allergy to albuterol.", "page": 36},
+        {"text": "BLS: diastolic BP over 120 mmHg. May be given if approved after discussion with online medical command.", "page": 36},
+        {"text": "Concern for CHF: discuss with medical command before proceeding.", "page": 36}
+      ],
+      "notes": [
+        "The protocol repeat interval and the monograph repeat interval are both printed.",
+        "Pediatric transport should not be significantly delayed by the nebulizer."
+      ]
+    },
+    {
+      "id": "epinephrine",
+      "name": "Epinephrine auto-injector",
+      "kind": "medication",
+      "indications": [
+        {"text": "Anaphylaxis.", "page": 25}
+      ],
+      "dose": [
+        {"text": "Adult: 0.3 mg IM auto-injector. Anterolateral thigh preferred. Repeat dosing: contact Medical Command.", "page": 25},
+        {"text": "Pediatric 15 to 30 kg: 0.15 mg auto-injector. 30 kg or heavier: 0.3 mg. Under 15 kg: contact Medical Command.", "page": 28}
+      ],
+      "contraindications": [
+        {"text": "The EMT anaphylaxis steps do not print a contraindication list. Repeat dosing requires Medical Command.", "page": 25}
+      ],
+      "notes": [
+        "Patients who receive epinephrine should be transported.",
+        "Drawn-up epinephrine, infusions, and nebulized epinephrine are ALS in the protocols reviewed."
+      ]
+    },
+    {
+      "id": "naloxone",
+      "name": "Naloxone",
+      "kind": "medication",
+      "indications": [
+        {"text": "Suspected opioid overdose with severely depressed mental status and respiratory effort.", "page": 31}
+      ],
+      "dose": [
+        {"text": "Adult AMS: 4 mg nasal spray, one spray in one nostril; or 1 mg per nostril by atomizer, maximum 4 mg. May repeat the initial dose after 5 minutes.", "page": 31},
+        {"text": "Adult overdose: 4 mg nasal spray, may repeat every 3 to 5 minutes, maximum 2 doses (8 mg). Atomizer: 1 mg per nostril, total 2 mg, may repeat every 3 to 5 minutes, maximum 2 doses (4 mg).", "page": 84},
+        {"text": "Pediatric 4 mg spray: over 11 years and/or over 40 kg, 4 mg, may repeat once in 3 to 5 minutes. Younger or smaller: contact Medical Command.", "page": 33},
+        {"text": "Pediatric 2 mg formulary: over 5 years and/or over 20 kg, 1 mg per nostril, total 2 mg, may repeat once in 3 to 5 minutes.", "page": 33}
+      ],
+      "contraindications": [
+        {"text": "The book does not print a naloxone contraindication list in the EMT steps. Ventilate first and between doses.", "page": 32}
+      ],
+      "notes": [
+        "AMS and overdose protocols do not use the same adult repeat interval or maximum. Both printed doses are shown.",
+        "Patients given naloxone should be transported.",
+        "IV naloxone titration is ALS."
+      ]
+    },
+    {
+      "id": "glucose",
+      "name": "Oral glucose",
+      "kind": "medication",
+      "indications": [
+        {"text": "Hypoglycemic emergency: glucose under 60 mg/dL and/or symptoms, if the patient can swallow and protect the airway.", "page": 50}
+      ],
+      "dose": [
+        {"text": "Adult: 1 to 2 tubes of commercially prepared glucose gel.", "page": 50},
+        {"text": "Pediatric: 0.5 g/kg of commercially prepared glucose gel.", "page": 52}
+      ],
+      "contraindications": [
+        {"text": "Do not give oral glucose unless the patient is alert enough to swallow and protect the airway.", "page": 50}
+      ],
+      "notes": [
+        "Glucometry requires agency approval by the medical director and OEMS.",
+        "The book does not state the gram strength of one tube.",
+        "IV dextrose is ALS."
+      ]
+    },
+    {
+      "id": "alcohol-wipe",
+      "name": "Isopropyl alcohol wipe",
+      "kind": "medication",
+      "indications": [
+        {"text": "Nausea or vomiting.", "page": 58}
+      ],
+      "dose": [
+        {"text": "Inhale the vapor from the wipe 3 times every 15 minutes.", "page": 58}
+      ],
+      "contraindications": [
+        {"text": "The nausea protocol does not print a contraindication for the alcohol wipe.", "page": 58}
+      ],
+      "notes": [
+        "Ondansetron is ALS."
+      ]
+    }
+  ]
+}

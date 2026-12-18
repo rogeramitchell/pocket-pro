@@ -1,0 +1,1743 @@
+{
+  "source": {
+    "name": "Curated EMS charting list",
+    "note": "Canonical condition names with synonyms and abbreviations for typeahead. This is a documentation aid, not a diagnosis list and not copied from a single copyrighted terminology.",
+    "icd10": "Optional. A condition may include an icd10 string when a code has been checked against a public ICD-10 source. Codes are not shown in this iteration.",
+    "relatedSources": [
+      "Common outpatient problem names used on EMS charts",
+      "NJ EMS Clinical Practice Protocols condition names where the protocol uses them (for example COPD, CHF, seizure)"
+    ]
+  },
+  "conditions": [
+    {
+      "canonical": "Hypertension",
+      "synonyms": [
+        "High blood pressure",
+        "HTN",
+        "HBP",
+        "elevated blood pressure"
+      ]
+    },
+    {
+      "canonical": "Hypotension",
+      "synonyms": [
+        "Low blood pressure"
+      ]
+    },
+    {
+      "canonical": "Heart failure",
+      "synonyms": [
+        "CHF",
+        "Congestive heart failure",
+        "HF",
+        "HFrEF",
+        "HFpEF",
+        "cardiomyopathy"
+      ]
+    },
+    {
+      "canonical": "Coronary artery disease",
+      "synonyms": [
+        "CAD",
+        "ASHD",
+        "atherosclerotic heart disease",
+        "ischemic heart disease",
+        "IHD"
+      ]
+    },
+    {
+      "canonical": "Myocardial infarction",
+      "synonyms": [
+        "MI",
+        "Heart attack",
+        "STEMI",
+        "NSTEMI",
+        "history of MI"
+      ]
+    },
+    {
+      "canonical": "Angina",
+      "synonyms": [
+        "Chest pain history",
+        "stable angina"
+      ]
+    },
+    {
+      "canonical": "Atrial fibrillation",
+      "synonyms": [
+        "AFib",
+        "A-fib",
+        "AF",
+        "A flutter",
+        "atrial flutter"
+      ]
+    },
+    {
+      "canonical": "Arrhythmia",
+      "synonyms": [
+        "Irregular heartbeat",
+        "dysrhythmia",
+        "SVT",
+        "VT",
+        "pacemaker",
+        "ICD",
+        "AICD"
+      ]
+    },
+    {
+      "canonical": "Pacemaker",
+      "synonyms": [
+        "PPM",
+        "pacer"
+      ]
+    },
+    {
+      "canonical": "Implantable defibrillator",
+      "synonyms": [
+        "ICD",
+        "AICD",
+        "defibrillator"
+      ]
+    },
+    {
+      "canonical": "Ventricular assist device",
+      "synonyms": [
+        "VAD",
+        "LVAD",
+        "RVAD",
+        "BiVAD",
+        "heart pump"
+      ]
+    },
+    {
+      "canonical": "Heart valve disease",
+      "synonyms": [
+        "Valve replacement",
+        "aortic stenosis",
+        "mitral regurgitation",
+        "mechanical valve"
+      ]
+    },
+    {
+      "canonical": "Peripheral artery disease",
+      "synonyms": [
+        "PAD",
+        "PVD",
+        "claudication"
+      ]
+    },
+    {
+      "canonical": "Deep vein thrombosis",
+      "synonyms": [
+        "DVT",
+        "blood clot in leg"
+      ]
+    },
+    {
+      "canonical": "Pulmonary embolism",
+      "synonyms": [
+        "PE",
+        "blood clot in lung"
+      ]
+    },
+    {
+      "canonical": "Blood clot",
+      "synonyms": [
+        "Thrombosis",
+        "VTE",
+        "hypercoagulable"
+      ]
+    },
+    {
+      "canonical": "Hyperlipidemia",
+      "synonyms": [
+        "High cholesterol",
+        "HLD",
+        "dyslipidemia",
+        "high lipids"
+      ]
+    },
+    {
+      "canonical": "High triglycerides",
+      "synonyms": [
+        "Hypertriglyceridemia"
+      ]
+    },
+    {
+      "canonical": "Stroke",
+      "synonyms": [
+        "CVA",
+        "TIA",
+        "mini stroke",
+        "cerebrovascular accident",
+        "brain attack"
+      ]
+    },
+    {
+      "canonical": "Seizure disorder",
+      "synonyms": [
+        "Epilepsy",
+        "seizures",
+        "Sz"
+      ]
+    },
+    {
+      "canonical": "Migraine",
+      "synonyms": [
+        "Migraine headaches",
+        "HA"
+      ]
+    },
+    {
+      "canonical": "Dementia",
+      "synonyms": [
+        "Alzheimer's",
+        "Alzheimers",
+        "cognitive impairment",
+        "memory loss"
+      ]
+    },
+    {
+      "canonical": "Parkinson's disease",
+      "synonyms": [
+        "Parkinson",
+        "PD",
+        "parkinsonism"
+      ]
+    },
+    {
+      "canonical": "Multiple sclerosis",
+      "synonyms": [
+        "MS"
+      ]
+    },
+    {
+      "canonical": "Neuropathy",
+      "synonyms": [
+        "Peripheral neuropathy",
+        "nerve pain"
+      ]
+    },
+    {
+      "canonical": "Asthma",
+      "synonyms": [
+        "Reactive airway",
+        "RAD"
+      ]
+    },
+    {
+      "canonical": "COPD",
+      "synonyms": [
+        "Chronic obstructive pulmonary disease",
+        "emphysema",
+        "chronic bronchitis"
+      ]
+    },
+    {
+      "canonical": "Pulmonary hypertension",
+      "synonyms": [
+        "PH",
+        "PAH"
+      ]
+    },
+    {
+      "canonical": "Sleep apnea",
+      "synonyms": [
+        "OSA",
+        "obstructive sleep apnea",
+        "CPAP at home"
+      ]
+    },
+    {
+      "canonical": "Home oxygen",
+      "synonyms": [
+        "O2 dependent",
+        "on oxygen",
+        "home O2"
+      ]
+    },
+    {
+      "canonical": "Pulmonary fibrosis",
+      "synonyms": [
+        "ILD",
+        "interstitial lung disease"
+      ]
+    },
+    {
+      "canonical": "Pneumonia",
+      "synonyms": [
+        "PNA"
+      ]
+    },
+    {
+      "canonical": "Tuberculosis",
+      "synonyms": [
+        "TB"
+      ]
+    },
+    {
+      "canonical": "Type 1 diabetes",
+      "synonyms": [
+        "DM1",
+        "T1DM",
+        "IDDM",
+        "juvenile diabetes"
+      ]
+    },
+    {
+      "canonical": "Type 2 diabetes",
+      "synonyms": [
+        "DM2",
+        "T2DM",
+        "NIDDM",
+        "diabetes",
+        "DM",
+        "adult onset diabetes"
+      ]
+    },
+    {
+      "canonical": "Prediabetes",
+      "synonyms": [
+        "Impaired glucose tolerance"
+      ]
+    },
+    {
+      "canonical": "Hypoglycemia history",
+      "synonyms": [
+        "Low blood sugar history"
+      ]
+    },
+    {
+      "canonical": "Hypothyroidism",
+      "synonyms": [
+        "Low thyroid",
+        "Hashimoto"
+      ]
+    },
+    {
+      "canonical": "Hyperthyroidism",
+      "synonyms": [
+        "Graves",
+        "overactive thyroid"
+      ]
+    },
+    {
+      "canonical": "Adrenal insufficiency",
+      "synonyms": [
+        "Addison",
+        "adrenal crisis history",
+        "chronic steroid use"
+      ]
+    },
+    {
+      "canonical": "Chronic kidney disease",
+      "synonyms": [
+        "CKD",
+        "renal failure",
+        "kidney failure",
+        "ESRD",
+        "dialysis",
+        "hemodialysis",
+        "peritoneal dialysis"
+      ]
+    },
+    {
+      "canonical": "Kidney stones",
+      "synonyms": [
+        "Nephrolithiasis",
+        "renal calculi"
+      ]
+    },
+    {
+      "canonical": "Urinary tract infection history",
+      "synonyms": [
+        "UTI",
+        "recurrent UTI"
+      ]
+    },
+    {
+      "canonical": "Benign prostatic hyperplasia",
+      "synonyms": [
+        "BPH",
+        "enlarged prostate"
+      ]
+    },
+    {
+      "canonical": "GERD",
+      "synonyms": [
+        "Acid reflux",
+        "heartburn",
+        "reflux"
+      ]
+    },
+    {
+      "canonical": "Peptic ulcer",
+      "synonyms": [
+        "Ulcer",
+        "PUD",
+        "gastric ulcer"
+      ]
+    },
+    {
+      "canonical": "GI bleed history",
+      "synonyms": [
+        "Gastrointestinal bleed",
+        "GIB",
+        "history of GI bleeding"
+      ]
+    },
+    {
+      "canonical": "Cirrhosis",
+      "synonyms": [
+        "Liver failure",
+        "liver disease",
+        "ESLD"
+      ]
+    },
+    {
+      "canonical": "Hepatitis C",
+      "synonyms": [
+        "Hep C",
+        "HCV"
+      ]
+    },
+    {
+      "canonical": "Hepatitis B",
+      "synonyms": [
+        "Hep B",
+        "HBV"
+      ]
+    },
+    {
+      "canonical": "Pancreatitis history",
+      "synonyms": [
+        "Pancreatitis"
+      ]
+    },
+    {
+      "canonical": "Crohn's disease",
+      "synonyms": [
+        "Crohn",
+        "IBD"
+      ]
+    },
+    {
+      "canonical": "Ulcerative colitis",
+      "synonyms": [
+        "UC",
+        "IBD colitis"
+      ]
+    },
+    {
+      "canonical": "IBS",
+      "synonyms": [
+        "Irritable bowel"
+      ]
+    },
+    {
+      "canonical": "Celiac disease",
+      "synonyms": [
+        "Celiac",
+        "gluten intolerance"
+      ]
+    },
+    {
+      "canonical": "Gallbladder disease",
+      "synonyms": [
+        "Cholecystectomy",
+        "gallstones",
+        "cholelithiasis"
+      ]
+    },
+    {
+      "canonical": "Anemia",
+      "synonyms": [
+        "Low blood count",
+        "iron deficiency"
+      ]
+    },
+    {
+      "canonical": "Sickle cell disease",
+      "synonyms": [
+        "Sickle cell",
+        "SCD",
+        "HbSS"
+      ]
+    },
+    {
+      "canonical": "Cancer",
+      "synonyms": [
+        "Malignancy",
+        "CA",
+        "tumor",
+        "oncology"
+      ]
+    },
+    {
+      "canonical": "Breast cancer",
+      "synonyms": [
+        "Breast CA"
+      ]
+    },
+    {
+      "canonical": "Lung cancer",
+      "synonyms": [
+        "Lung CA"
+      ]
+    },
+    {
+      "canonical": "Colon cancer",
+      "synonyms": [
+        "Colorectal cancer"
+      ]
+    },
+    {
+      "canonical": "Leukemia",
+      "synonyms": [
+        "Blood cancer"
+      ]
+    },
+    {
+      "canonical": "Lymphoma",
+      "synonyms": []
+    },
+    {
+      "canonical": "Transplant",
+      "synonyms": [
+        "Organ transplant",
+        "kidney transplant",
+        "liver transplant",
+        "heart transplant",
+        "immunosuppressed"
+      ]
+    },
+    {
+      "canonical": "HIV",
+      "synonyms": [
+        "AIDS",
+        "HIV positive"
+      ]
+    },
+    {
+      "canonical": "Lupus",
+      "synonyms": [
+        "SLE"
+      ]
+    },
+    {
+      "canonical": "Rheumatoid arthritis",
+      "synonyms": [
+        "RA"
+      ]
+    },
+    {
+      "canonical": "Osteoarthritis",
+      "synonyms": [
+        "OA",
+        "degenerative joint disease",
+        "DJD"
+      ]
+    },
+    {
+      "canonical": "Osteoporosis",
+      "synonyms": [
+        "Low bone density"
+      ]
+    },
+    {
+      "canonical": "Gout",
+      "synonyms": [
+        "Gouty arthritis"
+      ]
+    },
+    {
+      "canonical": "Fibromyalgia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Depression",
+      "synonyms": [
+        "MDD",
+        "major depression"
+      ]
+    },
+    {
+      "canonical": "Anxiety",
+      "synonyms": [
+        "GAD",
+        "panic disorder",
+        "panic attacks"
+      ]
+    },
+    {
+      "canonical": "Bipolar disorder",
+      "synonyms": [
+        "Bipolar",
+        "manic depression"
+      ]
+    },
+    {
+      "canonical": "Schizophrenia",
+      "synonyms": [
+        "Psychosis",
+        "schizoaffective"
+      ]
+    },
+    {
+      "canonical": "PTSD",
+      "synonyms": [
+        "Post traumatic stress"
+      ]
+    },
+    {
+      "canonical": "ADHD",
+      "synonyms": [
+        "ADD",
+        "attention deficit"
+      ]
+    },
+    {
+      "canonical": "Autism",
+      "synonyms": [
+        "ASD",
+        "autism spectrum"
+      ]
+    },
+    {
+      "canonical": "Substance use disorder",
+      "synonyms": [
+        "SUD",
+        "alcohol use disorder",
+        "opioid use disorder",
+        "addiction",
+        "ETOH abuse"
+      ]
+    },
+    {
+      "canonical": "Alcohol use",
+      "synonyms": [
+        "ETOH",
+        "alcoholism"
+      ]
+    },
+    {
+      "canonical": "Tobacco use",
+      "synonyms": [
+        "Smoker",
+        "smoking",
+        "cigarettes",
+        "vaping"
+      ]
+    },
+    {
+      "canonical": "Obesity",
+      "synonyms": [
+        "Overweight"
+      ]
+    },
+    {
+      "canonical": "Pregnancy",
+      "synonyms": [
+        "Pregnant",
+        "gravida"
+      ]
+    },
+    {
+      "canonical": "Preeclampsia history",
+      "synonyms": [
+        "Pre-eclampsia",
+        "eclampsia history"
+      ]
+    },
+    {
+      "canonical": "Glaucoma",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cataracts",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hearing loss",
+      "synonyms": [
+        "Deaf",
+        "hard of hearing"
+      ]
+    },
+    {
+      "canonical": "Vertigo",
+      "synonyms": [
+        "Dizziness history",
+        "Meniere"
+      ]
+    },
+    {
+      "canonical": "Syncope history",
+      "synonyms": [
+        "Fainting history"
+      ]
+    },
+    {
+      "canonical": "Falls",
+      "synonyms": [
+        "Fall risk",
+        "history of falls"
+      ]
+    },
+    {
+      "canonical": "Traumatic brain injury history",
+      "synonyms": [
+        "TBI history",
+        "concussion history"
+      ]
+    },
+    {
+      "canonical": "Spinal cord injury",
+      "synonyms": [
+        "Paraplegia",
+        "quadriplegia",
+        "SCI"
+      ]
+    },
+    {
+      "canonical": "Amputation",
+      "synonyms": [
+        "AKA",
+        "BKA"
+      ]
+    },
+    {
+      "canonical": "Tracheostomy",
+      "synonyms": [
+        "Trach",
+        "trach tube"
+      ]
+    },
+    {
+      "canonical": "Feeding tube",
+      "synonyms": [
+        "PEG",
+        "G-tube",
+        "J-tube",
+        "NG tube"
+      ]
+    },
+    {
+      "canonical": "Ostomy",
+      "synonyms": [
+        "Colostomy",
+        "ileostomy",
+        "urostomy"
+      ]
+    },
+    {
+      "canonical": "Indwelling catheter",
+      "synonyms": [
+        "Foley",
+        "suprapubic catheter"
+      ]
+    },
+    {
+      "canonical": "Port or central line",
+      "synonyms": [
+        "Port-a-cath",
+        "PICC",
+        "central line",
+        "mediport"
+      ]
+    },
+    {
+      "canonical": "Dialysis access",
+      "synonyms": [
+        "AV fistula",
+        "graft",
+        "dialysis catheter"
+      ]
+    },
+    {
+      "canonical": "Hospice",
+      "synonyms": [
+        "Comfort care"
+      ]
+    },
+    {
+      "canonical": "DNR",
+      "synonyms": [
+        "Do not resuscitate",
+        "POLST",
+        "MOLST"
+      ]
+    },
+    {
+      "canonical": "Allergic rhinitis",
+      "synonyms": [
+        "Hay fever",
+        "seasonal allergies"
+      ]
+    },
+    {
+      "canonical": "Eczema",
+      "synonyms": [
+        "Atopic dermatitis"
+      ]
+    },
+    {
+      "canonical": "Psoriasis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Anaphylaxis history",
+      "synonyms": [
+        "Severe allergy history"
+      ]
+    },
+    {
+      "canonical": "COVID-19 history",
+      "synonyms": [
+        "COVID",
+        "coronavirus"
+      ]
+    },
+    {
+      "canonical": "Influenza history",
+      "synonyms": [
+        "Flu"
+      ]
+    },
+    {
+      "canonical": "Sepsis history",
+      "synonyms": []
+    },
+    {
+      "canonical": "MRSA history",
+      "synonyms": [
+        "MRSA"
+      ]
+    },
+    {
+      "canonical": "C. difficile history",
+      "synonyms": [
+        "C diff",
+        "Clostridioides difficile"
+      ]
+    },
+    {
+      "canonical": "Diverticulosis",
+      "synonyms": [
+        "Diverticulitis"
+      ]
+    },
+    {
+      "canonical": "Hernia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Aortic aneurysm",
+      "synonyms": [
+        "AAA",
+        "aneurysm"
+      ]
+    },
+    {
+      "canonical": "Aortic dissection history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Pulmonary edema history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cardiogenic shock history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bradycardia history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Tachycardia history",
+      "synonyms": [
+        "SVT history"
+      ]
+    },
+    {
+      "canonical": "Long QT",
+      "synonyms": [
+        "Prolonged QT"
+      ]
+    },
+    {
+      "canonical": "Hyperkalemia history",
+      "synonyms": [
+        "High potassium"
+      ]
+    },
+    {
+      "canonical": "Hyponatremia history",
+      "synonyms": [
+        "Low sodium"
+      ]
+    },
+    {
+      "canonical": "Restless legs",
+      "synonyms": [
+        "RLS"
+      ]
+    },
+    {
+      "canonical": "Insomnia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Chronic pain",
+      "synonyms": [
+        "Pain syndrome"
+      ]
+    },
+    {
+      "canonical": "Back pain history",
+      "synonyms": [
+        "Chronic back pain",
+        "sciatica"
+      ]
+    },
+    {
+      "canonical": "Osteomyelitis history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cellulitis history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Pressure injury",
+      "synonyms": [
+        "Bedsore",
+        "pressure ulcer"
+      ]
+    },
+    {
+      "canonical": "Malnutrition",
+      "synonyms": [
+        "Failure to thrive"
+      ]
+    },
+    {
+      "canonical": "Dehydration history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Electrolyte disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Thyroid nodule",
+      "synonyms": []
+    },
+    {
+      "canonical": "Pituitary disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Polycystic ovary syndrome",
+      "synonyms": [
+        "PCOS"
+      ]
+    },
+    {
+      "canonical": "Endometriosis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Menopause",
+      "synonyms": []
+    },
+    {
+      "canonical": "Erectile dysfunction",
+      "synonyms": [
+        "ED"
+      ]
+    },
+    {
+      "canonical": "Overactive bladder",
+      "synonyms": [
+        "OAB",
+        "urge incontinence"
+      ]
+    },
+    {
+      "canonical": "Urinary retention",
+      "synonyms": []
+    },
+    {
+      "canonical": "Nephrotic syndrome",
+      "synonyms": []
+    },
+    {
+      "canonical": "Glomerulonephritis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Interstitial cystitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Myasthenia gravis",
+      "synonyms": [
+        "MG"
+      ]
+    },
+    {
+      "canonical": "ALS",
+      "synonyms": [
+        "Lou Gehrig",
+        "amyotrophic lateral sclerosis"
+      ]
+    },
+    {
+      "canonical": "Cerebral palsy",
+      "synonyms": [
+        "CP"
+      ]
+    },
+    {
+      "canonical": "Down syndrome",
+      "synonyms": [
+        "Trisomy 21"
+      ]
+    },
+    {
+      "canonical": "Developmental delay",
+      "synonyms": []
+    },
+    {
+      "canonical": "Prematurity history",
+      "synonyms": [
+        "Premature birth",
+        "NICU"
+      ]
+    },
+    {
+      "canonical": "Congenital heart disease",
+      "synonyms": [
+        "CHD",
+        "congenital heart"
+      ]
+    },
+    {
+      "canonical": "Cystic fibrosis",
+      "synonyms": [
+        "CF"
+      ]
+    },
+    {
+      "canonical": "Bronchopulmonary dysplasia",
+      "synonyms": [
+        "BPD"
+      ]
+    },
+    {
+      "canonical": "Hydrocephalus",
+      "synonyms": [
+        "VP shunt",
+        "shunt"
+      ]
+    },
+    {
+      "canonical": "Spina bifida",
+      "synonyms": []
+    },
+    {
+      "canonical": "Muscular dystrophy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bleeding disorder",
+      "synonyms": [
+        "Hemophilia",
+        "von Willebrand",
+        "coagulopathy"
+      ]
+    },
+    {
+      "canonical": "Thrombocytopenia",
+      "synonyms": [
+        "Low platelets",
+        "ITP"
+      ]
+    },
+    {
+      "canonical": "Immunodeficiency",
+      "synonyms": [
+        "Immunocompromised"
+      ]
+    },
+    {
+      "canonical": "Asplenia",
+      "synonyms": [
+        "No spleen",
+        "splenectomy"
+      ]
+    },
+    {
+      "canonical": "Sarcoidosis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Vasculitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Sjogren syndrome",
+      "synonyms": [
+        "Sjogren's"
+      ]
+    },
+    {
+      "canonical": "Scleroderma",
+      "synonyms": []
+    },
+    {
+      "canonical": "Polymyalgia rheumatica",
+      "synonyms": [
+        "PMR"
+      ]
+    },
+    {
+      "canonical": "Giant cell arteritis",
+      "synonyms": [
+        "Temporal arteritis"
+      ]
+    },
+    {
+      "canonical": "Raynaud",
+      "synonyms": [
+        "Raynaud's"
+      ]
+    },
+    {
+      "canonical": "Antiphospholipid syndrome",
+      "synonyms": [
+        "APS"
+      ]
+    },
+    {
+      "canonical": "Factor V Leiden",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypercoagulable state",
+      "synonyms": []
+    },
+    {
+      "canonical": "Anemia of chronic disease",
+      "synonyms": []
+    },
+    {
+      "canonical": "B12 deficiency",
+      "synonyms": [
+        "Vitamin B12 deficiency",
+        "pernicious anemia"
+      ]
+    },
+    {
+      "canonical": "Iron deficiency",
+      "synonyms": []
+    },
+    {
+      "canonical": "Vitamin D deficiency",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypokalemia history",
+      "synonyms": [
+        "Low potassium"
+      ]
+    },
+    {
+      "canonical": "Hypercalcemia history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypocalcemia history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Gastroparesis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Barrett esophagus",
+      "synonyms": [
+        "Barrett's"
+      ]
+    },
+    {
+      "canonical": "Hiatal hernia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hemorrhoids",
+      "synonyms": []
+    },
+    {
+      "canonical": "Constipation history",
+      "synonyms": [
+        "Chronic constipation"
+      ]
+    },
+    {
+      "canonical": "Cirrhosis with ascites",
+      "synonyms": [
+        "Ascites"
+      ]
+    },
+    {
+      "canonical": "Esophageal varices",
+      "synonyms": [
+        "Varices"
+      ]
+    },
+    {
+      "canonical": "Hepatic encephalopathy history",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cholecystectomy",
+      "synonyms": [
+        "Gallbladder removed"
+      ]
+    },
+    {
+      "canonical": "Appendectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "CABG",
+      "synonyms": [
+        "Coronary bypass",
+        "bypass surgery",
+        "open heart surgery"
+      ]
+    },
+    {
+      "canonical": "Coronary stent",
+      "synonyms": [
+        "Stent",
+        "PCI",
+        "angioplasty"
+      ]
+    },
+    {
+      "canonical": "Joint replacement",
+      "synonyms": [
+        "Hip replacement",
+        "knee replacement",
+        "THA",
+        "TKA"
+      ]
+    },
+    {
+      "canonical": "Hysterectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Mastectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Thyroidectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Nephrectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Colectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Gastric bypass",
+      "synonyms": [
+        "Bariatric surgery",
+        "sleeve gastrectomy"
+      ]
+    },
+    {
+      "canonical": "Tonsillectomy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cataract surgery",
+      "synonyms": []
+    },
+    {
+      "canonical": "Recent surgery",
+      "synonyms": [
+        "Post-op",
+        "postoperative"
+      ]
+    },
+    {
+      "canonical": "Recent hospitalization",
+      "synonyms": []
+    },
+    {
+      "canonical": "COVID vaccine",
+      "synonyms": []
+    },
+    {
+      "canonical": "No known medical history",
+      "synonyms": [
+        "None",
+        "NKMH",
+        "no PMH"
+      ]
+    },
+    {
+      "canonical": "Acetaminophen overdose",
+      "synonyms": []
+    },
+    {
+      "canonical": "Acidosis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Acne",
+      "synonyms": []
+    },
+    {
+      "canonical": "Acute coronary syndrome",
+      "synonyms": []
+    },
+    {
+      "canonical": "Agitation",
+      "synonyms": []
+    },
+    {
+      "canonical": "Alcohol use disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Allergic conjunctivitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Allergy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Alzheimer's disease",
+      "synonyms": []
+    },
+    {
+      "canonical": "Anaphylaxis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Anemia of chronic kidney disease",
+      "synonyms": []
+    },
+    {
+      "canonical": "Ankylosing spondylitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Arthritis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Atopic dermatitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Autoimmune disease",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bacterial infection",
+      "synonyms": []
+    },
+    {
+      "canonical": "Binge eating disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bipolar depression",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bladder spasm",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bleeding",
+      "synonyms": []
+    },
+    {
+      "canonical": "Bradycardia",
+      "synonyms": []
+    },
+    {
+      "canonical": "C. difficile",
+      "synonyms": []
+    },
+    {
+      "canonical": "COVID-19",
+      "synonyms": []
+    },
+    {
+      "canonical": "Calcium channel blocker overdose",
+      "synonyms": []
+    },
+    {
+      "canonical": "Calcium supplement",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cardiac arrest",
+      "synonyms": []
+    },
+    {
+      "canonical": "Chest pain",
+      "synonyms": []
+    },
+    {
+      "canonical": "Chronic urticaria",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cluster headache",
+      "synonyms": []
+    },
+    {
+      "canonical": "Constipation",
+      "synonyms": []
+    },
+    {
+      "canonical": "Contraception",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cough",
+      "synonyms": []
+    },
+    {
+      "canonical": "Croup",
+      "synonyms": []
+    },
+    {
+      "canonical": "Cyanide poisoning",
+      "synonyms": []
+    },
+    {
+      "canonical": "Dehydration",
+      "synonyms": []
+    },
+    {
+      "canonical": "Diabetes",
+      "synonyms": []
+    },
+    {
+      "canonical": "Diabetes insipidus",
+      "synonyms": []
+    },
+    {
+      "canonical": "Diarrhea",
+      "synonyms": []
+    },
+    {
+      "canonical": "Drug-induced movement disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Dry eye",
+      "synonyms": []
+    },
+    {
+      "canonical": "Eclampsia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Edema",
+      "synonyms": []
+    },
+    {
+      "canonical": "Fever",
+      "synonyms": []
+    },
+    {
+      "canonical": "Folate deficiency",
+      "synonyms": []
+    },
+    {
+      "canonical": "Fungal infection",
+      "synonyms": []
+    },
+    {
+      "canonical": "GIST",
+      "synonyms": []
+    },
+    {
+      "canonical": "Gallstones",
+      "synonyms": []
+    },
+    {
+      "canonical": "Gas",
+      "synonyms": []
+    },
+    {
+      "canonical": "HIV prevention",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hair loss",
+      "synonyms": []
+    },
+    {
+      "canonical": "Heartburn",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hepatic encephalopathy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Herpes",
+      "synonyms": []
+    },
+    {
+      "canonical": "High cholesterol",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hormone therapy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hyperkalemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hyperparathyroidism",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hyperphosphatemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hyperprolactinemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypocalcemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypoglycemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypogonadism",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypokalemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypomagnesemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Hypoxia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Inflammation",
+      "synonyms": []
+    },
+    {
+      "canonical": "Influenza",
+      "synonyms": []
+    },
+    {
+      "canonical": "Iron deficiency anemia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Itching",
+      "synonyms": []
+    },
+    {
+      "canonical": "Kidney disease",
+      "synonyms": []
+    },
+    {
+      "canonical": "Lactose intolerance",
+      "synonyms": []
+    },
+    {
+      "canonical": "Lice",
+      "synonyms": []
+    },
+    {
+      "canonical": "Malaria",
+      "synonyms": []
+    },
+    {
+      "canonical": "Malaria prevention",
+      "synonyms": []
+    },
+    {
+      "canonical": "Migraine prevention",
+      "synonyms": []
+    },
+    {
+      "canonical": "Motion sickness",
+      "synonyms": []
+    },
+    {
+      "canonical": "Mucus",
+      "synonyms": []
+    },
+    {
+      "canonical": "Muscle spasm",
+      "synonyms": []
+    },
+    {
+      "canonical": "Narcolepsy",
+      "synonyms": []
+    },
+    {
+      "canonical": "Nausea",
+      "synonyms": []
+    },
+    {
+      "canonical": "Neuropathic pain",
+      "synonyms": []
+    },
+    {
+      "canonical": "Nocturnal enuresis",
+      "synonyms": []
+    },
+    {
+      "canonical": "OCD",
+      "synonyms": []
+    },
+    {
+      "canonical": "Opioid overdose",
+      "synonyms": []
+    },
+    {
+      "canonical": "Opioid use disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Organophosphate poisoning",
+      "synonyms": []
+    },
+    {
+      "canonical": "Orthostatic hypotension",
+      "synonyms": []
+    },
+    {
+      "canonical": "PTSD nightmares",
+      "synonyms": []
+    },
+    {
+      "canonical": "Pain",
+      "synonyms": []
+    },
+    {
+      "canonical": "Pancreatic insufficiency",
+      "synonyms": []
+    },
+    {
+      "canonical": "Panic disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Parasitic infection",
+      "synonyms": []
+    },
+    {
+      "canonical": "Parkinson dementia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Poisoning",
+      "synonyms": []
+    },
+    {
+      "canonical": "Primary biliary cholangitis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Psoriatic arthritis",
+      "synonyms": []
+    },
+    {
+      "canonical": "Rosacea",
+      "synonyms": []
+    },
+    {
+      "canonical": "Scabies",
+      "synonyms": []
+    },
+    {
+      "canonical": "Sedation",
+      "synonyms": []
+    },
+    {
+      "canonical": "Seizure",
+      "synonyms": []
+    },
+    {
+      "canonical": "Shift work sleep disorder",
+      "synonyms": []
+    },
+    {
+      "canonical": "Shingles",
+      "synonyms": []
+    },
+    {
+      "canonical": "Smoking cessation",
+      "synonyms": []
+    },
+    {
+      "canonical": "Spasticity",
+      "synonyms": []
+    },
+    {
+      "canonical": "Stent",
+      "synonyms": []
+    },
+    {
+      "canonical": "Stroke prevention",
+      "synonyms": []
+    },
+    {
+      "canonical": "Torsades",
+      "synonyms": []
+    },
+    {
+      "canonical": "Trigeminal neuralgia",
+      "synonyms": []
+    },
+    {
+      "canonical": "Ulcer",
+      "synonyms": []
+    },
+    {
+      "canonical": "Urinary tract infection",
+      "synonyms": []
+    },
+    {
+      "canonical": "Vitamin B12 deficiency",
+      "synonyms": []
+    }
+  ]
+}

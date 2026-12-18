@@ -1,0 +1,24 @@
+{
+  "name": "pfars-bls-field",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Offline NJ EMT-B protocol reference and call notes.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "python3 scripts/build_content.py",
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://origin.cursor.com/git/rogermitchell/tmp-965a041a4830b116.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "playwright": "^1.64.0"
+  }
+}

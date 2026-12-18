@@ -1,0 +1,260 @@
+:root {
+  --bg: #f3f6f7;
+  --ink: #102027;
+  --muted: #3d5158;
+  --card: #ffffff;
+  --line: #c5d2d6;
+  --brand: #0b3a4a;
+  --brand-ink: #ffffff;
+  --accent: #0e6b4f;
+  --warn: #8a4b00;
+  --bad: #9b1c1c;
+  --ok: #0d5c38;
+  --tap: 52px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1619;
+    --ink: #f4f7f8;
+    --muted: #c5d2d6;
+    --card: #182428;
+    --line: #345058;
+    --brand: #8fd0c4;
+    --brand-ink: #062028;
+    --accent: #7ddec0;
+    --warn: #ffcc80;
+    --bad: #ffb4b4;
+    --ok: #8ee0b0;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: var(--tap);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 8px 10px;
+  touch-action: manipulation;
+}
+button.primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+button.danger { border-color: var(--bad); color: var(--bad); }
+button:disabled { opacity: 0.45; }
+
+#app {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.shell {
+  width: min(100%, 430px);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  gap: 6px;
+}
+@media (min-width: 600px) {
+  .shell {
+    width: min(100%, 860px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  .shell .top, .shell .pager, .shell .note { grid-column: 1 / -1; }
+  .shell .stage { grid-column: 1 / -1; }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+}
+.top h1 {
+  font-size: 18px;
+  margin: 0;
+  flex: 1;
+  line-height: 1.15;
+}
+.icon-btn { min-width: 52px; padding: 0 8px; }
+.wake {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 52px;
+  text-align: center;
+}
+.wake.on { color: var(--ok); }
+.wake.off { color: var(--warn); }
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pager, .row {
+  display: flex;
+  gap: 6px;
+}
+.pager button, .row button { flex: 1; }
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  overflow: hidden;
+}
+.tile {
+  min-height: 52px;
+  font-weight: 700;
+  text-align: left;
+}
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.kicker { font-size: 13px; color: var(--muted); font-weight: 700; }
+.flag {
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.flag.yes, .flag.conditional { background: #fde8c8; color: #5c3200; }
+.flag.consider { background: #e7eefc; color: #16325c; }
+.flag.no, .flag.not-stated { background: #e6ecee; color: #243238; }
+@media (prefers-color-scheme: dark) {
+  .flag.yes, .flag.conditional { background: #4a3208; color: #ffe2b0; }
+  .flag.consider { background: #1c3158; color: #d6e4ff; }
+  .flag.no, .flag.not-stated { background: #243238; color: #e6ecee; }
+}
+.step, .linkish {
+  width: 100%;
+  text-align: left;
+  margin: 0;
+}
+.muted { color: var(--muted); }
+.tabs { display: flex; gap: 4px; }
+.tabs button { flex: 1; min-height: 44px; padding: 4px; font-size: 14px; }
+.tabs button[aria-selected="true"] { outline: 3px solid var(--brand); }
+
+.field label { display: block; font-weight: 700; font-size: 14px; }
+.field input, .field textarea {
+  width: 100%;
+  min-height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 8px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.suggest { display: flex; flex-direction: column; gap: 4px; }
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.pad button { min-height: 46px; font-size: 22px; font-weight: 800; }
+.vital-fields {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.vital-fields button { min-height: 40px; padding: 2px; font-size: 14px; }
+.vital-readout {
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+}
+.status-normal { color: var(--ok); }
+.status-low, .status-high { color: var(--bad); }
+.status-unknown { color: var(--warn); }
+.banner {
+  background: var(--card);
+  border: 2px solid var(--brand);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-weight: 700;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 5;
+}
+.modal .card { width: min(100%, 400px); }
+
+/* Short phones: keep the vitals pad and its range note on screen without scrolling. */
+@media (max-height: 700px) {
+  .shell { gap: 4px; padding-top: calc(4px + var(--safe-top)); padding-bottom: calc(4px + var(--safe-bottom)); }
+  .top { min-height: 46px; }
+  .top .icon-btn, .top .wake { min-height: 46px; }
+  .stage { gap: 4px; }
+  .vital-fields button { min-height: 36px; }
+  .vital-readout { font-size: 24px; }
+  .pad { gap: 3px; }
+  .pad button { min-height: 40px; font-size: 20px; }
+  .stage .card { padding: 6px 8px; font-size: 15px; }
+  .note { font-size: 11px; }
+}
+
+#print-root { display: none; }
+
+@media print {
+  html, body, #app { height: auto; overflow: visible; background: white; color: black; }
+  #app, #nosleep, .modal { display: none !important; }
+  #print-root {
+    display: block !important;
+    color: black;
+    font: 11pt/1.3 Georgia, serif;
+  }
+  #print-root h1 { font-size: 16pt; margin: 0 0 6px; }
+  #print-root h2 { font-size: 12pt; margin: 8px 0 2px; border-bottom: 1px solid #000; }
+  #print-root table { width: 100%; border-collapse: collapse; }
+  #print-root td, #print-root th { border: 1px solid #444; padding: 2px 4px; text-align: left; }
+  @page { size: letter; margin: 0.5in; }
+}

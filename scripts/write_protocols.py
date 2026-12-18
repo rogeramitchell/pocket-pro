@@ -1,0 +1,1191 @@
+#!/usr/bin/env python3
+"""Write the hand-reviewed BLS protocol source.
+
+This file is the curation record. Edit the protocol text here or in
+content/source/protocols.json, then run npm run build. Do not paste raw PDF
+extract into the app.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "content" / "source" / "protocols.json"
+
+
+def S(text, page, link=None):
+    item = {"text": text, "page": page}
+    if link:
+        item["link"] = link
+    return item
+
+
+def P(**kwargs):
+    kwargs.setdefault("related", [])
+    kwargs.setdefault("meds", [])
+    kwargs.setdefault("pearls", [])
+    kwargs.setdefault("gaps", [])
+    return kwargs
+
+
+protocols = [
+    P(
+        id="1.0", section="1.0", title="Routine patient care", pages=[10, 13], population="All patients",
+        bls=[
+            S("Review dispatch. Use lights and sirens only when the time saved may be clinically relevant.", 10),
+            S("Scene safety, precautions, patient count, and extra resources. Start MCI procedures if needed.", 10, "9.1"),
+            S("Life-threatening bleeding first. If the patient is in cardiac arrest, use the arrest protocol. Check whether DNR or POLST applies.", 10, "8.4"),
+            S("Neonatal means birth through day 28. Pediatric means day 29 until, not including, the 13th birthday. Use a length-based tape.", 10),
+            S("Open the airway. Head-tilt/chin-lift, or jaw thrust if spine injury is suspected. Suction. OPA or NPA if needed.", 11),
+            S("Inadequate breathing: BVM with 100% oxygen. Keep SpO2 at least 94%. COPD, and pediatric patients with a cardiac history: at least 90%.", 11),
+            S("Some pediatric cardiac patients have a baseline SpO2 in the 80s. Ask the caregiver.", 11),
+            S("If altered consciousness, see the AMS protocol. Glucose only if the agency is approved by its medical director and OEMS.", 12, "2.3A"),
+            S("Spine precautions if indicated. New neurologic deficit: see Stroke.", 12, "2.23"),
+            S("Closest appropriate hospital, unless a STEMI, stroke, or trauma plan says otherwise. Notify the hospital early.", 12),
+            S("At least two vital-sign sets. Stable: at least every 15 minutes. Unstable: at least every 5 minutes.", 13),
+        ],
+        als={"request": "yes", "page": 10, "criteria": [
+            "Unstable vital signs",
+            "Respiratory distress",
+            "Other life-threatening conditions",
+            "If ALS is unavailable, or transport time is shorter than the intercept, transport to the closest appropriate facility.",
+        ]},
+        related=[
+            {"label": "Cardiac arrest, adult", "id": "3.2A"},
+            {"label": "DNR and POLST", "id": "8.4"},
+            {"label": "Stroke", "id": "2.23"},
+            {"label": "Spinal assessment", "id": "6.0"},
+            {"label": "Air medical transport", "id": "8.1"},
+        ],
+        meds=["oxygen"],
+        gaps=["This protocol does not define numeric cutoffs for unstable vital signs."],
+    ),
+    P(
+        id="2.0A", section="2.0A", title="Abdominal pain, adult", pages=[18, 19], population="Adult",
+        bls=[
+            S("Obtain an abdominal history and perform a physical exam.", 18),
+            S("Keep the patient NPO.", 18),
+            S("Allow a position of comfort. Minimize scene time.", 18),
+        ],
+        als={"request": "conditional", "page": 18, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Nausea and vomiting", "id": "2.11"}, {"label": "Shock, adult", "id": "2.21A"}],
+        pearls=[
+            S("Ask about bloody or coffee-ground emesis, black or bloody stool, anticoagulants, and pregnancy possibility.", 18),
+            S("Palpate the painful area last. A rigid abdomen with guarding can be a surgical emergency.", 19),
+        ],
+    ),
+    P(
+        id="2.0P", section="2.0P", title="Abdominal pain, pediatric", pages=[20, 21], population="Pediatric",
+        bls=[
+            S("Obtain an abdominal history and perform a physical exam.", 20),
+            S("Keep the patient NPO. Position of comfort. Minimize scene time.", 20),
+        ],
+        als={"request": "conditional", "page": 20, "criteria": ["Unstable vital signs. If ALS is unavailable, transport to the most appropriate facility."]},
+        related=[{"label": "Nausea and vomiting", "id": "2.11"}, {"label": "Shock, pediatric", "id": "2.21P"}],
+    ),
+    P(
+        id="2.1", section="2.1", title="Adrenal insufficiency", pages=[22, 23], population="Adult and pediatric",
+        bls=[
+            S("Obtain the history of the underlying condition.", 22),
+            S("Call for ALS intercept, if available. If not available, transport to an appropriate facility.", 22),
+        ],
+        als={"request": "yes", "page": 22, "criteria": ["The EMT steps say to call for ALS intercept for a patient with this history."]},
+        related=[{"label": "Shock, adult", "id": "2.21A"}, {"label": "Hypoglycemia, adult", "id": "2.8A"}],
+        pearls=[S("Stress-dose steroids in this protocol are under Communication Failure, ALS only. Assisting with the patient's own prescribed medication is also listed there, not in the EMT steps.", 22)],
+        gaps=["The EMT section does not authorize an EMT to give a steroid dose."],
+    ),
+    P(
+        id="2.2A", section="2.2", title="Allergic reaction, adult", pages=[24, 24], population="Adult",
+        bls=[
+            S("Start oxygen therapy as needed.", 24),
+            S("Do not delay transport. An allergic reaction can progress to anaphylaxis.", 24),
+        ],
+        als={"request": "consider", "page": 24, "criteria": ["Consider ALS intercept, if available."]},
+        related=[{"label": "Anaphylaxis, adult", "id": "2.2A-ana"}],
+        meds=["oxygen"],
+        gaps=["Diphenhydramine for hives is listed under Paramedic and MICN, not EMT."],
+    ),
+    P(
+        id="2.2A-ana", section="2.2", title="Anaphylaxis, adult", pages=[25, 26], population="Adult",
+        bls=[
+            S("Adult epinephrine auto-injector 0.3 mg IM. Anterolateral thigh is the preferred site.", 25),
+            S("For repeat dosing, contact Medical Command.", 25),
+            S("Do not delay transport. Patients who receive epinephrine should be transported. Consider Medical Command if the patient refuses epinephrine.", 25),
+        ],
+        als={"request": "yes", "page": 25, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "Allergic reaction, adult", "id": "2.2A"}, {"label": "Shock, adult", "id": "2.21A"}],
+        meds=["epinephrine", "oxygen"],
+        pearls=[
+            S("Anaphylaxis: known or likely allergen plus hypotension or respiratory compromise, or a multi-system reaction.", 25),
+            S("Do not delay transport except to give epinephrine. Skin findings can be absent.", 26),
+        ],
+        gaps=["The EMT section does not print a separate adult epinephrine contraindication list."],
+    ),
+    P(
+        id="2.2P", section="2.2P", title="Allergic reaction, pediatric", pages=[27, 27], population="Pediatric",
+        bls=[
+            S("Oxygen as the child's condition indicates. Keep normal body temperature.", 27),
+            S("Do not delay transport. Patients who receive epinephrine must be transported.", 27),
+        ],
+        als={"request": "yes", "page": 27, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "Anaphylaxis, pediatric", "id": "2.2P-ana"}],
+        meds=["oxygen"],
+        gaps=["Pediatric diphenhydramine is listed under Paramedic and MICN."],
+    ),
+    P(
+        id="2.2P-ana", section="2.2P", title="Anaphylaxis, pediatric", pages=[28, 30], population="Pediatric",
+        bls=[
+            S("15 to 30 kg: epinephrine auto-injector 0.15 mg. Anterolateral thigh preferred.", 28),
+            S("30 kg or heavier: epinephrine auto-injector 0.3 mg.", 28),
+            S("Under 15 kg: contact Medical Command.", 28),
+            S("Do not delay transport. Encourage consent to transport after epinephrine.", 28),
+        ],
+        als={"request": "yes", "page": 28, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "Shock, pediatric", "id": "2.21P"}, {"label": "Allergic reaction, pediatric", "id": "2.2P"}],
+        meds=["epinephrine"],
+        pearls=[S("Skin involvement may be absent in up to 40% of anaphylaxis cases.", 29)],
+    ),
+    P(
+        id="2.3A", section="2.3A", title="Altered mental status, adult", pages=[31, 32], population="Adult",
+        bls=[
+            S("Oxygen to keep SpO2 at least 94%.", 31),
+            S("If mental status and breathing are severely depressed and opioid overdose is suspected: BVM with 100% oxygen and a nasopharyngeal airway.", 31),
+            S("Naloxone formulation 1: one spray of 4 mg nasal spray into one nostril.", 31),
+            S("Naloxone formulation 2: 1 mg (1 mL) per nostril by atomizer, maximum 4 mg. May repeat the initial dose after 5 minutes.", 31),
+            S("Patients given naloxone should be transported.", 31),
+            S("Check glucose. If glucose is under 60, as reported by bystanders, with altered mental status, see hypoglycemia.", 31, "2.8A"),
+            S("Suspected trauma: spinal assessment. Stroke assessment if indicated.", 31, "6.0"),
+        ],
+        als={"request": "conditional", "page": 31, "criteria": ["Unstable vital signs", "Additional hypoxia of unknown cause"]},
+        related=[
+            {"label": "Hypoglycemia, adult", "id": "2.8A"},
+            {"label": "Stroke", "id": "2.23"},
+            {"label": "Overdose, adult", "id": "2.18A"},
+            {"label": "Spinal assessment", "id": "6.0"},
+        ],
+        meds=["oxygen", "naloxone"],
+        pearls=[S("Ventilate between naloxone doses.", 32)],
+        gaps=["The AMS protocol says repeat naloxone after 5 minutes. The adult overdose protocol uses every 3 to 5 minutes and a maximum dose. Both are printed. Use the protocol that matches the presentation and medical direction."],
+    ),
+    P(
+        id="2.3P", section="2.3P", title="Altered mental status, pediatric", pages=[33, 34], population="Pediatric",
+        bls=[
+            S("Oxygen to keep SpO2 at least 94%. Cardiac history: baseline target 90%. Some cardiac children live in the 80s.", 33),
+            S("Assist inadequate breathing with BVM and an oral or nasal airway. Avoid aspiration.", 33),
+            S("Suspected opioid overdose, 4 mg spray: over 11 years and/or over 40 kg, 4 mg, may repeat once in 3 to 5 minutes. Under 11 years and/or under 40 kg: contact Medical Command.", 33),
+            S("2 mg formulary: over 5 years and/or over 20 kg, 1 mg per nostril, total 2 mg, may repeat once in 3 to 5 minutes. Under 5 years and/or under 20 kg: contact Medical Command.", 33),
+            S("Glucose if approved. If under 60, see pediatric hypoglycemia.", 33, "2.8P"),
+        ],
+        als={"request": "conditional", "page": 33, "criteria": ["Unstable vital signs", "Additional hypoxia of unknown cause"]},
+        related=[{"label": "Hypoglycemia, pediatric", "id": "2.8P"}, {"label": "Overdose, pediatric", "id": "2.18P"}],
+        meds=["oxygen", "naloxone"],
+    ),
+    P(
+        id="2.4A", section="2.4A", title="Asthma, COPD, reactive airway, adult", pages=[35, 38], population="Adult",
+        bls=[
+            S("Position of comfort. Sitting up is often better than lying flat.", 35),
+            S("Keep SpO2 at least 94%. In COPD, 90%. Increase oxygen cautiously and watch for fatigue or falling mentation.", 35),
+            S("Rales with a history and exam consistent with pulmonary edema: go to the CHF protocol.", 35, "3.3"),
+            S("Wheezing from asthma or COPD, and the agency is approved: albuterol 2.5 mg nebulized. May repeat every 5 minutes, maximum 3 doses.", 35),
+            S("Or assist the patient's own MDI at the prescribed dose. May repeat every 5 minutes, maximum 3 doses. Further doses: Medical Command.", 35),
+            S("The MDI must contain albuterol, levalbuterol, albuterol/ipratropium, or another prescribed rescue bronchodilator.", 35),
+            S("Worsening or severe distress: CPAP with PEEP of 5. The printed unit on this line is mmHg.", 35, "5.3"),
+        ],
+        als={"request": "yes", "page": 35, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "CHF and pulmonary edema", "id": "3.3"}, {"label": "CPAP", "id": "5.3"}],
+        meds=["oxygen", "albuterol"],
+        pearls=[
+            S("Albuterol indications: dyspnea and respiratory distress with bronchospasm.", 36),
+            S("Albuterol contraindications: allergy to albuterol. BLS: diastolic BP over 120, unless approved after discussion with online medical command. Concern for CHF: discuss with medical command first.", 36),
+            S("Albuterol dose in the monograph: one 2.5 mg / 3 mL ampule. May repeat in 5 to 10 minutes if symptoms persist.", 36),
+        ],
+        gaps=["The asthma step prints PEEP of 5 mmHg. The CPAP procedure prints 5 to 10 cm H2O. Both wordings are kept. CPAP also requires agency approval."],
+    ),
+    P(
+        id="2.4P-asthma", section="2.4P", title="Bronchospasm and asthma, pediatric", pages=[39, 40], population="Pediatric",
+        bls=[
+            S("Oxygen, escalating from nasal cannula to non-rebreather as needed. Watch for fatigue or falling mentation.", 39),
+            S("Suction the nose or mouth. Keep normal body temperature.", 39),
+            S("Wheezing consistent with asthma, and agency approved: albuterol 2.5 mg nebulized. May repeat every 5 minutes, maximum 3 doses. Do not significantly delay transport.", 39),
+        ],
+        als={"request": "conditional", "page": 39, "criteria": ["Unstable vital signs. The printed line says 'all for ALS intercept'; the surrounding protocols use 'call for ALS intercept.'"]},
+        related=[{"label": "Airway, pediatric", "id": "5.1P"}],
+        meds=["oxygen", "albuterol"],
+        pearls=[S("A silent chest can mean severe bronchospasm and impending respiratory failure.", 40)],
+    ),
+    P(
+        id="2.4P-bronch", section="2.4P", title="Bronchiolitis, pediatric", pages=[41, 41], population="Under 2 years",
+        bls=[
+            S("Bronchiolitis is a viral small-airway illness in a child under 2, with rhonchi or wheezing, congestion, cough, fever, or distress.", 41),
+            S("Oxygen as needed. BVM for respiratory failure. Suction the nose or mouth. Keep normal body temperature.", 41),
+        ],
+        als={"request": "conditional", "page": 41, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Airway, pediatric", "id": "5.1P"}],
+        meds=["oxygen"],
+        gaps=["Nebulized epinephrine for bronchiolitis is listed under Paramedic and MICN, not EMT."],
+    ),
+    P(
+        id="2.4P-croup", section="2.4P", title="Croup, pediatric", pages=[42, 43], population="Pediatric",
+        bls=[
+            S("Oxygen by non-rebreather. Watch for fatigue. Keep the child warm and comfortable.", 42),
+            S("Mild to moderate distress with a barking cough: cool humidified oxygen.", 42),
+            S("Moderate to severe distress: stridor at rest, retractions, tripoding, and accessory muscle use. Request ALS intercept.", 42),
+        ],
+        als={"request": "conditional", "page": 42, "criteria": ["Moderate to severe distress: stridor at rest, retractions, tripoding, and accessory muscle use"]},
+        related=[{"label": "Anaphylaxis, pediatric", "id": "2.2P-ana"}, {"label": "Foreign body airway obstruction", "id": "5.4"}],
+        meds=["oxygen"],
+        pearls=[S("Avoid procedures that distress a child with severe croup and stridor at rest.", 42)],
+        gaps=["Nebulized epinephrine, racepinephrine, and dexamethasone for croup are Paramedic and MICN."],
+    ),
+    P(
+        id="2.5", section="2.5", title="Behavioral emergency and suicide risk", pages=[44, 45], population="Adult and pediatric",
+        bls=[
+            S("Use the SAFER model. A patient who is a danger to self or others may not refuse care.", 44),
+            S("If care is refused and the patient needs care or is dangerous, contact police and, if available, the local crisis agency.", 44),
+            S("If the patient is not an immediate threat and refuses transport: encourage a mental-health evaluation. Avoid leaving the patient alone.", 45),
+            S("Agitated or violent: see restraints. Never place a patient prone. Treat other illness, including hyperthermia.", 44, "6.5"),
+        ],
+        als={"request": "not-stated", "page": 44, "criteria": ["This protocol does not print a separate EMT ALS-intercept line. Sedation is a separate ALS procedure."]},
+        related=[{"label": "Restraints", "id": "6.5"}, {"label": "Hyperthermia", "id": "2.9"}],
+        pearls=[S("Look for medical causes, including hypoxia, hypoglycemia, intoxication, and head injury.", 45)],
+        gaps=["The book does not give EMT sedation drugs."],
+    ),
+    P(
+        id="2.6", section="2.6", title="BRUE", pages=[46, 47], population="Infant under 1 year",
+        bls=[
+            S("History of the event: duration, color, tone, breathing, feeding, and what was done.", 46),
+            S("Full vital signs, work of breathing, color, mental status, trauma exam, and pulse oximetry.", 46),
+            S("Oxygen for distress or hypoxemia. Suction if needed.", 46),
+            S("Consider ALS. Contact Medical Command for guidance.", 46),
+        ],
+        als={"request": "consider", "page": 46, "criteria": ["Consider the need for ALS intervention. Contact Medical Command for guidance."]},
+        related=[{"label": "Pediatric transport", "id": "8.6"}, {"label": "Abuse and neglect", "id": "8.0"}],
+        meds=["oxygen"],
+        pearls=[
+            S("BRUE: infant under 1 year, sudden brief event, resolved on arrival, with a breathing, color, tone, or responsiveness change.", 46),
+            S("Transport even if the exam is normal.", 47),
+        ],
+    ),
+    P(
+        id="2.7A", section="2.7A", title="Hyperglycemia, adult", pages=[48, 48], population="Adult",
+        bls=[
+            S("Hyperglycemic emergency: glucose 250 mg/dL or higher AND symptoms such as altered mental status, faster breathing, abdominal pain, vomiting, or dehydration.", 48),
+            S("Check glucose if approved by the medical director and OEMS.", 48),
+        ],
+        als={"request": "conditional", "page": 48, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Nausea and vomiting", "id": "2.11"}],
+        pearls=[S("DKA signs include glucose over 250, weakness, altered mental status, abdominal pain, vomiting, thirst, frequent urination, fruity breath, and tachypnea.", 48)],
+    ),
+    P(
+        id="2.7P", section="2.7P", title="Hyperglycemia, pediatric", pages=[49, 49], population="Pediatric",
+        bls=[
+            S("Same emergency definition: glucose 250 mg/dL or higher with associated symptoms.", 49),
+            S("Check glucose if approved.", 49),
+        ],
+        als={"request": "conditional", "page": 49, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Nausea and vomiting", "id": "2.11"}],
+    ),
+    P(
+        id="2.8A", section="2.8A", title="Hypoglycemia, adult", pages=[50, 51], population="Adult",
+        bls=[
+            S("Hypoglycemic emergency: glucose under 60 mg/dL and/or symptoms such as tremor, tachycardia, sweating, weakness, unsteady gait, altered mental status, or seizure.", 50),
+            S("Check glucose if approved.", 50),
+            S("Oral glucose: 1 to 2 tubes of commercial glucose gel, only if alert enough to swallow and protect the airway.", 50),
+            S("Insulin pump with hypoglycemia and altered mental status, GCS under 15: have the patient, family, or a familiar bystander stop the pump.", 50),
+            S("Contact Medical Command as required by the medical director.", 50),
+        ],
+        als={"request": "conditional", "page": 50, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Altered mental status, adult", "id": "2.3A"}],
+        meds=["glucose"],
+        pearls=[S("Sulfonylurea hypoglycemia can recur for up to 72 hours. Those patients should be evaluated in the emergency department.", 51)],
+        gaps=["IV dextrose and glucagon are ALS. The book does not list a separate oral-glucose contraindication beyond the swallow-and-protect-airway requirement."],
+    ),
+    P(
+        id="2.8P", section="2.8P", title="Hypoglycemia, pediatric", pages=[52, 52], population="Pediatric",
+        bls=[
+            S("Same emergency definition: glucose under 60 mg/dL and/or symptoms.", 52),
+            S("Oral glucose 0.5 g/kg, only if alert enough to swallow and protect the airway.", 52),
+            S("Insulin pump with GCS under 15: patient, family, or familiar bystander stops the pump.", 52),
+            S("Do not treat and release without contacting Medical Command.", 52),
+        ],
+        als={"request": "conditional", "page": 52, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Altered mental status, pediatric", "id": "2.3P"}],
+        meds=["glucose"],
+        gaps=["The book does not state the gram strength of one glucose tube. Use the product and medical direction for the 0.5 g/kg dose."],
+    ),
+]
+
+protocols.extend([
+    P(
+        id="2.9", section="2.9", title="Hyperthermia", pages=[53, 54], population="Adult and pediatric",
+        bls=[
+            S("Start cooling on scene if a cooling system is available. Move the patient to a cool area and shield from the sun.", 53),
+            S("Remove as much clothing as practical. If alert, give small sips of cool liquids.", 53),
+            S("If temperature is over 40 C (104 F) or mental status is altered, begin active cooling: mist and fan, ice bath if available, or ice-water sheets.", 53),
+            S("Stop active cooling if shivering cannot be managed, or temperature falls below 38.9 C (102 F).", 53),
+            S("Glucose if approved. If under 60 with altered mental status, see hypoglycemia.", 53, "2.8A"),
+        ],
+        als={"request": "conditional", "page": 53, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Hypoglycemia, adult", "id": "2.8A"}, {"label": "Behavioral emergency", "id": "2.5"}],
+        pearls=[S("Sweating, or lack of sweating, is an unreliable sign of severity. Vital signs and mental status are the primary concern.", 54)],
+        gaps=["Shivering treatment with benzodiazepines is ALS."],
+    ),
+    P(
+        id="2.10", section="2.10", title="Hypothermia", pages=[55, 57], population="Adult and pediatric",
+        bls=[
+            S("Classify by vital signs, mental status, and shivering. Handle gently. Keep the patient horizontal.", 55),
+            S("Warm the ambulance to 24 C if possible. Remove wet clothing, dry the patient, and prevent further heat loss.", 55),
+            S("Glucose if approved. If alert and able to swallow, support shivering with calorie replacement.", 55),
+            S("Mild hypothermia: do not allow standing or walking for 30 minutes while kept warm.", 55),
+            S("Moderate to severe: active external rewarming. Check signs of life and pulse for at least 60 seconds.", 55),
+            S("If pulse and breathing are absent, see the cardiac arrest protocol.", 55, "3.2A"),
+        ],
+        als={"request": "not-stated", "page": 55, "criteria": ["The EMT steps do not print a separate ALS-intercept line. Transport to the closest appropriate hospital."]},
+        related=[{"label": "Cardiac arrest, adult", "id": "3.2A"}, {"label": "Resuscitation withholding and termination", "id": "8.7"}],
+        pearls=[
+            S("Absence of vital signs, rigor, or fixed pupils does not rule out resuscitation in hypothermia.", 56),
+            S("Do not consider termination for hypothermic arrest until rewarmed to 32 C with no return of circulation.", 56),
+        ],
+    ),
+    P(
+        id="2.11", section="2.11", title="Nausea and vomiting", pages=[58, 58], population="Adult and pediatric",
+        bls=[S("Isopropyl alcohol wipe: inhale the vapor from the wipe 3 times every 15 minutes.", 58)],
+        als={"request": "not-stated", "page": 58, "criteria": ["This protocol does not print an EMT ALS-intercept line."]},
+        related=[{"label": "Abdominal pain, adult", "id": "2.0A"}],
+        meds=["alcohol-wipe"],
+        pearls=[S("Consider cardiac causes, GI bleeding, pregnancy, toxicologic causes, and diabetes.", 58)],
+        gaps=["Ondansetron and IV fluids are Paramedic and MICN."],
+    ),
+    P(
+        id="2.12A", section="2.12A", title="Nerve agent or organophosphate, adult", pages=[59, 60], population="Adult",
+        bls=[
+            S("Contact Poison Control at 800-222-1222 as soon as practical.", 59),
+            S("Assess for SLUDGEM and the killer Bs: bradycardia, bronchorrhea, and bronchospasm.", 59),
+            S("Evacuate to the cold zone after decontamination and monitor for symptoms.", 59),
+        ],
+        als={"request": "not-stated", "page": 59, "criteria": ["The EMT section does not print an ALS-intercept line. Antidote auto-injectors are listed under Paramedic and MICN."]},
+        related=[{"label": "Hazardous materials", "id": "9.0"}, {"label": "Overdose, adult", "id": "2.18A"}],
+        gaps=["DuoDote, atropine, pralidoxime, and benzodiazepines are not EMT treatments in this protocol."],
+    ),
+    P(
+        id="2.12P", section="2.12P", title="Nerve agent or organophosphate, pediatric", pages=[61, 62], population="Pediatric",
+        bls=[
+            S("Contact Poison Control at 800-222-1222 as soon as practical.", 61),
+            S("Assess for SLUDGEM and the killer Bs.", 61),
+            S("Evacuate to the cold zone after decontamination and monitor for symptoms.", 61),
+        ],
+        als={"request": "not-stated", "page": 61, "criteria": ["The EMT section does not print an ALS-intercept line. Pediatric antidote dosing is Paramedic and MICN."]},
+        related=[{"label": "Hazardous materials", "id": "9.0"}],
+        gaps=["The book does not give an EMT pediatric antidote dose."],
+    ),
+    P(
+        id="2.13", section="2.13", title="Newborn care", pages=[63, 64], population="Newborn",
+        bls=[
+            S("If the newborn needs resuscitation, see newborn resuscitation.", 63, "2.14"),
+            S("Dry, warm, position, and stimulate. Suction only if needed. Routine suctioning is discouraged, even with meconium.", 63),
+            S("Clamp and cut the cord after the initial assessment and after the cord stops pulsating, but no sooner than 1 minute. Clamps about 8 and 10 inches from the baby.", 63),
+            S("Dry and wrap. Cover the head. Skin-to-skin on the mother initially.", 63),
+            S("If apneic, gasping, flaring, or grunting, go to newborn resuscitation. If pulse is under 100 and not increasing, go to newborn resuscitation.", 63, "2.14"),
+            S("Record APGAR at 1 and 5 minutes only if the newborn does not need resuscitation.", 63),
+            S("Transport the newborn in a child safety seat.", 63, "8.6"),
+        ],
+        als={"request": "not-stated", "page": 63, "criteria": ["Newborn care does not print an ALS-intercept line. Newborn resuscitation does."]},
+        related=[{"label": "Newborn resuscitation", "id": "2.14"}, {"label": "Normal labor and delivery", "id": "2.15"}],
+        pearls=[S("Newborns lose heat quickly. Warm aggressively, and avoid skin tears while drying.", 64)],
+    ),
+    P(
+        id="2.14", section="2.14", title="Newborn resuscitation", pages=[65, 66], population="Newborn",
+        bls=[
+            S("Start with the newborn care steps.", 65, "2.13"),
+            S("Premature infants: extra warming, including a heating pad or food-grade or medical-grade plastic wrap on the torso and extremities.", 65),
+            S("If the mouth or nose is obstructed, suction oropharynx then nares. Suction pressure not to exceed 120 mm Hg.", 65),
+            S("Inadequate ventilation, no chest rise, or heart rate under 100: BVM at 40 to 60 breaths per minute.", 65),
+            S("Start with room air. Use oxygen if the newborn is premature or low birth weight. If no response after 90 seconds, use 100% oxygen.", 65),
+            S("After 30 seconds, reassess heart rate. If under 100, correct ventilation and continue.", 65),
+            S("Heart rate under 60 after ventilation attempts: CPR at 3 compressions to 1 ventilation.", 65),
+            S("Reassess every 60 seconds. If not improving, continue CPR with 100% oxygen until the heart rate recovers, then resume room air.", 65),
+        ],
+        als={"request": "conditional", "page": 65, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Newborn care", "id": "2.13"}],
+        meds=["oxygen"],
+        gaps=["Newborn intubation, IV access, and epinephrine are Paramedic and MICN."],
+    ),
+    P(
+        id="2.15", section="2.15", title="Normal labor and delivery", pages=[69, 70], population="Obstetric",
+        bls=[
+            S("Use this protocol for imminent delivery, shown by crowning. If there is no crowning, transport.", 69),
+            S("If crowning, prepare for delivery and notify the receiving facility. Uncomplicated delivery does not require emergent transport.", 69),
+            S("Do not pull or push the newborn. Control the head to prevent an explosive delivery.", 69),
+            S("When the head is out: mother stops pushing. Suction mouth then nose if obstructed. Check for a cord around the neck.", 69),
+            S("After delivery, do not pull the cord. Massage the fundus. Never pack the vagina. Do not examine internally.", 69),
+            S("If the placenta delivers, bag it and transport it. Do not delay transport waiting for the placenta.", 70),
+        ],
+        als={"request": "not-stated", "page": 69, "criteria": ["This protocol does not print an EMT ALS-intercept line."]},
+        related=[{"label": "Newborn care", "id": "2.13"}, {"label": "Obstetric emergencies", "id": "2.16"}, {"label": "Pediatric transport", "id": "8.6"}],
+        pearls=[S("Signs of imminent delivery include membrane rupture or bloody show, urge to move bowels, and urge to push.", 70)],
+    ),
+    P(
+        id="2.16", section="2.16", title="Obstetric emergencies", pages=[71, 73], population="Obstetric",
+        bls=[
+            S("Do not delay transport. Notify the receiving facility early.", 71),
+            S("Third-trimester bleeding: no digital exam. Left lateral position. Watch for shock. Abruption can cause shock with little visible bleeding.", 71, "2.21A"),
+            S("Breech: do not pull. If the head is not delivered within 30 seconds of the legs, place two fingers to keep the vaginal wall off the infant's mouth.", 71),
+            S("Limb presentation: knee-chest or Trendelenburg. Do not attempt delivery. Transport emergently.", 71),
+            S("Prolapsed cord: discourage pushing. Knee-chest or Trendelenburg. Gloved hand lifts the presenting part off the cord. Cover the cord with a warm saline dressing.", 72),
+            S("Shoulder dystocia: support the head, do not pull. McRoberts position and firm pressure above the pubic bone. If unsuccessful, consider all-fours.", 72),
+            S("Postpartum hemorrhage: massage the fundus until firm. Breastfeeding if possible.", 72),
+            S("Maternal arrest at 20 weeks or more, or fundus at or above the umbilicus: left lateral uterine displacement during CPR.", 72, "3.2A"),
+        ],
+        als={"request": "not-stated", "page": 71, "criteria": ["The EMT section does not print a general ALS-intercept line. Medical Command contact is listed for specific obstetric emergencies."]},
+        related=[{"label": "Cardiac arrest, adult", "id": "3.2A"}, {"label": "Shock, adult", "id": "2.21A"}, {"label": "Seizure, adult", "id": "2.19A"}],
+        pearls=[S("Preeclampsia signs include hypertension, headache, nausea, vomiting, visual changes, and edema. The recognition line defines preeclampsia or eclampsia as BP over 160/100 with those findings or seizure.", 71)],
+        gaps=["Magnesium, TXA, oxytocin, and labetalol are ALS."],
+    ),
+    P(
+        id="2.17A", section="2.17A", title="Pain management, adult", pages=[75, 80], population="Adult",
+        bls=[
+            S("Assess the cause of pain.", 75),
+            S("Have the patient rate pain from 0 to 10, or use another appropriate scale. Document the score each time.", 75),
+            S("Non-drug care: splinting with padding, ice for 30 minutes, elevation, and distraction.", 75),
+        ],
+        als={"request": "not-stated", "page": 75, "criteria": ["The EMT section does not print an ALS-intercept line. Analgesic drugs are Paramedic and MICN."]},
+        related=[{"label": "Musculoskeletal injuries", "id": "4.4"}],
+        pearls=[S("Ask for a pain score without coaching. Reassess pain and vital signs every 5 minutes.", 80)],
+        gaps=["The EMT section does not authorize acetaminophen, ketorolac, opioids, ketamine, or nitrous oxide."],
+    ),
+    P(
+        id="2.17P", section="2.17P", title="Pain management, pediatric", pages=[81, 82], population="Pediatric",
+        bls=[
+            S("Assess pain. Consider every patient a candidate for pain care regardless of transport time.", 81),
+            S("Use 0 to 10, Wong-Baker faces for ages 4 to 12, or FLACC under age 4 or if developmentally delayed.", 81),
+            S("Non-drug care: splinting with padding, ice for 30 minutes, elevation, and distraction. Document the score each time.", 81),
+        ],
+        als={"request": "not-stated", "page": 81, "criteria": ["The EMT section does not print an ALS-intercept line. Pediatric analgesics are listed under Paramedic."]},
+        related=[{"label": "Musculoskeletal injuries", "id": "4.4"}],
+        gaps=["The EMT section does not authorize pediatric analgesic drugs."],
+    ),
+    P(
+        id="2.18A", section="2.18A", title="Poisoning, substance abuse, overdose, adult", pages=[84, 86], population="Adult",
+        bls=[
+            S("Suspected opioid overdose with severe respiratory depression: BVM with 100% oxygen and a nasopharyngeal airway.", 84),
+            S("Naloxone nasal spray 4 mg into one nostril. May repeat every 3 to 5 minutes if no response or if the patient relapses, maximum 2 doses (8 mg).", 84),
+            S("Naloxone atomizer: 1 mg (1 mL) per nostril, total 2 mg. May repeat every 3 to 5 minutes, maximum 2 doses (4 mg).", 84),
+            S("Isolated cyanide: see smoke inhalation. Hypoglycemia: see hypoglycemia. Seizure: see seizure.", 84, "2.22A"),
+            S("Contact Medical Command or Poison Control at 800-222-1222 as soon as practical.", 84),
+        ],
+        als={"request": "conditional", "page": 84, "criteria": ["Unstable vital signs"]},
+        related=[
+            {"label": "Smoke inhalation, adult", "id": "2.22A"},
+            {"label": "Hypoglycemia, adult", "id": "2.8A"},
+            {"label": "Seizure, adult", "id": "2.19A"},
+            {"label": "Nerve agent, adult", "id": "2.12A"},
+        ],
+        meds=["oxygen", "naloxone"],
+        pearls=[S("Bring containers if it is safe. Pulse oximetry may be inaccurate after toxic inhalation. Record route, time, quantity, and substance.", 85)],
+        gaps=["Activated charcoal is not an EMT treatment in this protocol. IV naloxone titration is ALS. Precipitated-withdrawal buprenorphine is ALS only."],
+    ),
+    P(
+        id="2.18P", section="2.18P", title="Poisoning, substance abuse, overdose, pediatric", pages=[90, 92], population="Pediatric",
+        bls=[
+            S("Suspected opioid overdose with severe respiratory depression: BVM with 100% oxygen and a nasopharyngeal airway.", 90),
+            S("4 mg spray: over 11 years and/or over 40 kg, 4 mg, may repeat once in 3 to 5 minutes. Under 11 and/or under 40 kg: contact Medical Command.", 90),
+            S("2 mg formulary: over 5 years and/or over 20 kg, 1 mg per nostril, total 2 mg, may repeat once in 3 to 5 minutes.", 90),
+            S("The 2 mg line then says: 5 years old and/or under 20 kg, contact Medical Command. The AMS pediatric protocol says under 5 years and/or under 20 kg.", 90),
+            S("Patients given naloxone should be transported.", 90),
+            S("Contact Poison Control at 800-222-1222 as soon as practical.", 90),
+        ],
+        als={"request": "conditional", "page": 90, "criteria": ["Unstable vital signs"]},
+        related=[
+            {"label": "Smoke inhalation, pediatric", "id": "2.22P"},
+            {"label": "Hypoglycemia, pediatric", "id": "2.8P"},
+            {"label": "Seizure, pediatric", "id": "2.19P"},
+            {"label": "Hazardous materials", "id": "9.0"},
+        ],
+        meds=["oxygen", "naloxone"],
+        gaps=["The pediatric overdose page and the pediatric AMS page do not use identical age wording for the 2 mg formulary cutoff. Both printed lines are shown."],
+    ),
+    P(
+        id="2.19A", section="2.19A", title="Seizure, adult", pages=[93, 94], population="Adult",
+        bls=[
+            S("Support ventilation as needed.", 93),
+            S("Glucose if approved. If under 60, or reported low, with altered mental status, see hypoglycemia.", 93, "2.8A"),
+            S("Call for ALS for a first seizure, a seizure lasting more than 2 minutes, or multiple seizures.", 93),
+        ],
+        als={"request": "conditional", "page": 93, "criteria": ["First-time seizure", "Seizure lasting more than 2 minutes", "Multiple seizures"]},
+        related=[{"label": "Hypoglycemia, adult", "id": "2.8A"}, {"label": "Overdose, adult", "id": "2.18A"}],
+        pearls=[
+            S("Do not restrain. Protect the patient from injury.", 94),
+            S("If the patient has a vagus nerve stimulator, the family may use the magnet. Move it across the device 2 to 3 times, then remove it. May repeat every 3 to 5 minutes, up to 3 times.", 94),
+        ],
+        gaps=["Benzodiazepines and levetiracetam are ALS. The EMT section does not give an anticonvulsant dose."],
+    ),
+    P(
+        id="2.19P", section="2.19P", title="Seizure, pediatric", pages=[95, 96], population="Pediatric",
+        bls=[
+            S("Support ventilation as needed.", 95),
+            S("Glucose if approved. If under 60 with altered mental status, see pediatric hypoglycemia.", 95, "2.8P"),
+            S("Suspected febrile seizure: temperature if available. Rectal route preferred, as appropriate.", 95),
+        ],
+        als={"request": "conditional", "page": 95, "criteria": [
+            "Unstable vital signs",
+            "First-time non-febrile seizure",
+            "Seizure lasting 2 minutes or longer",
+            "Multiple seizures",
+        ]},
+        related=[{"label": "Hypoglycemia, pediatric", "id": "2.8P"}],
+        pearls=[S("Do not restrain. Protect the patient from injury.", 96)],
+        gaps=["Pediatric anticonvulsants are ALS."],
+    ),
+    P(
+        id="2.20A", section="2.20A", title="Sepsis, adult", pages=[97, 98], population="Adult",
+        bls=[
+            S("Screen: suspected infection AND two of: temperature under 36 C or over 38 C; heart rate over 90; respiratory rate over 20; SBP under 90 or MAP under 65; new or worsening altered mental status; lactate 2 or higher if available.", 97),
+            S("If the screen is positive, follow local notification protocol.", 97),
+            S("Oxygen to keep SpO2 at least 94%. Do not delay transport.", 97),
+            S("Glucose if approved. If under 60 with altered mental status, see hypoglycemia.", 97, "2.8A"),
+        ],
+        als={"request": "conditional", "page": 97, "criteria": ["Unstable vital signs", "Positive sepsis screen"]},
+        related=[{"label": "Shock, adult", "id": "2.21A"}, {"label": "Hypoglycemia, adult", "id": "2.8A"}],
+        meds=["oxygen"],
+        pearls=[S("Shock index equals heart rate divided by systolic blood pressure. A shock index over 1 is discussed in the pearls.", 98)],
+        gaps=["IV fluids, lactate, and antibiotics are not EMT treatments in this protocol."],
+    ),
+    P(
+        id="2.20P", section="2.20P", title="Sepsis, pediatric", pages=[99, 100], population="Pediatric",
+        bls=[
+            S("Screen: suspected infection, temperature under 36 C or over 38 C, heart rate and respiratory rate outside the pediatric vital-sign range, AND at least one sign of poor organ perfusion.", 99),
+            S("Poor perfusion signs include altered mental status, capillary refill under 1 second or over 3 seconds, mottled cool extremities, hypoxia, hypotension, low urine output, or lactate 2 or higher if available.", 99),
+            S("Keep the airway and breathing under watch. Oxygen to keep SpO2 at least 94%. Do not delay transport.", 99),
+        ],
+        als={"request": "conditional", "page": 99, "criteria": ["Unstable vital signs", "Positive sepsis screen"]},
+        related=[{"label": "Shock, pediatric", "id": "2.21P"}],
+        meds=["oxygen"],
+        gaps=["Pediatric fluid boluses and vasopressors are ALS."],
+    ),
+    P(
+        id="2.21A", section="2.21A", title="Shock, adult", pages=[101, 103], population="Adult",
+        bls=[
+            S("Treat shock as inadequate tissue perfusion. Find and treat the cause. Transport immediately and notify the hospital.", 101),
+            S("Keep the patient supine. Do not elevate the feet. Cover with warm blankets if the patient is not febrile.", 101),
+            S("Cardiogenic shock: assess for pulmonary edema or CHF. If CHF is suspected, request ALS intercept.", 101, "3.3"),
+            S("Adrenal history: see adrenal insufficiency. Neurogenic shock: spinal motion restriction.", 101, "2.1"),
+            S("Bleeding: direct pressure, pressure bandage, tourniquet, or hemostatic dressing.", 101, "6.7"),
+        ],
+        als={"request": "conditional", "page": 101, "criteria": ["CHF suspected in cardiogenic shock: request ALS intercept. The protocol otherwise tells the EMT to transport immediately."]},
+        related=[{"label": "CHF", "id": "3.3"}, {"label": "Tourniquet", "id": "6.7"}, {"label": "Adrenal insufficiency", "id": "2.1"}, {"label": "Spinal motion restriction", "id": "4.5"}],
+        pearls=[S("For uncontrolled hemorrhage or penetrating torso injury, the pearls discuss limiting fluids to a systolic pressure of 80 to 90. That fluid strategy is written in the ALS section.", 103)],
+        gaps=["IV fluids and vasopressors are ALS."],
+    ),
+    P(
+        id="2.21P", section="2.21P", title="Shock, pediatric", pages=[104, 106], population="Pediatric",
+        bls=[
+            S("Keep the patient supine. Do not elevate the feet. Warm blankets if not febrile.", 104),
+            S("If CHF is suspected, request ALS. Provide 15 L oxygen by non-rebreather.", 104),
+            S("Adrenal history, anaphylaxis, sepsis, or neurogenic shock: use the matching protocol or spinal motion restriction.", 104, "2.2P-ana"),
+            S("Bleeding: direct pressure, tourniquet, or hemostatic dressing.", 105, "6.7"),
+        ],
+        als={"request": "conditional", "page": 104, "criteria": ["CHF suspected: request ALS"]},
+        related=[{"label": "Anaphylaxis, pediatric", "id": "2.2P-ana"}, {"label": "Sepsis, pediatric", "id": "2.20P"}, {"label": "Tourniquet", "id": "6.7"}],
+        meds=["oxygen"],
+        gaps=["Pediatric fluid boluses are ALS. The book says children under 3 do not require a blood pressure, but perfusion still needs close monitoring."],
+    ),
+    P(
+        id="2.22A", section="2.22A", title="Smoke inhalation, adult", pages=[107, 108], population="Adult",
+        bls=[
+            S("100% oxygen by non-rebreather or BVM.", 107),
+            S("Decontaminate during initial resuscitation.", 107),
+            S("If a CO oximeter is available, obtain a CO level. If a meter is available, obtain atmospheric CO and cyanide levels.", 107),
+            S("Altered mental status: check glucose if available.", 107),
+            S("See the burn protocol.", 107, "4.0"),
+        ],
+        als={"request": "conditional", "page": 107, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Burns", "id": "4.0"}, {"label": "Airway, adult", "id": "5.1A"}],
+        meds=["oxygen"],
+        pearls=[S("Suspect carbon monoxide and cyanide in smoke inhalation. SpO2 and some CO oximeters can be inaccurate. Transport suspected CO poisoning.", 107)],
+        gaps=["Hydroxocobalamin is ALS."],
+    ),
+    P(
+        id="2.22P", section="2.22P", title="Smoke inhalation, pediatric", pages=[109, 110], population="Pediatric",
+        bls=[
+            S("100% oxygen by non-rebreather or BVM. Decontaminate during resuscitation.", 109),
+            S("CO level and atmospheric CO and cyanide if devices are available.", 109),
+            S("Altered mental status: see pediatric AMS. Also see the burn protocol.", 109, "2.3P"),
+        ],
+        als={"request": "conditional", "page": 109, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Altered mental status, pediatric", "id": "2.3P"}, {"label": "Burns", "id": "4.0"}],
+        meds=["oxygen"],
+        gaps=["Nebulized epinephrine and hydroxocobalamin are ALS."],
+    ),
+    P(
+        id="2.23", section="2.23", title="Stroke", pages=[111, 112], population="Adult and pediatric",
+        bls=[
+            S("Stroke assessment: B.E. F.A.S.T.", 111),
+            S("If positive, perform the RACE scale for large vessel occlusion. RACE over 5: consider a Comprehensive Stroke Center, based on local protocol.", 111),
+            S("If stroke alert criteria are met, notify the hospital of stroke alert and time last known well.", 111),
+            S("Oxygen to keep SpO2 between 94% and 99%.", 111),
+            S("Check glucose if approved. The printed line says 'if glucose if < 60'. See hypoglycemia.", 111, "2.8A"),
+            S("Elevate the head of the stretcher 30 degrees unless spinal motion restriction is required.", 111),
+            S("Minimize scene time. Do not delay for ALS intercept. Rapid transport per regional agreements.", 111),
+            S("Get a phone number for family or a witness.", 111),
+        ],
+        als={"request": "yes", "page": 111, "criteria": ["Call for ALS intercept. The same protocol also says do not delay transport for ALS intercept."]},
+        related=[{"label": "Hypoglycemia, adult", "id": "2.8A"}, {"label": "Hypoglycemia, pediatric", "id": "2.8P"}],
+        meds=["oxygen"],
+        pearls=[
+            S("Consider bringing a witness who can confirm the time symptoms started.", 111),
+            S("New stroke symptoms include visual change, altered mental status, balance or coordination trouble, speech trouble, severe headache, and one-sided weakness or numbness.", 112),
+            S("Stroke mimics include hypoglycemia, intoxication, seizure, sepsis, and migraine.", 112),
+        ],
+        gaps=["The book names the RACE scale and the score threshold. It does not print the RACE item scoring table. BE FAST is named; the book does not expand each letter on these pages."],
+    ),
+])
+
+protocols.extend([
+    P(
+        id="3.0", section="3.0", title="Acute coronary syndrome, adult", pages=[114, 115], population="Adult",
+        bls=[
+            S("Do not automatically give aspirin and nitrates for every chest pain. Judge ACS likelihood from symptoms, age, risk factors, and history.", 114),
+            S("Oxygen only for dyspnea, SpO2 under 94%, or signs of heart failure. Keep SpO2 at least 94%.", 114),
+            S("Aspirin 324 mg chewable. If the patient already took 81 mg, give the remaining 243 mg. Total should be 324 mg.", 114),
+            S("Help the patient take their own nitroglycerin every 3 to 5 minutes while symptoms persist and systolic BP stays at least 100, up to 3 doses.", 114),
+        ],
+        als={"request": "yes", "page": 114, "criteria": [
+            "Call for ALS intercept, if available.",
+            "If ALS is unavailable, transport to an interventional cardiac catheterization hospital if that transport is greater than 10 minutes.",
+        ]},
+        related=[{"label": "CHF", "id": "3.3"}, {"label": "Post-arrest care, adult", "id": "3.4A"}],
+        meds=["oxygen", "aspirin", "nitroglycerin"],
+        pearls=[
+            S("Give aspirin for suspected ACS unless there is a history of anaphylaxis to aspirin or NSAIDs, or active GI or other internal bleeding.", 115),
+            S("Avoid nitroglycerin if sildenafil or vardenafil was used within 24 hours, or tadalafil within 48 hours. Also avoid in patients on IV prostacyclins for pulmonary hypertension.", 114),
+            S("Use nitrates with extreme caution, if at all, in inferior STEMI or suspected right ventricular involvement.", 114),
+            S("ACS can present without chest pain, including sweating, shortness of breath, weakness, syncope, and nausea.", 115),
+        ],
+        gaps=["Agency nitroglycerin 0.4 mg is a Paramedic step. The EMT step is to facilitate the patient's own nitroglycerin. The book does not say an EMT may give agency nitroglycerin."],
+    ),
+    P(
+        id="3.1A", section="3.1A", title="Bradycardia, adult", pages=[117, 117], population="Adult",
+        bls=[
+            S("Look for causes: hypoxia, hypoglycemia, toxicologic, and hypothermia.", 117),
+            S("Do not delay transport.", 117),
+        ],
+        als={"request": "conditional", "page": 117, "criteria": ["Serious signs or symptoms: hypotension, acutely altered mental status, signs of shock, ischemic chest discomfort, or acute heart failure"]},
+        related=[{"label": "Hypoglycemia, adult", "id": "2.8A"}, {"label": "Hypothermia", "id": "2.10"}],
+        gaps=["Atropine and pacing are ALS."],
+    ),
+    P(
+        id="3.1P", section="3.1P", title="Bradycardia, pediatric", pages=[118, 118], population="Pediatric",
+        bls=[
+            S("Give 100% oxygen.", 118),
+            S("Treat causes. Pediatric bradycardia is often from respiratory distress or hypoxia.", 118),
+            S("Start CPR if heart rate is under 60 and the child has poor perfusion despite adequate ventilation and oxygen.", 118),
+        ],
+        als={"request": "conditional", "page": 118, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Airway, pediatric", "id": "5.1P"}, {"label": "Cardiac arrest, pediatric", "id": "3.2P"}],
+        meds=["oxygen"],
+        pearls=[S("In children, bradycardia almost always reflects hypoxia. It is a pre-arrest rhythm.", 118)],
+    ),
+    P(
+        id="3.2A", section="3.2A", title="Cardiac arrest, adult", pages=[119, 121], population="Adult",
+        bls=[
+            S("High-quality CPR. 100% oxygen. Immediate compressions with minimal interruptions.", 119),
+            S("Apply the AED and use it as soon as possible.", 119),
+            S("If circulation returns, see post-arrest care. Consider withholding or stopping resuscitation using POLST and the resuscitation protocol.", 119, "8.7"),
+            S("Traumatic arrest: interventions beyond CPR and spinal motion restriction are done en route. Minimize scene time.", 119),
+            S("After 10 minutes of BLS, if ALS has not arrived, prepare for transport. If ALS still has not arrived once the patient is secured, transport.", 119),
+        ],
+        als={"request": "yes", "page": 119, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "Post-arrest care, adult", "id": "3.4A"}, {"label": "Resuscitation withholding and termination", "id": "8.7"}, {"label": "DNR and POLST", "id": "8.4"}],
+        meds=["oxygen"],
+        pearls=[
+            S("Compression rate 100 to 120 per minute. Switch compressors at least every 2 minutes.", 121),
+            S("Do not hyperventilate. The pearl says ventilate at 8 to 10 breaths per minute with enough volume for chest rise.", 121),
+            S("The BVM table on page 246 lists adult basic-airway ventilation at 10 to 12 breaths per minute. The arrest pearl says 8 to 10. Both are printed.", 246),
+        ],
+        gaps=["Epinephrine, antiarrhythmics, and advanced airways are ALS. Manual defibrillation joules are ALS; the EMT step is AED use."],
+    ),
+    P(
+        id="3.2P", section="3.2P", title="Cardiac arrest, pediatric", pages=[122, 124], population="Pediatric",
+        bls=[
+            S("100% oxygen. Immediate high-quality compressions.", 122),
+            S("AED as soon as possible. Birth to age 8: pediatric pads. If unavailable, adult pads may be used if they do not overlap.", 122),
+            S("If circulation returns, see pediatric post-arrest care. Consider POLST and resuscitation termination rules.", 122, "8.7"),
+            S("Traumatic arrest: care beyond CPR and spinal motion restriction is done en route.", 122),
+        ],
+        als={"request": "yes", "page": 122, "criteria": ["Call for ALS intercept, if available."]},
+        related=[{"label": "Post-arrest care, pediatric", "id": "3.4P"}, {"label": "Resuscitation withholding and termination", "id": "8.7"}],
+        meds=["oxygen"],
+        pearls=[S("Do not use mechanical CPR devices on children. Avoid excessive ventilation.", 124)],
+    ),
+    P(
+        id="3.3", section="3.3", title="CHF and pulmonary edema, adult", pages=[125, 126], population="Adult",
+        bls=[
+            S("Semi-sitting or full sitting position.", 125),
+            S("CPAP, maximum 10 cm H2O, for moderate to severe distress with SpO2 under 94%, respiratory rate over 25, or retractions or accessory muscle use.", 125, "5.3"),
+            S("Systolic BP must be at least 100 to use CPAP or BiPAP.", 125),
+        ],
+        als={"request": "conditional", "page": 125, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "CPAP", "id": "5.3"}, {"label": "Acute coronary syndrome", "id": "3.0"}],
+        pearls=[S("Allow the position of comfort. Home nitroglycerin that did not help may have lost potency.", 126)],
+        gaps=["Nitroglycerin for pulmonary edema is a Paramedic and MICN step. The EMT section does not authorize agency nitroglycerin for CHF."],
+    ),
+    P(
+        id="3.4A", section="3.4A", title="Post-arrest care, adult", pages=[127, 128], population="Adult",
+        bls=[
+            S("Optimize ventilation and oxygenation.", 127),
+            S("Initial ventilation rate 10 to 12 breaths per minute. Keep SpO2 at least 94%.", 127),
+            S("Obtain and continuously monitor blood pressure.", 127),
+        ],
+        als={"request": "not-stated", "page": 127, "criteria": ["The EMT section does not print an ALS-intercept line. Post-arrest hypotension treatment is ALS."]},
+        related=[{"label": "Acute coronary syndrome", "id": "3.0"}, {"label": "Shock, adult", "id": "2.21A"}],
+        meds=["oxygen"],
+        pearls=[S("Avoid hyperventilation. Watch for another arrest. Transport per local STEMI guidance if STEMI is recognized.", 128)],
+    ),
+    P(
+        id="3.4P", section="3.4P", title="Post-arrest care, pediatric", pages=[129, 129], population="Pediatric",
+        bls=[
+            S("Optimize ventilation and oxygenation.", 129),
+            S("Ventilate at the age-related rate. Keep SpO2 at least 94%.", 129),
+            S("Obtain and continuously monitor perfusion.", 129),
+        ],
+        als={"request": "not-stated", "page": 129, "criteria": ["The EMT section does not print an ALS-intercept line."]},
+        related=[{"label": "Shock, pediatric", "id": "2.21P"}],
+        meds=["oxygen"],
+        pearls=[S("Avoid hyperventilation. Watch for another arrest.", 129)],
+    ),
+    P(
+        id="3.5A", section="3.5A", title="Tachycardia, adult", pages=[131, 131], population="Adult",
+        bls=[S("The EMT step is the ALS and transport line below. The book prints no other EMT treatment on this protocol.", 131)],
+        als={"request": "conditional", "page": 131, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Acute coronary syndrome", "id": "3.0"}],
+        gaps=["Vagal maneuvers, adenosine, rate-control drugs, and cardioversion are ALS."],
+    ),
+    P(
+        id="3.5P", section="3.5P", title="Tachycardia, pediatric", pages=[134, 135], population="Pediatric",
+        bls=[S("The EMT step is the ALS and transport line below. The book prints no other EMT treatment on this protocol.", 134)],
+        als={"request": "conditional", "page": 134, "criteria": ["Unstable vital signs"]},
+        gaps=["Pediatric vagal maneuvers, adenosine, and cardioversion are ALS."],
+    ),
+    P(
+        id="4.0", section="4.0", title="Burns, electrocution, and lightning", pages=[136, 137], population="Adult and pediatric",
+        bls=[
+            S("Decide on burn-center transport. Consider air medical transport.", 136, "8.1"),
+            S("Look for inhalation injury: soot, singed hair, carbonaceous sputum. Respiratory trouble, altered consciousness, or shock: see airway and smoke protocols.", 136, "2.22A"),
+            S("Estimate burn size with the Rule of Nines. Do not count first-degree burns.", 136),
+            S("The book says: if a partial-thickness second-degree burn is under 10% body surface area, apply room-temperature water for a maximum of 15 minutes.", 136),
+            S("Thermal burn: stop the burning with tepid water or saline. Remove loose clothing and jewelry. Cover with a clean dry sterile dressing. Keep the patient warm.", 136),
+            S("Chemical burn: identify the agent, call Poison Control, brush off dry powder, and flush 10 to 15 minutes unless the chemical contraindicates water.", 136, "9.0"),
+            S("Electrical or lightning: make the scene safe and disconnect power. In a lightning MCI, cardiac arrest patients get first priority. Spinal motion restriction for current across the body.", 136),
+        ],
+        als={"request": "not-stated", "page": 136, "criteria": ["The EMT section does not print an ALS-intercept line. Airway compromise is handled through the airway and smoke protocols."]},
+        related=[{"label": "Smoke inhalation, adult", "id": "2.22A"}, {"label": "Air medical transport", "id": "8.1"}, {"label": "Hazardous materials", "id": "9.0"}],
+        pearls=[
+            S("Burn center is recommended for partial or full thickness burns over 10% BSA; burns of hands, feet, genitals, face, major joints, or circumferential burns; any third-degree burn; electrical or chemical burns; smoke inhalation; and burns with preexisting illness.", 137),
+            S("Smoke inhalation with airway compromise goes to the closest hospital without delay.", 137),
+        ],
+        gaps=["The cooling sentence is printed as a conditional for partial-thickness burns under 10% BSA. IV fluids are ALS."],
+    ),
+    P(
+        id="4.1", section="4.1", title="Drowning and submersion", pages=[139, 139], population="Adult and pediatric",
+        bls=[
+            S("Assume a cervical spine injury and stabilize the spine.", 139, "6.0"),
+            S("Get time, water temperature, and associated trauma. Consider hypothermia. Remove wet clothes and warm the patient.", 139),
+            S("Transport every patient with a submersion history.", 139),
+            S("If water temperature cannot be estimated, start full resuscitation.", 139),
+            S("Submerged under 90 minutes: full resuscitation. Over 90 minutes: consider not starting or stopping efforts. Contact Medical Command.", 139),
+        ],
+        als={"request": "conditional", "page": 139, "criteria": ["Unstable vital signs"]},
+        related=[{"label": "Spinal assessment", "id": "6.0"}, {"label": "Hypothermia", "id": "2.10"}, {"label": "Resuscitation withholding and termination", "id": "8.7"}],
+        pearls=[S("Do not attempt a water rescue unless trained and equipped. Wear a PFD.", 139)],
+    ),
+    P(
+        id="4.2", section="4.2", title="Eye injuries", pages=[140, 140], population="Adult and pediatric",
+        bls=[
+            S("Get a visual history. Help remove a contact lens if applicable.", 140),
+            S("Chemical exposure, including pepper spray: flush with water or saline for at least 20 minutes. Call Poison Control.", 140),
+            S("Thermal eyelid burn: patch both eyes with cool saline compresses.", 140),
+            S("Impaled object: stabilize it and patch both eyes. Do not press. Do not remove it.", 140),
+            S("Puncture: rigid shield over both eyes. No pressure. Minor grit may be flushed. Patch both eyes.", 140),
+        ],
+        als={"request": "not-stated", "page": 140, "criteria": ["The EMT section does not print an ALS-intercept line."]},
+        related=[{"label": "Pain management, adult", "id": "2.17A"}],
+        pearls=[S("For a chemical eye exposure, position the affected eye downward so runoff does not enter the other eye.", 140)],
+    ),
+    P(
+        id="4.3", section="4.3", title="Dental injuries", pages=[141, 141], population="Adult and pediatric",
+        bls=[
+            S("Place an avulsed tooth in a labeled container with saline-soaked dressing, milk, or a tooth-preservation medium.", 141),
+            S("Do not clean the tooth. Do not place it in tap water.", 141),
+        ],
+        als={"request": "not-stated", "page": 141, "criteria": ["This protocol does not print an ALS-intercept line."]},
+    ),
+    P(
+        id="4.4", section="4.4", title="Musculoskeletal injuries", pages=[142, 143], population="Adult and pediatric",
+        bls=[
+            S("Manually stabilize the injury.", 142),
+            S("Open fracture: control bleeding, treat shock, irrigate with saline, and cover with a moist sterile dressing.", 142, "6.7"),
+            S("Angulated fracture with poor circulation: try to restore the anatomic position. Otherwise splint in the position of comfort.", 142),
+            S("Check circulation, sensation, and motion before and after splinting.", 142),
+            S("Traction splint for an isolated mid-shaft femur fracture. Do not use it for hip or distal femur fractures, partial amputation, or lower-leg or ankle injury. Do not delay multi-trauma transport to apply it.", 142),
+            S("Possible spine injury: spinal assessment. Pelvic fracture: commercial binder preferred, or a sheet. Prefer a scoop stretcher over a log roll.", 142, "6.0"),
+            S("Amputation: moist sterile gauze and a bulky dressing. Bag the part and transport it with the patient.", 142),
+        ],
+        als={"request": "not-stated", "page": 142, "criteria": ["The EMT section does not print an ALS-intercept line. Pain medicine is ALS."]},
+        related=[{"label": "Tourniquet", "id": "6.7"}, {"label": "Spinal assessment", "id": "6.0"}, {"label": "Trauma triage", "id": "8.2"}, {"label": "Pain management, adult", "id": "2.17A"}],
+        pearls=[S("Do not manipulate the pelvis once a fracture is suspected.", 143)],
+    ),
+    P(
+        id="4.5", section="4.5", title="Spinal motion restriction", pages=[144, 145], population="Adult and pediatric",
+        bls=[
+            S("Isolated penetrating trauma does not require spinal motion restriction.", 144),
+            S("Use the spinal assessment to decide. Keep manual alignment during assessment unless the patient is alert and moving the neck.", 144, "6.0"),
+            S("A long board, scoop, or vacuum mattress may be used for extrication. Do not use a short board or KED except for vertical extrication or other special situations.", 144),
+            S("If restriction is required: rigid collar. Self-extrication is allowed if the patient can do it. Ambulatory patients may sit on the stretcher.", 144),
+            S("Remove the long board when it is safe and transport is not delayed. Pad the patient. If the collar is not tolerated, use a towel roll and padding.", 144),
+            S("Vomiting: lateral position with the head kept neutral.", 144, "2.11"),
+            S("Child who needs a safety seat: pad and collar as tolerated. The child may stay in an undamaged own seat only if it has a self-contained harness, high back, and two belt paths.", 144, "8.6"),
+        ],
+        als={"request": "not-stated", "page": 144, "criteria": ["This protocol does not print an ALS-intercept line."]},
+        related=[{"label": "Spinal assessment", "id": "6.0"}, {"label": "Pediatric transport", "id": "8.6"}],
+        pearls=[S("Spinal assessment may be less sensitive in patients 65 or older and in children under 3.", 145)],
+    ),
+    P(
+        id="4.6", section="4.6", title="Chest and abdominal injuries", pages=[146, 147], population="Adult and pediatric",
+        bls=[
+            S("If the patient is in shock, see the shock protocol. Start rapid transport.", 146, "2.21A"),
+            S("Impaled object: do not remove it. Stabilize it. If it must be cut, leave at least 6 inches.", 146),
+            S("Open chest wound: occlusive dressing or commercial device. If the patient worsens, lift the dressing briefly, then reseal. Watch for tension pneumothorax.", 146),
+            S("Flail segment with distress: consider positive-pressure ventilation. Do not put weight on the flail segment. Do not splint the chest.", 146),
+            S("Penetrating abdomen: occlusive dressing. Evisceration: saline-moist dressing, then an occlusive dressing. Do not push organs back in.", 146),
+            S("Minimize scene time. See trauma triage.", 146, "8.2"),
+        ],
+        als={"request": "not-stated", "page": 146, "criteria": ["The EMT section does not print an ALS-intercept line. Needle decompression is ALS."]},
+        related=[{"label": "Shock, adult", "id": "2.21A"}, {"label": "Trauma triage", "id": "8.2"}],
+        pearls=[S("If an occlusive dressing is not available, a bulky dressing may be used to seal an open chest wound.", 147)],
+    ),
+    P(
+        id="4.8", section="4.8", title="Traumatic brain injury", pages=[150, 151], population="Adult and pediatric",
+        bls=[
+            S("Spine concern: spinal assessment and motion restriction.", 150, "6.0"),
+            S("Inadequate breathing: ventilate with 100% oxygen. Keep SpO2 over 94%. COPD and pediatric cardiac history: baseline goal over 90%.", 150),
+            S("Pupils and Glasgow Coma Scale every 5 minutes.", 150),
+            S("Elevate the head of the stretcher 30 degrees if possible.", 150),
+            S("Glucose en route if approved. If under 60 with altered mental status, see hypoglycemia.", 150, "2.8A"),
+            S("See trauma triage.", 150, "8.2"),
+        ],
+        als={"request": "not-stated", "page": 150, "criteria": ["The EMT section does not print an ALS-intercept line. Blood-pressure targets and fluids are ALS."]},
+        related=[{"label": "Spinal assessment", "id": "6.0"}, {"label": "Trauma triage", "id": "8.2"}, {"label": "Seizure, adult", "id": "2.19A"}],
+        pearls=[S("Prevent hypoxia and hypotension. Avoid both too little and too much oxygen. Do not hyperventilate.", 151)],
+    ),
+])
+
+protocols.extend([
+    P(
+        id="5.0", section="5.0", title="Airway management guidelines", pages=[157, 159], population="Adult and pediatric",
+        bls=[
+            S("Assess airway patency, breathing effort, oxygenation, and hemodynamics before choosing an intervention.", 157),
+            S("SpO2 under 90% is relatively severe hypoxia. Also look for cyanosis, altered mental status, and bradycardia.", 157),
+            S("Use the least invasive method that achieves ventilation and oxygenation. Reassess and change the plan.", 158),
+            S("Basic skills: chin-lift or jaw-thrust, suction, foreign-body removal, oral airway, and nasal airway. Nasal airway is contraindicated in head or facial trauma.", 158),
+            S("BVM: consider a PEEP valve at 5 cm H2O and two-rescuer ventilation. Give only enough volume for chest rise.", 158),
+            S("In children, basic maneuvers, basic adjuncts, and BVM are usually effective.", 158),
+        ],
+        als={"request": "not-stated", "page": 157, "criteria": ["This guideline does not print an ALS-intercept line."]},
+        related=[{"label": "Airway, adult", "id": "5.1A"}, {"label": "Airway, pediatric", "id": "5.1P"}, {"label": "CPAP", "id": "5.3"}],
+        gaps=["Supraglottic airways, intubation, and bougie use are advanced airway skills. The guideline does not assign them to EMT."],
+    ),
+    P(
+        id="5.1A", section="5.1A", title="Airway management, adult", pages=[160, 160], population="Adult",
+        bls=[
+            S("Open and maintain the airway. Suction. Clear a foreign body.", 160),
+            S("Oxygen to keep SpO2 at least 94%.", 160),
+            S("OPA or NPA if required and tolerated.", 160),
+            S("Tracheostomy: follow tracheostomy care.", 160, "5.9"),
+            S("Assist ventilations with BVM and oxygen as needed.", 160),
+            S("Apnea or hypoventilation with decreased consciousness and possible narcotic overdose: give naloxone. See the overdose protocol.", 160, "2.18A"),
+        ],
+        als={"request": "not-stated", "page": 160, "criteria": ["The EMT section does not print an ALS-intercept line."]},
+        related=[{"label": "Overdose, adult", "id": "2.18A"}, {"label": "Tracheostomy care", "id": "5.9"}, {"label": "Foreign body airway obstruction", "id": "5.4"}],
+        meds=["oxygen", "naloxone"],
+        gaps=["CPAP for severe distress, and advanced airways, are listed under Paramedic and MICN on this protocol. CPAP itself has a separate BLS procedure."],
+    ),
+    P(
+        id="5.1P", section="5.1P", title="Airway management, pediatric", pages=[161, 162], population="Pediatric",
+        bls=[
+            S("Open the airway, suction, clear a foreign body, and place an OPA or NPA if required and tolerated.", 161),
+            S("Oxygen to keep SpO2 at least 94%.", 161),
+            S("Tracheostomy: follow tracheostomy care.", 161, "5.9"),
+            S("Distress: high-concentration oxygen, humidified if possible. If the child resists a mask, hold it near the face.", 161),
+            S("Chronic lung or congenital heart disease: ask the caregiver for the child's target saturation.", 161),
+            S("Do not rely only on pulse oximetry. If distress continues despite a high saturation, continue oxygen.", 161),
+            S("Respiratory failure, or distress that does not improve: BVM at the age-appropriate rate.", 161),
+            S("Anaphylaxis, asthma, bronchiolitis, or croup: use the matching protocol.", 161, "2.2P-ana"),
+        ],
+        als={"request": "not-stated", "page": 161, "criteria": ["The EMT section does not print an ALS-intercept line."]},
+        related=[{"label": "Anaphylaxis, pediatric", "id": "2.2P-ana"}, {"label": "Asthma, pediatric", "id": "2.4P-asthma"}, {"label": "Croup", "id": "2.4P-croup"}],
+        meds=["oxygen"],
+        pearls=[
+            S("Respiratory failure signs include sleepiness, respiratory rate under 10, poor air movement, limp tone, cyanosis, and bradycardia.", 162),
+        ],
+    ),
+    P(
+        id="5.3", section="5.3", title="CPAP", pages=[164, 165], population="Adult, per indications",
+        bls=[
+            S("CPAP is the only approved positive-pressure adjunct for BLS. BiPAP is not a BLS device in this protocol.", 164),
+            S("Indications: spontaneously breathing patient in moderate to severe distress from CHF, asthma or COPD, pneumonia, submersion, or undifferentiated distress, plus SpO2 under 94%, retractions or accessory muscles, or adult respiratory rate over 25.", 164),
+            S("Contraindications: arrest or apnea; cannot maintain the airway; vomiting or active GI bleed; trauma; suspected pneumothorax; agitated or combative and cannot tolerate the mask; facial trauma or no seal; SBP under 100.", 164),
+            S("Sit the patient up. Explain the mask. Use the right size. Oxygen flowing. Minimal leak.", 164),
+            S("Adjust pressure to 5 to 10 cm H2O.", 164),
+            S("If the patient improves, keep CPAP on during transport and notify the hospital. If the patient deteriorates, stop CPAP and ventilate with BVM.", 165),
+        ],
+        als={"request": "not-stated", "page": 164, "criteria": ["This procedure does not print an ALS-intercept line. ALS may use CPAP or BiPAP in a non-vomiting patient with decreased consciousness."]},
+        related=[{"label": "CHF", "id": "3.3"}, {"label": "Asthma, adult", "id": "2.4A"}],
+        pearls=[S("The asthma protocol prints CPAP with PEEP of 5 mmHg. The CHF protocol prints a maximum of 10 cm H2O. This procedure prints 5 to 10 cm H2O.", 164)],
+        gaps=["CPAP requires agency approval. The book does not give a pediatric CPAP dose on this procedure."],
+    ),
+    P(
+        id="5.4", section="5.4", title="Foreign body airway obstruction", pages=[166, 166], population="Adult and pediatric",
+        bls=[
+            S("Mild obstruction: do not interfere. Let the patient cough.", 166),
+            S("Severe obstruction: the patient may be silent and clutch the neck.", 166),
+            S("Infant: 5 back blows, then 5 chest thrusts, repeat until the object is out or the infant becomes unresponsive.", 166),
+            S("Child: abdominal thrusts until the object is out or the child becomes unresponsive.", 166),
+            S("Adult: abdominal thrusts. If ineffective, chest thrusts. Chest thrusts are used mainly in morbid obesity and late pregnancy.", 166),
+            S("If unresponsive, start CPR and look in the mouth before ventilations. Remove a visible object. No blind finger sweeps.", 166),
+        ],
+        als={"request": "not-stated", "page": 166, "criteria": ["The EMT section does not print an ALS-intercept line. Magill forceps are ALS."]},
+        related=[{"label": "Airway, adult", "id": "5.1A"}, {"label": "Cardiac arrest, adult", "id": "3.2A"}],
+    ),
+    P(
+        id="5.9", section="5.9", title="Tracheostomy care", pages=[178, 178], population="Adult and pediatric",
+        bls=[
+            S("Ask the caregiver for help. Look for a dislodged or obstructed tube, pneumothorax, equipment failure, or stacked breaths.", 178),
+            S("Adequate breathing but continued distress: high-flow oxygen by non-rebreather or blow-by over the tracheostomy.", 178),
+            S("Inadequate breathing: BVM with high-flow oxygen. If on a ventilator, take the patient off the ventilator before bagging.", 178),
+            S("Suction if you cannot ventilate through the tracheostomy or distress continues.", 178),
+        ],
+        als={"request": "not-stated", "page": 178, "criteria": ["The EMT section does not print an ALS-intercept line. Tube removal and replacement are ALS."]},
+        related=[{"label": "Airway, adult", "id": "5.1A"}],
+        meds=["oxygen"],
+        gaps=["The EMT procedure says suction. It does not give the ALS suction-depth steps."],
+    ),
+    P(
+        id="6.0", section="6.0", title="Spinal assessment", pages=[184, 185], population="Adult and pediatric",
+        bls=[
+            S("Any mechanism that could injure the spine needs a spinal assessment. Document every step.", 184),
+            S("Restrict motion if the patient is unreliable: cannot participate, anxious, communication barrier, not alert and oriented, intoxicated, or distracted by another painful injury.", 184),
+            S("Restrict motion for numbness, tingling, unequal strength, or unequal sensation in any extremity.", 184),
+            S("Restrict motion for torticollis, midline tenderness from the skull to the sacrum, or pain with neck flexion, extension, or rotation.", 184),
+            S("High-risk mechanisms include high-speed crash, rollover, ejection, fall over 10 feet, axial load, injury above the clavicle, motorized recreation vehicle, and bicycle or pedestrian struck.", 185),
+        ],
+        als={"request": "not-stated", "page": 184, "criteria": ["This procedure does not print an ALS-intercept line."]},
+        related=[{"label": "Spinal motion restriction", "id": "4.5"}],
+        pearls=[S("A simple low-speed rear-end crash can usually be excluded. That exclusion does not include being pushed into traffic, hit by a bus or truck, rollover, or a high-speed strike.", 185)],
+    ),
+    P(
+        id="6.5", section="6.5", title="Restraints", pages=[197, 198], population="Adult and pediatric",
+        bls=[
+            S("Restrain only if a physician or court authorized it, the patient is in police custody, or the patient is a serious danger or is disrupting life-saving care.", 197),
+            S("Use restraints only after de-escalation fails. Use them to prevent injury and allow safe care.", 197),
+            S("Lateral or supine only. Never hog-tie. Never prone. Nothing placed on top of the patient.", 197),
+            S("Constant observation. Circulation check at least every 15 minutes, starting as soon as possible after placement.", 197),
+            S("If police handcuffs cannot be removed, an officer must ride in the patient compartment. Hands are cuffed in front or secured to the stretcher, never behind the back.", 198),
+            S("Do not keep restraints longer than one hour unless a physician, court, or accompanying officer authorizes it.", 198),
+        ],
+        als={"request": "not-stated", "page": 197, "criteria": ["This procedure does not print an ALS-intercept line."]},
+        related=[{"label": "Behavioral emergency", "id": "2.5"}],
+        pearls=[S("Combativeness can be hypoxia, hypoglycemia, intoxication, overdose, or head injury. Struggling can lead to hyperkalemia, rhabdomyolysis, or arrest.", 198)],
+        gaps=["Hard restraints such as handcuffs are prohibited unless the officer who applied them rides with the patient."],
+    ),
+    P(
+        id="6.7", section="6.7", title="Tourniquet and hemostatic agent", pages=[201, 202], population="Adult and pediatric",
+        bls=[
+            S("Life-threatening bleeding not controlled by other means, or operational limits that prevent standard hemorrhage control.", 201),
+            S("Start with direct pressure. If that fails or is impractical, use a tourniquet or hemostatic agent.", 201),
+            S("Commercial windlass, pneumatic, or ratcheting tourniquet. Improvised only if no commercial device is available. Place at least 2 to 3 inches above the wound.", 201),
+            S("Tighten until bleeding stops and the distal pulse is gone. Note the time. Do not release a properly applied tourniquet before definitive care.", 201),
+            S("If transport is delayed and the tourniquet has been on 5 hours or more, contact Medical Command. A second tourniquet just above the first may be used if bleeding continues.", 201),
+            S("Junctional wounds: hemostatic gauze that can be packed, plus direct pressure. Use only products shown effective and safe in a standardized lab model.", 201),
+        ],
+        als={"request": "not-stated", "page": 201, "criteria": ["The EMT section does not print an ALS-intercept line. See the shock protocol."]},
+        related=[{"label": "Shock, adult", "id": "2.21A"}, {"label": "Trauma triage", "id": "8.2"}],
+    ),
+    P(
+        id="8.0", section="8.0", title="Abuse, neglect, and trafficking", pages=[217, 219], population="Child, elder, and trafficking",
+        bls=[
+            S("Protect responders and the patient. Get the patient out of immediate danger. Treat injuries. Preserve evidence when it does not delay care.", 217),
+            S("Watch for changing stories, injuries that do not fit the child's development, patterned burns, and a caregiver who will not let the patient speak.", 217),
+            S("Do not conduct an extensive abuse interview. Document spontaneous statements.", 218),
+            S("Suspected child abuse or neglect: report to the State Central Registry. Immediate danger: also call law enforcement and 1-877-NJ-ABUSE.", 218),
+            S("The provider makes the report. Do not rely on the hospital or police to report for you. The report can be anonymous.", 218),
+            S("Take the child to a hospital able to handle the concern, unless the child is unstable and needs the closest facility.", 218),
+        ],
+        als={"request": "not-stated", "page": 217, "criteria": ["This guideline does not print an ALS-intercept line."]},
+        related=[{"label": "Consent for a minor", "id": "8.3"}, {"label": "BRUE", "id": "2.6"}],
+        pearls=[S("Failure to report suspected child abuse or neglect is described in the book as a disorderly-person offense.", 219)],
+    ),
+    P(
+        id="8.1", section="8.1", title="Air medical transport", pages=[222, 223], population="Adult and pediatric",
+        bls=[
+            S("The highest-level clinician on scene decides. Police and bystanders do not. Online Medical Command approval is not required. If unsure, contact Medical Command.", 222),
+            S("Consider air transport when clinical criteria are met and ground time to definitive care exceeds the air ETA, or roads or weather block the ambulance, or patient numbers exceed local capacity.", 222),
+            S("Clinical examples: respiratory arrest or abnormal rate; adult SBP under 90 or pediatric hypotension; GCS under 9 or motor under 5; major trauma; burns over 20% BSA or inhalation injury; electrocution with LOC, arrhythmia, or breathing change; STEMI; stroke scale abnormality; critically ill child.", 222),
+            S("Not for cardiac arrest, except hypothermic arrest. Not for a contaminated patient until after decontamination.", 223),
+            S("Uncontrolled airway or bleeding: nearest hospital, unless ALS can intercept sooner.", 223),
+        ],
+        als={"request": "not-stated", "page": 222, "criteria": ["This guideline is about air transport, not a separate ALS-intercept rule."]},
+        related=[{"label": "Trauma triage", "id": "8.2"}, {"label": "Stroke", "id": "2.23"}],
+    ),
+    P(
+        id="8.2", section="8.2", title="Trauma triage and transport", pages=[224, 224], population="Injured patients",
+        bls=[
+            S("The page is titled National Guideline for the Field Triage of Injured Patients, with red criteria for high risk and yellow criteria for moderate risk.", 224),
+            S("The uploaded PDF page is a graphic. The red and yellow criteria text could not be extracted as usable text.", 224),
+            S("Use the printed protocol book or the current field-triage guideline for the actual red and yellow criteria. This app does not invent those criteria.", 224),
+        ],
+        als={"request": "not-stated", "page": 224, "criteria": ["No ALS criteria could be read from this graphic page."]},
+        related=[{"label": "Air medical transport", "id": "8.1"}, {"label": "Musculoskeletal injuries", "id": "4.4"}],
+        gaps=["Trauma triage red and yellow criteria were not readable from the PDF text. They are not filled in from memory."],
+    ),
+    P(
+        id="8.3", section="8.3", title="Consent for treatment of a minor", pages=[225, 225], population="Under 18",
+        bls=[
+            S("A minor is a person who has not reached the 18th birthday. This legal definition is not the same as the protocol definition of pediatric.", 225),
+            S("Implied consent applies when a parent or authorized representative is unavailable. Except in life-threatening emergencies, try to contact the parent.", 225),
+            S("A parent may refuse care. If the parent is not available, another adult family member or authorized custodian may refuse. A phone refusal may be accepted after explaining the consequences, and must be documented.", 225),
+            S("Except for listed special circumstances, a minor may not refuse care. If a minor refuses, ask police for help. Restrain only as a last resort.", 225),
+            S("A minor parent may consent or refuse for their own child if they can understand the decision. Minors of any age may consent to care for rape, incest, or sexual abuse. An emancipated minor may consent or refuse, and must show emancipation.", 225),
+            S("Contact Medical Command for minor consent or refusal questions.", 225),
+        ],
+        als={"request": "not-stated", "page": 225, "criteria": ["This guideline does not print an ALS-intercept line."]},
+        related=[{"label": "Abuse and neglect", "id": "8.0"}],
+    ),
+    P(
+        id="8.4", section="8.4", title="POLST and out-of-hospital DNR", pages=[226, 227], population="Adult",
+        bls=[
+            S("Follow the wishes of a conscious, alert patient under ordinary consent rules.", 226),
+            S("If the patient cannot consent, look for a valid out-of-hospital DNR or POLST. If none, start standard treatment.", 226),
+            S("If a valid DNR or POLST applies to the current condition, follow it, including not starting or stopping resuscitation.", 226),
+            S("Living will, health-care proxy, hospital DNR, or hospice: contact Medical Command early.", 226),
+            S("A copy of the original POLST or out-of-hospital DNR is valid.", 226),
+            S("POLST must have a physician or APN signature and a patient or surrogate signature. A blank box means treatment is provided for that category.", 227),
+            S("Notify Medical Command of the POLST. Bring the form, and attach a copy to the report.", 227),
+        ],
+        als={"request": "not-stated", "page": 226, "criteria": ["This protocol does not print an ALS-intercept line. It says to contact Medical Command for other advance directives."]},
+        related=[{"label": "Resuscitation withholding and termination", "id": "8.7"}],
+        pearls=[S("A DNR applies when the person has no pulse, is not breathing, and is unresponsive. POLST can also limit treatment when the patient is not in arrest.", 226)],
+    ),
+    P(
+        id="8.5", section="8.5", title="Ventricular assist device", pages=[230, 232], population="Adult with a VAD",
+        bls=[
+            S("Contact the VAD coordinator. Listen for a pump hum. Check alarms, connections, and batteries. Use the trained companion if present.", 230),
+            S("A functioning VAD with a non-cardiac problem: transport for the main problem and do not manipulate the device.", 231),
+            S("VAD complication or cardiovascular problem: expedite transport to a tertiary center if condition and time allow.", 231),
+            S("Do not start CPR if there is any evidence the pump is still working, unless clinical judgment with the companion, coordinator, or Medical Command says otherwise.", 231),
+            S("CPR only if the pump has stopped, restart efforts failed, and the patient is unresponsive with no signs of life.", 231),
+            S("If EtCO2 is under 20 and MAP is under 50 or cannot be detected, start CPR.", 231),
+        ],
+        als={"request": "not-stated", "page": 230, "criteria": ["This protocol does not print an EMT ALS-intercept line. 12-lead acquisition is marked ALS only."]},
+        related=[{"label": "Cardiac arrest, adult", "id": "3.2A"}, {"label": "Resuscitation withholding and termination", "id": "8.7"}],
+        pearls=[
+            S("Many VADs have no pulse. Pulse oximetry and blood pressure may be unreliable. MAP is usually the useful number if a cuff works.", 232),
+            S("You do not need to disconnect the controller to defibrillate or to acquire a 12-lead.", 232),
+            S("Bring the travel bag, spare controller, and batteries.", 232),
+        ],
+    ),
+    P(
+        id="8.6", section="8.6", title="Pediatric transportation", pages=[233, 234], population="Pediatric",
+        bls=[
+            S("Never transport a child unrestrained, on a lap, or in arms. Never use only stretcher straps if the child does not fit the cot maker's limits. Never use the bench seat or a side-facing seat.", 233),
+            S("Avoid the child's own seat after a moderate or severe crash. A minor crash means the car could be driven, the door by the seat was undamaged, no one was injured, airbags did not deploy, and the seat has no visible damage.", 233),
+            S("Ill or injured child who does not need continuous intensive care: size-appropriate restraint on the cot, or in the provider seat if that is the available alternative.", 234),
+            S("Child who needs continuous monitoring: restraint secured to the cot. Re-secure straps as soon as care allows.", 234),
+            S("Newborn and mother: newborn in an approved restraint in the rear-facing provider seat. The cot is for the mother. Never hold the newborn.", 234),
+        ],
+        als={"request": "not-stated", "page": 233, "criteria": ["This guideline does not print an ALS-intercept line."]},
+        related=[{"label": "Spinal motion restriction", "id": "4.5"}, {"label": "Newborn care", "id": "2.13"}],
+    ),
+    P(
+        id="8.7", section="8.7", title="Resuscitation initiation and termination", pages=[235, 238], population="Adult and pediatric",
+        bls=[
+            S("Withhold resuscitation for a valid DNR. The printed cross-reference says protocol 8.9. The table of contents and this book place POLST at 8.4.", 235, "8.4"),
+            S("Withhold resuscitation if the scene is not safe for providers.", 235),
+            S("Dead on arrival: all five signs of death AND at least one factor of death. Signs: unresponsive, apnea, no carotid radial or femoral pulse, unresponsive pupils, no heart sounds.", 235),
+            S("Factors of death include injury incompatible with life, body frozen solid, rigor, and extensive lividity only if rigor has faded.", 235),
+            S("Neonate: may be presumed dead if apneic, asystolic, and either macerated or anencephalic. Gestational age under 22 weeks with obvious immaturity: contact Medical Command.", 236),
+            S("Stop if the patient regains pulse or breathing, the scene becomes unsafe, or providers are exhausted.", 236),
+            S("Termination: contact Medical Command if there is no return of circulation after 20 minutes of BLS or combined care, without hypothermia, and no shocks were delivered or advised; or extrication over 30 minutes with no resuscitation possible; or other questions.", 236),
+            S("Consider ED transport for witnessed arrest, a shockable rhythm, persistent narrow-complex PEA, or hypothermia until rewarmed to 32 C.", 236),
+            S("After withholding or termination: document the time and criteria, notify law enforcement, protect a possible crime scene, leave adjuncts in place, and support the family.", 237),
+            S("A VAD patient is almost never pronounced at the scene unless a factor of death is present.", 237, "8.5"),
+        ],
+        als={"request": "not-stated", "page": 236, "criteria": ["Termination requires contact with Medical Command. Pronouncement of death is an ALS and physician process."]},
+        related=[{"label": "DNR and POLST", "id": "8.4"}, {"label": "Ventricular assist device", "id": "8.5"}, {"label": "Cardiac arrest, adult", "id": "3.2A"}],
+        gaps=["EMTs do not pronounce death under the pronouncement rules printed on pages 237 and 238. Those rules are for ALS and physicians."],
+    ),
+    P(
+        id="8.8", section="8.8", title="Baby Safe Haven", pages=[239, 239], population="Newborn",
+        bls=[
+            S("A parent or representative may anonymously surrender a baby who appears 30 days old or younger and free of abuse or neglect. Take the baby. Ask no questions.", 239),
+            S("If the baby appears older than 30 days, or abused or neglected, use normal police procedures.", 239),
+            S("If the birth mother surrenders the baby, she may leave. Offer medical care or social services. Accepting help does not remove anonymity.", 239),
+            S("Offer the Safe Haven questionnaire. Document only information that is volunteered. Notify the supervisor. Get the baby to the hospital.", 239),
+            S("Safe Haven hotline printed in the book: 1-877-839-2339.", 239),
+        ],
+        als={"request": "not-stated", "page": 239, "criteria": ["This guideline does not print an ALS-intercept line."]},
+        related=[{"label": "Newborn care", "id": "2.13"}],
+    ),
+    P(
+        id="9.0", section="9.0", title="Hazardous material exposure", pages=[241, 241], population="All patients",
+        bls=[
+            S("Keep the unit a safe distance away.", 241),
+            S("The printed step says refer to your Guide BOOL. That wording is kept as printed.", 241),
+            S("Call Poison Control and/or Medical Command. Follow local HAZMAT SOPs.", 241),
+            S("Identify the material by proper name. Shipping papers and safety data sheets may help. Poison Control: 1-800-222-1222.", 241),
+        ],
+        als={"request": "not-stated", "page": 241, "criteria": ["This protocol does not print an ALS-intercept line."]},
+        related=[{"label": "Nerve agent, adult", "id": "2.12A"}, {"label": "MCI triage", "id": "9.1"}],
+        gaps=["The book prints 'Guide BOOL'. It does not spell out a guidebook title on this page."],
+    ),
+    P(
+        id="9.1", section="9.1", title="Mass casualty triage", pages=[242, 243], population="Multiple patients",
+        bls=[
+            S("Multiple casualty: numbers do not exceed the ability to care. Treat life threats first.", 242),
+            S("Mass casualty: numbers exceed capability. Treat patients with major injuries who have the best chance with the least resources first.", 242),
+            S("Report location, type, hazards, approximate victim count, and help needed.", 242),
+            S("Use START or SALT. Triage is not treatment. Only open the airway and control severe bleeding.", 242),
+            S("Immediate, red: life-threatening problems with a high chance of survival. Delayed, yellow: serious injuries that can wait. Minimal, green: minor injuries. Expectant: unlikely to survive with available resources; not the same as dead. Deceased: not breathing after the airway is opened.", 243),
+            S("In HAZMAT, the first triage decision is decontamination.", 243),
+        ],
+        als={"request": "not-stated", "page": 242, "criteria": ["In an MCI, the protocol allows clinicians, within scope, to perform necessary ALS procedures that would normally need a direct physician order. That sentence is not an EMT skill expansion."]},
+        related=[{"label": "Routine patient care", "id": "1.0"}, {"label": "Hazardous materials", "id": "9.0"}],
+    ),
+])
+
+
+def main() -> None:
+    ids = [item["id"] for item in protocols]
+    if len(ids) != len(set(ids)):
+        raise SystemExit("Duplicate protocol ids")
+    payload = {
+        "source": {
+            "title": "NJ EMS Clinical Practice Protocols & Guidelines",
+            "version": "v1",
+            "date": "2025-08-21",
+            "pdfPages": 248,
+            "scope": "EMT / BLS steps, with ALS request criteria from the same protocol. ALS drug doses are omitted unless needed to say the book does not give them to an EMT.",
+            "review": "Hand-reviewed against the 8/21/2025 PDF. Raw extract is not shipped.",
+        },
+        "protocols": protocols,
+    }
+    OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {OUT} ({len(protocols)} protocols)")
+
+
+if __name__ == "__main__":
+    main()
+
+
+

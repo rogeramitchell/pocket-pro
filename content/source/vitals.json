@@ -1,0 +1,74 @@
+{
+  "notes": [
+    "Pediatric heart rate, respiratory rate, and systolic blood pressure use the NJ EMS Clinical Practice Protocols pediatric vital signs table, PDF page 247.",
+    "The NJ table labels one row 'Infant (1-2 mo)'. It does not give a separate 3-12 month row. Ages from 29 days through 11 months use that infant row, and the app says so.",
+    "The NJ table gives a systolic minimum only. It does not give a pediatric systolic high limit or any diastolic range. Those limits are not invented.",
+    "The NJ book defines pediatric as the 29th day of life up to, not including, the 13th birthday. Age 13 and older uses adult reference ranges because the book has no adult vital-sign table.",
+    "SpO2 bands are from the NJ pulse oximetry table on PDF page 247. COPD and some pediatric cardiac patients have a lower book target; the flag still uses the table and the screen states the exception.",
+    "Glucose: the NJ book defines a hypoglycemic emergency as blood glucose < 60 mg/dL and a hyperglycemic emergency as blood glucose >= 250 mg/dL with associated signs. It does not publish a normal glucose range. CDC says a random glucose has no normal cutoff and that 200 mg/dL or above on a random test is in the diabetes range. Flags use the NJ emergency thresholds.",
+    "RACE has no age range. The stroke protocol says a RACE score > 5: consider transport directly to a Comprehensive Stroke Center based on local protocol."
+  ],
+  "sources": {
+    "pediatric": {
+      "name": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025, Pediatric Vital Signs",
+      "page": 247
+    },
+    "spo2": {
+      "name": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025, Pulse Oximetry Readings",
+      "page": 247
+    },
+    "adultHeartRate": {
+      "name": "NHLBI, How the Heart Beats",
+      "url": "https://www.nhlbi.nih.gov/health/heart/heart-beats",
+      "detail": "At rest, a heart rate of 60 to 100 beats per minute is normal."
+    },
+    "adultBloodPressure": {
+      "name": "CDC, About High Blood Pressure",
+      "url": "https://www.cdc.gov/high-blood-pressure/about/index.html",
+      "detail": "Normal blood pressure is less than 120/80 mm Hg. Categories above that are elevated or hypertension. A single EMS reading is not a diagnosis. NJ protocols also use SBP < 90 mm Hg as hypotension in several adult protocols, including shock and sepsis screening."
+    },
+    "adultRespiratoryRate": {
+      "name": "StatPearls, Tachypnea, NCBI Bookshelf",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK541062/",
+      "detail": "The NJ book does not give an adult respiratory-rate table. StatPearls states a normal resting adult rate of 12 to 20 breaths per minute. This is a reference range, not an NJ protocol threshold."
+    },
+    "glucose": {
+      "nj": "NJ protocols 2.7 and 2.8, PDF pages 48-52",
+      "cdc": "https://www.cdc.gov/diabetes/diabetes-testing/index.html"
+    },
+    "race": {
+      "name": "NJ stroke protocol 2.23",
+      "page": 111,
+      "detail": "RACE score > 5: consider transporting directly to a Comprehensive Stroke Center based on local protocol. The book does not print the RACE item scoring table."
+    }
+  },
+  "pediatricBands": [
+    {"id": "newborn", "label": "Newborn", "minDays": 0, "maxDays": 28, "rr": [30, 50], "hr": [120, 160], "sbpMin": 60, "bookLabel": "Newborn"},
+    {"id": "infant", "label": "Infant", "minDays": 29, "maxDays": 364, "rr": [20, 40], "hr": [80, 140], "sbpMin": 70, "bookLabel": "Infant (1-2 mo)", "gapNote": "Book row is labeled Infant (1-2 mo). No separate 3-12 month row is printed."},
+    {"id": "toddler", "label": "Toddler (1-3 yr)", "minDays": 365, "maxDays": 1095, "rr": [20, 30], "hr": [80, 130], "sbpMin": 70, "bookLabel": "Toddler (1-3 Yr)"},
+    {"id": "preschool", "label": "Preschool (3-5 yr)", "minDays": 1096, "maxDays": 2191, "rr": [20, 30], "hr": [80, 120], "sbpMin": 75, "bookLabel": "Preschool (3-5 yr)"},
+    {"id": "school", "label": "School age (6-10)", "minDays": 2192, "maxDays": 4017, "rr": [15, 30], "hr": [70, 110], "sbpMin": 80, "bookLabel": "School Age (6-10)"},
+    {"id": "adolescent", "label": "Adolescent (11+ yr)", "minDays": 4018, "maxDays": 4747, "rr": [20, 30], "hr": [60, 105], "sbpMin": 80, "bookLabel": "Adolescent (11+yr)", "gapNote": "Used through the day before the 13th birthday, matching the book's pediatric definition. The table itself says 11+."}
+  ],
+  "adult": {
+    "hr": [60, 100],
+    "rr": [12, 20],
+    "sbpNormalMaxExclusive": 120,
+    "dbpNormalMaxExclusive": 80,
+    "sbpHypotensionBelow": 90,
+    "dbpLow": null
+  },
+  "spo2": {
+    "normalMin": 94,
+    "mildLowMin": 90
+  },
+  "glucose": {
+    "njLowBelow": 60,
+    "njHighAtOrAbove": 250
+  },
+  "race": {
+    "min": 0,
+    "max": 9,
+    "lvoAbove": 5
+  }
+}

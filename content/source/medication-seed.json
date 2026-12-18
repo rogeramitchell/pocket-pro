@@ -1,0 +1,6316 @@
+{
+  "note": "Human-editable seed. Brands listed here are common names; scripts/fetch_rxnorm.py adds RxNorm brand names. Conditions are charting suggestions, not a complete indication list.",
+  "medications": [
+    {
+      "id": "lisinopril",
+      "generic": "lisinopril",
+      "rxnormName": "lisinopril",
+      "aliases": [],
+      "brands": [
+        "Prinivil",
+        "Zestril"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "enalapril",
+      "generic": "enalapril",
+      "rxnormName": "enalapril",
+      "aliases": [],
+      "brands": [
+        "Vasotec"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ramipril",
+      "generic": "ramipril",
+      "rxnormName": "ramipril",
+      "aliases": [],
+      "brands": [
+        "Altace"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "benazepril",
+      "generic": "benazepril",
+      "rxnormName": "benazepril",
+      "aliases": [],
+      "brands": [
+        "Lotensin"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "quinapril",
+      "generic": "quinapril",
+      "rxnormName": "quinapril",
+      "aliases": [],
+      "brands": [
+        "Accupril"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fosinopril",
+      "generic": "fosinopril",
+      "rxnormName": "fosinopril",
+      "aliases": [],
+      "brands": [
+        "Monopril"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "captopril",
+      "generic": "captopril",
+      "rxnormName": "captopril",
+      "aliases": [],
+      "brands": [
+        "Capoten"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "losartan",
+      "generic": "losartan",
+      "rxnormName": "losartan",
+      "aliases": [],
+      "brands": [
+        "Cozaar"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "valsartan",
+      "generic": "valsartan",
+      "rxnormName": "valsartan",
+      "aliases": [],
+      "brands": [
+        "Diovan"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "olmesartan",
+      "generic": "olmesartan",
+      "rxnormName": "olmesartan",
+      "aliases": [],
+      "brands": [
+        "Benicar"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "irbesartan",
+      "generic": "irbesartan",
+      "rxnormName": "irbesartan",
+      "aliases": [],
+      "brands": [
+        "Avapro"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "telmisartan",
+      "generic": "telmisartan",
+      "rxnormName": "telmisartan",
+      "aliases": [],
+      "brands": [
+        "Micardis"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "candesartan",
+      "generic": "candesartan",
+      "rxnormName": "candesartan",
+      "aliases": [],
+      "brands": [
+        "Atacand"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sacubitril-valsartan",
+      "generic": "sacubitril/valsartan",
+      "rxnormName": "sacubitril/valsartan",
+      "aliases": [],
+      "brands": [
+        "Entresto"
+      ],
+      "conditions": [
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amlodipine",
+      "generic": "amlodipine",
+      "rxnormName": "amlodipine",
+      "aliases": [],
+      "brands": [
+        "Norvasc"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nifedipine",
+      "generic": "nifedipine",
+      "rxnormName": "nifedipine",
+      "aliases": [],
+      "brands": [
+        "Procardia",
+        "Adalat"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "felodipine",
+      "generic": "felodipine",
+      "rxnormName": "felodipine",
+      "aliases": [],
+      "brands": [
+        "Plendil"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "diltiazem",
+      "generic": "diltiazem",
+      "rxnormName": "diltiazem",
+      "aliases": [],
+      "brands": [
+        "Cardizem",
+        "Tiazac",
+        "Cartia"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina",
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "verapamil",
+      "generic": "verapamil",
+      "rxnormName": "verapamil",
+      "aliases": [],
+      "brands": [
+        "Calan",
+        "Verelan"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina",
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "metoprolol",
+      "generic": "metoprolol",
+      "rxnormName": "metoprolol",
+      "aliases": [],
+      "brands": [
+        "Lopressor",
+        "Toprol XL",
+        "Toprol"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure",
+        "Angina",
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "atenolol",
+      "generic": "atenolol",
+      "rxnormName": "atenolol",
+      "aliases": [],
+      "brands": [
+        "Tenormin"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "carvedilol",
+      "generic": "carvedilol",
+      "rxnormName": "carvedilol",
+      "aliases": [],
+      "brands": [
+        "Coreg"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "propranolol",
+      "generic": "propranolol",
+      "rxnormName": "propranolol",
+      "aliases": [],
+      "brands": [
+        "Inderal"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Migraine",
+        "Anxiety"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bisoprolol",
+      "generic": "bisoprolol",
+      "rxnormName": "bisoprolol",
+      "aliases": [],
+      "brands": [
+        "Zebeta"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nebivolol",
+      "generic": "nebivolol",
+      "rxnormName": "nebivolol",
+      "aliases": [],
+      "brands": [
+        "Bystolic"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "labetalol",
+      "generic": "labetalol",
+      "rxnormName": "labetalol",
+      "aliases": [],
+      "brands": [
+        "Trandate"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nadolol",
+      "generic": "nadolol",
+      "rxnormName": "nadolol",
+      "aliases": [],
+      "brands": [
+        "Corgard"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "generic": "hydrochlorothiazide",
+      "rxnormName": "hydrochlorothiazide",
+      "aliases": [
+        "HCTZ"
+      ],
+      "brands": [
+        "Microzide"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "chlorthalidone",
+      "generic": "chlorthalidone",
+      "rxnormName": "chlorthalidone",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "furosemide",
+      "generic": "furosemide",
+      "rxnormName": "furosemide",
+      "aliases": [],
+      "brands": [
+        "Lasix"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Edema",
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bumetanide",
+      "generic": "bumetanide",
+      "rxnormName": "bumetanide",
+      "aliases": [],
+      "brands": [
+        "Bumex"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Edema"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "torsemide",
+      "generic": "torsemide",
+      "rxnormName": "torsemide",
+      "aliases": [],
+      "brands": [
+        "Demadex"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Edema",
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "spironolactone",
+      "generic": "spironolactone",
+      "rxnormName": "spironolactone",
+      "aliases": [],
+      "brands": [
+        "Aldactone"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "eplerenone",
+      "generic": "eplerenone",
+      "rxnormName": "eplerenone",
+      "aliases": [],
+      "brands": [
+        "Inspra"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "triamterene",
+      "generic": "triamterene",
+      "rxnormName": "triamterene",
+      "aliases": [],
+      "brands": [
+        "Dyrenium"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Edema"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydralazine",
+      "generic": "hydralazine",
+      "rxnormName": "hydralazine",
+      "aliases": [],
+      "brands": [
+        "Apresoline"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clonidine",
+      "generic": "clonidine",
+      "rxnormName": "clonidine",
+      "aliases": [],
+      "brands": [
+        "Catapres",
+        "Kapvay"
+      ],
+      "conditions": [
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "doxazosin",
+      "generic": "doxazosin",
+      "rxnormName": "doxazosin",
+      "aliases": [],
+      "brands": [
+        "Cardura"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "terazosin",
+      "generic": "terazosin",
+      "rxnormName": "terazosin",
+      "aliases": [],
+      "brands": [
+        "Hytrin"
+      ],
+      "conditions": [
+        "Hypertension",
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "prazosin",
+      "generic": "prazosin",
+      "rxnormName": "prazosin",
+      "aliases": [],
+      "brands": [
+        "Minipress"
+      ],
+      "conditions": [
+        "Hypertension",
+        "PTSD nightmares"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "isosorbide-mononitrate",
+      "generic": "isosorbide mononitrate",
+      "rxnormName": "isosorbide mononitrate",
+      "aliases": [],
+      "brands": [
+        "Imdur"
+      ],
+      "conditions": [
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "isosorbide-dinitrate",
+      "generic": "isosorbide dinitrate",
+      "rxnormName": "isosorbide dinitrate",
+      "aliases": [],
+      "brands": [
+        "Isordil"
+      ],
+      "conditions": [
+        "Angina",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nitroglycerin",
+      "generic": "nitroglycerin",
+      "rxnormName": "nitroglycerin",
+      "aliases": [],
+      "brands": [
+        "Nitrostat",
+        "Nitro-Dur",
+        "Nitrolingual"
+      ],
+      "conditions": [
+        "Angina",
+        "Chest pain"
+      ],
+      "emsNote": "NJ ACS protocol: EMT facilitates the patient's own nitroglycerin. Book does not authorize EMT administration of agency nitroglycerin."
+    },
+    {
+      "id": "ranolazine",
+      "generic": "ranolazine",
+      "rxnormName": "ranolazine",
+      "aliases": [],
+      "brands": [
+        "Ranexa"
+      ],
+      "conditions": [
+        "Angina"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "digoxin",
+      "generic": "digoxin",
+      "rxnormName": "digoxin",
+      "aliases": [],
+      "brands": [
+        "Lanoxin"
+      ],
+      "conditions": [
+        "Heart failure",
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amiodarone",
+      "generic": "amiodarone",
+      "rxnormName": "amiodarone",
+      "aliases": [],
+      "brands": [
+        "Pacerone",
+        "Cordarone"
+      ],
+      "conditions": [
+        "Arrhythmia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "flecainide",
+      "generic": "flecainide",
+      "rxnormName": "flecainide",
+      "aliases": [],
+      "brands": [
+        "Tambocor"
+      ],
+      "conditions": [
+        "Arrhythmia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sotalol",
+      "generic": "sotalol",
+      "rxnormName": "sotalol",
+      "aliases": [],
+      "brands": [
+        "Betapace"
+      ],
+      "conditions": [
+        "Arrhythmia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dofetilide",
+      "generic": "dofetilide",
+      "rxnormName": "dofetilide",
+      "aliases": [],
+      "brands": [
+        "Tikosyn"
+      ],
+      "conditions": [
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dronedarone",
+      "generic": "dronedarone",
+      "rxnormName": "dronedarone",
+      "aliases": [],
+      "brands": [
+        "Multaq"
+      ],
+      "conditions": [
+        "Atrial fibrillation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ivabradine",
+      "generic": "ivabradine",
+      "rxnormName": "ivabradine",
+      "aliases": [],
+      "brands": [
+        "Corlanor"
+      ],
+      "conditions": [
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "warfarin",
+      "generic": "warfarin",
+      "rxnormName": "warfarin",
+      "aliases": [],
+      "brands": [
+        "Coumadin",
+        "Jantoven"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Blood clot",
+        "Stroke prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "apixaban",
+      "generic": "apixaban",
+      "rxnormName": "apixaban",
+      "aliases": [],
+      "brands": [
+        "Eliquis"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rivaroxaban",
+      "generic": "rivaroxaban",
+      "rxnormName": "rivaroxaban",
+      "aliases": [],
+      "brands": [
+        "Xarelto"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dabigatran",
+      "generic": "dabigatran",
+      "rxnormName": "dabigatran",
+      "aliases": [],
+      "brands": [
+        "Pradaxa"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "edoxaban",
+      "generic": "edoxaban",
+      "rxnormName": "edoxaban",
+      "aliases": [],
+      "brands": [
+        "Savaysa"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clopidogrel",
+      "generic": "clopidogrel",
+      "rxnormName": "clopidogrel",
+      "aliases": [],
+      "brands": [
+        "Plavix"
+      ],
+      "conditions": [
+        "Coronary artery disease",
+        "Stroke",
+        "Stent"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ticagrelor",
+      "generic": "ticagrelor",
+      "rxnormName": "ticagrelor",
+      "aliases": [],
+      "brands": [
+        "Brilinta"
+      ],
+      "conditions": [
+        "Coronary artery disease",
+        "Acute coronary syndrome"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "prasugrel",
+      "generic": "prasugrel",
+      "rxnormName": "prasugrel",
+      "aliases": [],
+      "brands": [
+        "Effient"
+      ],
+      "conditions": [
+        "Coronary artery disease",
+        "Stent"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "aspirin",
+      "generic": "aspirin",
+      "rxnormName": "aspirin",
+      "aliases": [],
+      "brands": [
+        "Bayer",
+        "Ecotrin"
+      ],
+      "conditions": [
+        "Coronary artery disease",
+        "Stroke prevention",
+        "Pain"
+      ],
+      "emsNote": "NJ ACS: aspirin 324 mg PO chewable unless anaphylaxis to aspirin or NSAIDs, or active GI/internal bleeding."
+    },
+    {
+      "id": "atorvastatin",
+      "generic": "atorvastatin",
+      "rxnormName": "atorvastatin",
+      "aliases": [],
+      "brands": [
+        "Lipitor"
+      ],
+      "conditions": [
+        "High cholesterol",
+        "Coronary artery disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rosuvastatin",
+      "generic": "rosuvastatin",
+      "rxnormName": "rosuvastatin",
+      "aliases": [],
+      "brands": [
+        "Crestor"
+      ],
+      "conditions": [
+        "High cholesterol",
+        "Coronary artery disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "simvastatin",
+      "generic": "simvastatin",
+      "rxnormName": "simvastatin",
+      "aliases": [],
+      "brands": [
+        "Zocor"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pravastatin",
+      "generic": "pravastatin",
+      "rxnormName": "pravastatin",
+      "aliases": [],
+      "brands": [
+        "Pravachol"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lovastatin",
+      "generic": "lovastatin",
+      "rxnormName": "lovastatin",
+      "aliases": [],
+      "brands": [
+        "Mevacor",
+        "Altoprev"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pitavastatin",
+      "generic": "pitavastatin",
+      "rxnormName": "pitavastatin",
+      "aliases": [],
+      "brands": [
+        "Livalo"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ezetimibe",
+      "generic": "ezetimibe",
+      "rxnormName": "ezetimibe",
+      "aliases": [],
+      "brands": [
+        "Zetia"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fenofibrate",
+      "generic": "fenofibrate",
+      "rxnormName": "fenofibrate",
+      "aliases": [],
+      "brands": [
+        "Tricor",
+        "Trilipix"
+      ],
+      "conditions": [
+        "High triglycerides"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "gemfibrozil",
+      "generic": "gemfibrozil",
+      "rxnormName": "gemfibrozil",
+      "aliases": [],
+      "brands": [
+        "Lopid"
+      ],
+      "conditions": [
+        "High triglycerides"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "icosapent-ethyl",
+      "generic": "icosapent ethyl",
+      "rxnormName": "icosapent ethyl",
+      "aliases": [],
+      "brands": [
+        "Vascepa"
+      ],
+      "conditions": [
+        "High triglycerides"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "evolocumab",
+      "generic": "evolocumab",
+      "rxnormName": "evolocumab",
+      "aliases": [],
+      "brands": [
+        "Repatha"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "alirocumab",
+      "generic": "alirocumab",
+      "rxnormName": "alirocumab",
+      "aliases": [],
+      "brands": [
+        "Praluent"
+      ],
+      "conditions": [
+        "High cholesterol"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cilostazol",
+      "generic": "cilostazol",
+      "rxnormName": "cilostazol",
+      "aliases": [],
+      "brands": [
+        "Pletal"
+      ],
+      "conditions": [
+        "Peripheral artery disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pentoxifylline",
+      "generic": "pentoxifylline",
+      "rxnormName": "pentoxifylline",
+      "aliases": [],
+      "brands": [
+        "Trental"
+      ],
+      "conditions": [
+        "Peripheral artery disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "metformin",
+      "generic": "metformin",
+      "rxnormName": "metformin",
+      "aliases": [],
+      "brands": [
+        "Glucophage",
+        "Fortamet",
+        "Glumetza"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glipizide",
+      "generic": "glipizide",
+      "rxnormName": "glipizide",
+      "aliases": [],
+      "brands": [
+        "Glucotrol"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glyburide",
+      "generic": "glyburide",
+      "rxnormName": "glyburide",
+      "aliases": [],
+      "brands": [
+        "Diabeta",
+        "Glynase"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glimepiride",
+      "generic": "glimepiride",
+      "rxnormName": "glimepiride",
+      "aliases": [],
+      "brands": [
+        "Amaryl"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sitagliptin",
+      "generic": "sitagliptin",
+      "rxnormName": "sitagliptin",
+      "aliases": [],
+      "brands": [
+        "Januvia"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "linagliptin",
+      "generic": "linagliptin",
+      "rxnormName": "linagliptin",
+      "aliases": [],
+      "brands": [
+        "Tradjenta"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "saxagliptin",
+      "generic": "saxagliptin",
+      "rxnormName": "saxagliptin",
+      "aliases": [],
+      "brands": [
+        "Onglyza"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "empagliflozin",
+      "generic": "empagliflozin",
+      "rxnormName": "empagliflozin",
+      "aliases": [],
+      "brands": [
+        "Jardiance"
+      ],
+      "conditions": [
+        "Type 2 diabetes",
+        "Heart failure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dapagliflozin",
+      "generic": "dapagliflozin",
+      "rxnormName": "dapagliflozin",
+      "aliases": [],
+      "brands": [
+        "Farxiga"
+      ],
+      "conditions": [
+        "Type 2 diabetes",
+        "Heart failure",
+        "Chronic kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "canagliflozin",
+      "generic": "canagliflozin",
+      "rxnormName": "canagliflozin",
+      "aliases": [],
+      "brands": [
+        "Invokana"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ertugliflozin",
+      "generic": "ertugliflozin",
+      "rxnormName": "ertugliflozin",
+      "aliases": [],
+      "brands": [
+        "Steglatro"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pioglitazone",
+      "generic": "pioglitazone",
+      "rxnormName": "pioglitazone",
+      "aliases": [],
+      "brands": [
+        "Actos"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "semaglutide",
+      "generic": "semaglutide",
+      "rxnormName": "semaglutide",
+      "aliases": [],
+      "brands": [
+        "Ozempic",
+        "Rybelsus",
+        "Wegovy"
+      ],
+      "conditions": [
+        "Type 2 diabetes",
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dulaglutide",
+      "generic": "dulaglutide",
+      "rxnormName": "dulaglutide",
+      "aliases": [],
+      "brands": [
+        "Trulicity"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "liraglutide",
+      "generic": "liraglutide",
+      "rxnormName": "liraglutide",
+      "aliases": [],
+      "brands": [
+        "Victoza",
+        "Saxenda"
+      ],
+      "conditions": [
+        "Type 2 diabetes",
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tirzepatide",
+      "generic": "tirzepatide",
+      "rxnormName": "tirzepatide",
+      "aliases": [],
+      "brands": [
+        "Mounjaro",
+        "Zepbound"
+      ],
+      "conditions": [
+        "Type 2 diabetes",
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "exenatide",
+      "generic": "exenatide",
+      "rxnormName": "exenatide",
+      "aliases": [],
+      "brands": [
+        "Byetta",
+        "Bydureon"
+      ],
+      "conditions": [
+        "Type 2 diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-glargine",
+      "generic": "insulin glargine",
+      "rxnormName": "insulin glargine",
+      "aliases": [],
+      "brands": [
+        "Lantus",
+        "Basaglar",
+        "Toujeo",
+        "Semglee"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-detemir",
+      "generic": "insulin detemir",
+      "rxnormName": "insulin detemir",
+      "aliases": [],
+      "brands": [
+        "Levemir"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-degludec",
+      "generic": "insulin degludec",
+      "rxnormName": "insulin degludec",
+      "aliases": [],
+      "brands": [
+        "Tresiba"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-lispro",
+      "generic": "insulin lispro",
+      "rxnormName": "insulin lispro",
+      "aliases": [],
+      "brands": [
+        "Humalog",
+        "Admelog",
+        "Lyumjev"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-aspart",
+      "generic": "insulin aspart",
+      "rxnormName": "insulin aspart",
+      "aliases": [],
+      "brands": [
+        "Novolog",
+        "Fiasp"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-glulisine",
+      "generic": "insulin glulisine",
+      "rxnormName": "insulin glulisine",
+      "aliases": [],
+      "brands": [
+        "Apidra"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-nph",
+      "generic": "insulin NPH",
+      "rxnormName": "insulin NPH",
+      "aliases": [],
+      "brands": [
+        "Humulin N",
+        "Novolin N"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "insulin-regular",
+      "generic": "insulin regular",
+      "rxnormName": "insulin regular",
+      "aliases": [],
+      "brands": [
+        "Humulin R",
+        "Novolin R"
+      ],
+      "conditions": [
+        "Diabetes"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glucagon",
+      "generic": "glucagon",
+      "rxnormName": "glucagon",
+      "aliases": [],
+      "brands": [
+        "Baqsimi",
+        "Gvoke"
+      ],
+      "conditions": [
+        "Hypoglycemia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glucose",
+      "generic": "glucose",
+      "rxnormName": "glucose",
+      "aliases": [
+        "oral glucose",
+        "glucose gel"
+      ],
+      "brands": [
+        "Glutose",
+        "Insta-Glucose"
+      ],
+      "conditions": [
+        "Hypoglycemia"
+      ],
+      "emsNote": "NJ hypoglycemia: 1-2 tubes oral glucose gel if alert enough to swallow. Pediatric 0.5 g/kg."
+    },
+    {
+      "id": "levothyroxine",
+      "generic": "levothyroxine",
+      "rxnormName": "levothyroxine",
+      "aliases": [],
+      "brands": [
+        "Synthroid",
+        "Levoxyl",
+        "Tirosint",
+        "Unithroid"
+      ],
+      "conditions": [
+        "Hypothyroidism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "liothyronine",
+      "generic": "liothyronine",
+      "rxnormName": "liothyronine",
+      "aliases": [],
+      "brands": [
+        "Cytomel"
+      ],
+      "conditions": [
+        "Hypothyroidism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methimazole",
+      "generic": "methimazole",
+      "rxnormName": "methimazole",
+      "aliases": [],
+      "brands": [
+        "Tapazole"
+      ],
+      "conditions": [
+        "Hyperthyroidism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "propylthiouracil",
+      "generic": "propylthiouracil",
+      "rxnormName": "propylthiouracil",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Hyperthyroidism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "prednisone",
+      "generic": "prednisone",
+      "rxnormName": "prednisone",
+      "aliases": [],
+      "brands": [
+        "Deltasone",
+        "Rayos"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD",
+        "Autoimmune disease",
+        "Adrenal insufficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "prednisolone",
+      "generic": "prednisolone",
+      "rxnormName": "prednisolone",
+      "aliases": [],
+      "brands": [
+        "Orapred",
+        "Prelone"
+      ],
+      "conditions": [
+        "Asthma",
+        "Autoimmune disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methylprednisolone",
+      "generic": "methylprednisolone",
+      "rxnormName": "methylprednisolone",
+      "aliases": [],
+      "brands": [
+        "Medrol"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD",
+        "Autoimmune disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydrocortisone",
+      "generic": "hydrocortisone",
+      "rxnormName": "hydrocortisone",
+      "aliases": [],
+      "brands": [
+        "Cortef"
+      ],
+      "conditions": [
+        "Adrenal insufficiency",
+        "Inflammation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dexamethasone",
+      "generic": "dexamethasone",
+      "rxnormName": "dexamethasone",
+      "aliases": [],
+      "brands": [
+        "Decadron"
+      ],
+      "conditions": [
+        "Inflammation",
+        "Croup"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fludrocortisone",
+      "generic": "fludrocortisone",
+      "rxnormName": "fludrocortisone",
+      "aliases": [],
+      "brands": [
+        "Florinef"
+      ],
+      "conditions": [
+        "Adrenal insufficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "testosterone",
+      "generic": "testosterone",
+      "rxnormName": "testosterone",
+      "aliases": [],
+      "brands": [
+        "AndroGel",
+        "Depo-Testosterone"
+      ],
+      "conditions": [
+        "Hypogonadism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "estradiol",
+      "generic": "estradiol",
+      "rxnormName": "estradiol",
+      "aliases": [],
+      "brands": [
+        "Estrace",
+        "Climara",
+        "Vivelle"
+      ],
+      "conditions": [
+        "Menopause",
+        "Hormone therapy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "progesterone",
+      "generic": "progesterone",
+      "rxnormName": "progesterone",
+      "aliases": [],
+      "brands": [
+        "Prometrium"
+      ],
+      "conditions": [
+        "Hormone therapy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "levonorgestrel",
+      "generic": "levonorgestrel",
+      "rxnormName": "levonorgestrel",
+      "aliases": [],
+      "brands": [
+        "Plan B",
+        "Mirena"
+      ],
+      "conditions": [
+        "Contraception"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ethinyl-estradiol-norethindrone",
+      "generic": "ethinyl estradiol/norethindrone",
+      "rxnormName": "ethinyl estradiol/norethindrone",
+      "aliases": [],
+      "brands": [
+        "Loestrin",
+        "Junel",
+        "Microgestin"
+      ],
+      "conditions": [
+        "Contraception"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cabergoline",
+      "generic": "cabergoline",
+      "rxnormName": "cabergoline",
+      "aliases": [],
+      "brands": [
+        "Dostinex"
+      ],
+      "conditions": [
+        "Hyperprolactinemia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "desmopressin",
+      "generic": "desmopressin",
+      "rxnormName": "desmopressin",
+      "aliases": [],
+      "brands": [
+        "DDAVP",
+        "Nocdurna"
+      ],
+      "conditions": [
+        "Diabetes insipidus",
+        "Nocturnal enuresis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "albuterol",
+      "generic": "albuterol",
+      "rxnormName": "albuterol",
+      "aliases": [
+        "salbutamol"
+      ],
+      "brands": [
+        "ProAir",
+        "Ventolin",
+        "Proventil"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": "NJ EMT: 2.5 mg nebulized if agency approved; may assist prescribed MDI."
+    },
+    {
+      "id": "levalbuterol",
+      "generic": "levalbuterol",
+      "rxnormName": "levalbuterol",
+      "aliases": [],
+      "brands": [
+        "Xopenex"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ipratropium",
+      "generic": "ipratropium",
+      "rxnormName": "ipratropium",
+      "aliases": [],
+      "brands": [
+        "Atrovent"
+      ],
+      "conditions": [
+        "COPD",
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ipratropium-albuterol",
+      "generic": "ipratropium/albuterol",
+      "rxnormName": "ipratropium/albuterol",
+      "aliases": [],
+      "brands": [
+        "Combivent",
+        "DuoNeb"
+      ],
+      "conditions": [
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tiotropium",
+      "generic": "tiotropium",
+      "rxnormName": "tiotropium",
+      "aliases": [],
+      "brands": [
+        "Spiriva"
+      ],
+      "conditions": [
+        "COPD",
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "umeclidinium",
+      "generic": "umeclidinium",
+      "rxnormName": "umeclidinium",
+      "aliases": [],
+      "brands": [
+        "Incruse"
+      ],
+      "conditions": [
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "umeclidinium-vilanterol",
+      "generic": "umeclidinium/vilanterol",
+      "rxnormName": "umeclidinium/vilanterol",
+      "aliases": [],
+      "brands": [
+        "Anoro"
+      ],
+      "conditions": [
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluticasone-salmeterol",
+      "generic": "fluticasone/salmeterol",
+      "rxnormName": "fluticasone/salmeterol",
+      "aliases": [],
+      "brands": [
+        "Advair",
+        "Wixela"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "budesonide-formoterol",
+      "generic": "budesonide/formoterol",
+      "rxnormName": "budesonide/formoterol",
+      "aliases": [],
+      "brands": [
+        "Symbicort"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluticasone-vilanterol",
+      "generic": "fluticasone/vilanterol",
+      "rxnormName": "fluticasone/vilanterol",
+      "aliases": [],
+      "brands": [
+        "Breo"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "budesonide-glycopyrrolate-formoterol",
+      "generic": "budesonide/glycopyrrolate/formoterol",
+      "rxnormName": "budesonide/glycopyrrolate/formoterol",
+      "aliases": [],
+      "brands": [
+        "Breztri"
+      ],
+      "conditions": [
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluticasone",
+      "generic": "fluticasone",
+      "rxnormName": "fluticasone",
+      "aliases": [],
+      "brands": [
+        "Flovent",
+        "Arnuity",
+        "Flonase"
+      ],
+      "conditions": [
+        "Asthma",
+        "Allergic rhinitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "budesonide",
+      "generic": "budesonide",
+      "rxnormName": "budesonide",
+      "aliases": [],
+      "brands": [
+        "Pulmicort",
+        "Entocort"
+      ],
+      "conditions": [
+        "Asthma",
+        "Crohn's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "beclomethasone",
+      "generic": "beclomethasone",
+      "rxnormName": "beclomethasone",
+      "aliases": [],
+      "brands": [
+        "Qvar"
+      ],
+      "conditions": [
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "mometasone",
+      "generic": "mometasone",
+      "rxnormName": "mometasone",
+      "aliases": [],
+      "brands": [
+        "Asmanex",
+        "Nasonex"
+      ],
+      "conditions": [
+        "Asthma",
+        "Allergic rhinitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ciclesonide",
+      "generic": "ciclesonide",
+      "rxnormName": "ciclesonide",
+      "aliases": [],
+      "brands": [
+        "Alvesco"
+      ],
+      "conditions": [
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "montelukast",
+      "generic": "montelukast",
+      "rxnormName": "montelukast",
+      "aliases": [],
+      "brands": [
+        "Singulair"
+      ],
+      "conditions": [
+        "Asthma",
+        "Allergic rhinitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zafirlukast",
+      "generic": "zafirlukast",
+      "rxnormName": "zafirlukast",
+      "aliases": [],
+      "brands": [
+        "Accolate"
+      ],
+      "conditions": [
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "theophylline",
+      "generic": "theophylline",
+      "rxnormName": "theophylline",
+      "aliases": [],
+      "brands": [
+        "Theo-24"
+      ],
+      "conditions": [
+        "Asthma",
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "roflumilast",
+      "generic": "roflumilast",
+      "rxnormName": "roflumilast",
+      "aliases": [],
+      "brands": [
+        "Daliresp"
+      ],
+      "conditions": [
+        "COPD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "benzonatate",
+      "generic": "benzonatate",
+      "rxnormName": "benzonatate",
+      "aliases": [],
+      "brands": [
+        "Tessalon"
+      ],
+      "conditions": [
+        "Cough"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "guaifenesin",
+      "generic": "guaifenesin",
+      "rxnormName": "guaifenesin",
+      "aliases": [],
+      "brands": [
+        "Mucinex",
+        "Robitussin"
+      ],
+      "conditions": [
+        "Cough"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dextromethorphan",
+      "generic": "dextromethorphan",
+      "rxnormName": "dextromethorphan",
+      "aliases": [],
+      "brands": [
+        "Delsym"
+      ],
+      "conditions": [
+        "Cough"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "acetylcysteine",
+      "generic": "acetylcysteine",
+      "rxnormName": "acetylcysteine",
+      "aliases": [],
+      "brands": [
+        "Mucomyst"
+      ],
+      "conditions": [
+        "Acetaminophen overdose",
+        "Mucus"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "epinephrine",
+      "generic": "epinephrine",
+      "rxnormName": "epinephrine",
+      "aliases": [
+        "adrenaline"
+      ],
+      "brands": [
+        "EpiPen",
+        "Auvi-Q",
+        "Adrenaclick"
+      ],
+      "conditions": [
+        "Anaphylaxis",
+        "Cardiac arrest"
+      ],
+      "emsNote": "NJ anaphylaxis EMT: adult auto-injector 0.3 mg IM; pediatric 0.15 mg for 15-30 kg, 0.3 mg if 30 kg or heavier; under 15 kg contact medical command."
+    },
+    {
+      "id": "diphenhydramine",
+      "generic": "diphenhydramine",
+      "rxnormName": "diphenhydramine",
+      "aliases": [],
+      "brands": [
+        "Benadryl"
+      ],
+      "conditions": [
+        "Allergy",
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cetirizine",
+      "generic": "cetirizine",
+      "rxnormName": "cetirizine",
+      "aliases": [],
+      "brands": [
+        "Zyrtec"
+      ],
+      "conditions": [
+        "Allergy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "levocetirizine",
+      "generic": "levocetirizine",
+      "rxnormName": "levocetirizine",
+      "aliases": [],
+      "brands": [
+        "Xyzal"
+      ],
+      "conditions": [
+        "Allergy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "loratadine",
+      "generic": "loratadine",
+      "rxnormName": "loratadine",
+      "aliases": [],
+      "brands": [
+        "Claritin"
+      ],
+      "conditions": [
+        "Allergy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fexofenadine",
+      "generic": "fexofenadine",
+      "rxnormName": "fexofenadine",
+      "aliases": [],
+      "brands": [
+        "Allegra"
+      ],
+      "conditions": [
+        "Allergy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydroxyzine",
+      "generic": "hydroxyzine",
+      "rxnormName": "hydroxyzine",
+      "aliases": [],
+      "brands": [
+        "Vistaril",
+        "Atarax"
+      ],
+      "conditions": [
+        "Anxiety",
+        "Allergy",
+        "Itching"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "azelastine",
+      "generic": "azelastine",
+      "rxnormName": "azelastine",
+      "aliases": [],
+      "brands": [
+        "Astelin",
+        "Astepro"
+      ],
+      "conditions": [
+        "Allergic rhinitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cromolyn",
+      "generic": "cromolyn",
+      "rxnormName": "cromolyn",
+      "aliases": [],
+      "brands": [
+        "NasalCrom"
+      ],
+      "conditions": [
+        "Allergy",
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "omalizumab",
+      "generic": "omalizumab",
+      "rxnormName": "omalizumab",
+      "aliases": [],
+      "brands": [
+        "Xolair"
+      ],
+      "conditions": [
+        "Asthma",
+        "Chronic urticaria"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dupilumab",
+      "generic": "dupilumab",
+      "rxnormName": "dupilumab",
+      "aliases": [],
+      "brands": [
+        "Dupixent"
+      ],
+      "conditions": [
+        "Asthma",
+        "Eczema"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "omeprazole",
+      "generic": "omeprazole",
+      "rxnormName": "omeprazole",
+      "aliases": [],
+      "brands": [
+        "Prilosec"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "esomeprazole",
+      "generic": "esomeprazole",
+      "rxnormName": "esomeprazole",
+      "aliases": [],
+      "brands": [
+        "Nexium"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pantoprazole",
+      "generic": "pantoprazole",
+      "rxnormName": "pantoprazole",
+      "aliases": [],
+      "brands": [
+        "Protonix"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lansoprazole",
+      "generic": "lansoprazole",
+      "rxnormName": "lansoprazole",
+      "aliases": [],
+      "brands": [
+        "Prevacid"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dexlansoprazole",
+      "generic": "dexlansoprazole",
+      "rxnormName": "dexlansoprazole",
+      "aliases": [],
+      "brands": [
+        "Dexilant"
+      ],
+      "conditions": [
+        "GERD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rabeprazole",
+      "generic": "rabeprazole",
+      "rxnormName": "rabeprazole",
+      "aliases": [],
+      "brands": [
+        "Aciphex"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "famotidine",
+      "generic": "famotidine",
+      "rxnormName": "famotidine",
+      "aliases": [],
+      "brands": [
+        "Pepcid"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cimetidine",
+      "generic": "cimetidine",
+      "rxnormName": "cimetidine",
+      "aliases": [],
+      "brands": [
+        "Tagamet"
+      ],
+      "conditions": [
+        "GERD",
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sucralfate",
+      "generic": "sucralfate",
+      "rxnormName": "sucralfate",
+      "aliases": [],
+      "brands": [
+        "Carafate"
+      ],
+      "conditions": [
+        "Ulcer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ondansetron",
+      "generic": "ondansetron",
+      "rxnormName": "ondansetron",
+      "aliases": [],
+      "brands": [
+        "Zofran"
+      ],
+      "conditions": [
+        "Nausea"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "promethazine",
+      "generic": "promethazine",
+      "rxnormName": "promethazine",
+      "aliases": [],
+      "brands": [
+        "Phenergan"
+      ],
+      "conditions": [
+        "Nausea",
+        "Allergy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "prochlorperazine",
+      "generic": "prochlorperazine",
+      "rxnormName": "prochlorperazine",
+      "aliases": [],
+      "brands": [
+        "Compazine"
+      ],
+      "conditions": [
+        "Nausea",
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "metoclopramide",
+      "generic": "metoclopramide",
+      "rxnormName": "metoclopramide",
+      "aliases": [],
+      "brands": [
+        "Reglan"
+      ],
+      "conditions": [
+        "Nausea",
+        "Gastroparesis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "meclizine",
+      "generic": "meclizine",
+      "rxnormName": "meclizine",
+      "aliases": [],
+      "brands": [
+        "Antivert",
+        "Bonine"
+      ],
+      "conditions": [
+        "Vertigo",
+        "Motion sickness"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "scopolamine",
+      "generic": "scopolamine",
+      "rxnormName": "scopolamine",
+      "aliases": [],
+      "brands": [
+        "Transderm Scop"
+      ],
+      "conditions": [
+        "Motion sickness"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dicyclomine",
+      "generic": "dicyclomine",
+      "rxnormName": "dicyclomine",
+      "aliases": [],
+      "brands": [
+        "Bentyl"
+      ],
+      "conditions": [
+        "IBS"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hyoscyamine",
+      "generic": "hyoscyamine",
+      "rxnormName": "hyoscyamine",
+      "aliases": [],
+      "brands": [
+        "Levsin"
+      ],
+      "conditions": [
+        "IBS",
+        "Bladder spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "docusate",
+      "generic": "docusate",
+      "rxnormName": "docusate",
+      "aliases": [],
+      "brands": [
+        "Colace"
+      ],
+      "conditions": [
+        "Constipation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "polyethylene-glycol",
+      "generic": "polyethylene glycol",
+      "rxnormName": "polyethylene glycol",
+      "aliases": [],
+      "brands": [
+        "MiraLAX"
+      ],
+      "conditions": [
+        "Constipation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "senna",
+      "generic": "senna",
+      "rxnormName": "senna",
+      "aliases": [],
+      "brands": [
+        "Senokot"
+      ],
+      "conditions": [
+        "Constipation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bisacodyl",
+      "generic": "bisacodyl",
+      "rxnormName": "bisacodyl",
+      "aliases": [],
+      "brands": [
+        "Dulcolax"
+      ],
+      "conditions": [
+        "Constipation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lactulose",
+      "generic": "lactulose",
+      "rxnormName": "lactulose",
+      "aliases": [],
+      "brands": [
+        "Enulose",
+        "Kristalose"
+      ],
+      "conditions": [
+        "Constipation",
+        "Hepatic encephalopathy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lubiprostone",
+      "generic": "lubiprostone",
+      "rxnormName": "lubiprostone",
+      "aliases": [],
+      "brands": [
+        "Amitiza"
+      ],
+      "conditions": [
+        "Constipation",
+        "IBS"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "linaclotide",
+      "generic": "linaclotide",
+      "rxnormName": "linaclotide",
+      "aliases": [],
+      "brands": [
+        "Linzess"
+      ],
+      "conditions": [
+        "Constipation",
+        "IBS"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "loperamide",
+      "generic": "loperamide",
+      "rxnormName": "loperamide",
+      "aliases": [],
+      "brands": [
+        "Imodium"
+      ],
+      "conditions": [
+        "Diarrhea"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "mesalamine",
+      "generic": "mesalamine",
+      "rxnormName": "mesalamine",
+      "aliases": [],
+      "brands": [
+        "Asacol",
+        "Lialda",
+        "Apriso",
+        "Pentasa"
+      ],
+      "conditions": [
+        "Ulcerative colitis",
+        "Crohn's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sulfasalazine",
+      "generic": "sulfasalazine",
+      "rxnormName": "sulfasalazine",
+      "aliases": [],
+      "brands": [
+        "Azulfidine"
+      ],
+      "conditions": [
+        "Ulcerative colitis",
+        "Rheumatoid arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "balsalazide",
+      "generic": "balsalazide",
+      "rxnormName": "balsalazide",
+      "aliases": [],
+      "brands": [
+        "Colazal"
+      ],
+      "conditions": [
+        "Ulcerative colitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ursodiol",
+      "generic": "ursodiol",
+      "rxnormName": "ursodiol",
+      "aliases": [],
+      "brands": [
+        "Actigall",
+        "Urso"
+      ],
+      "conditions": [
+        "Gallstones",
+        "Primary biliary cholangitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pancrelipase",
+      "generic": "pancrelipase",
+      "rxnormName": "pancrelipase",
+      "aliases": [],
+      "brands": [
+        "Creon",
+        "Zenpep"
+      ],
+      "conditions": [
+        "Pancreatic insufficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rifaximin",
+      "generic": "rifaximin",
+      "rxnormName": "rifaximin",
+      "aliases": [],
+      "brands": [
+        "Xifaxan"
+      ],
+      "conditions": [
+        "Hepatic encephalopathy",
+        "IBS"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lactase",
+      "generic": "lactase",
+      "rxnormName": "lactase",
+      "aliases": [],
+      "brands": [
+        "Lactaid"
+      ],
+      "conditions": [
+        "Lactose intolerance"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "simethicone",
+      "generic": "simethicone",
+      "rxnormName": "simethicone",
+      "aliases": [],
+      "brands": [
+        "Gas-X",
+        "Mylicon"
+      ],
+      "conditions": [
+        "Gas"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "calcium-carbonate",
+      "generic": "calcium carbonate",
+      "rxnormName": "calcium carbonate",
+      "aliases": [],
+      "brands": [
+        "Tums"
+      ],
+      "conditions": [
+        "Heartburn",
+        "Calcium supplement"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sertraline",
+      "generic": "sertraline",
+      "rxnormName": "sertraline",
+      "aliases": [],
+      "brands": [
+        "Zoloft"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety",
+        "PTSD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluoxetine",
+      "generic": "fluoxetine",
+      "rxnormName": "fluoxetine",
+      "aliases": [],
+      "brands": [
+        "Prozac"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety",
+        "OCD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "escitalopram",
+      "generic": "escitalopram",
+      "rxnormName": "escitalopram",
+      "aliases": [],
+      "brands": [
+        "Lexapro"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "citalopram",
+      "generic": "citalopram",
+      "rxnormName": "citalopram",
+      "aliases": [],
+      "brands": [
+        "Celexa"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "paroxetine",
+      "generic": "paroxetine",
+      "rxnormName": "paroxetine",
+      "aliases": [],
+      "brands": [
+        "Paxil"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety",
+        "PTSD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluvoxamine",
+      "generic": "fluvoxamine",
+      "rxnormName": "fluvoxamine",
+      "aliases": [],
+      "brands": [
+        "Luvox"
+      ],
+      "conditions": [
+        "OCD",
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "venlafaxine",
+      "generic": "venlafaxine",
+      "rxnormName": "venlafaxine",
+      "aliases": [],
+      "brands": [
+        "Effexor"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "desvenlafaxine",
+      "generic": "desvenlafaxine",
+      "rxnormName": "desvenlafaxine",
+      "aliases": [],
+      "brands": [
+        "Pristiq"
+      ],
+      "conditions": [
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "duloxetine",
+      "generic": "duloxetine",
+      "rxnormName": "duloxetine",
+      "aliases": [],
+      "brands": [
+        "Cymbalta"
+      ],
+      "conditions": [
+        "Depression",
+        "Anxiety",
+        "Neuropathic pain",
+        "Fibromyalgia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bupropion",
+      "generic": "bupropion",
+      "rxnormName": "bupropion",
+      "aliases": [],
+      "brands": [
+        "Wellbutrin",
+        "Zyban"
+      ],
+      "conditions": [
+        "Depression",
+        "Smoking cessation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "mirtazapine",
+      "generic": "mirtazapine",
+      "rxnormName": "mirtazapine",
+      "aliases": [],
+      "brands": [
+        "Remeron"
+      ],
+      "conditions": [
+        "Depression",
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "trazodone",
+      "generic": "trazodone",
+      "rxnormName": "trazodone",
+      "aliases": [],
+      "brands": [
+        "Desyrel"
+      ],
+      "conditions": [
+        "Depression",
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "vilazodone",
+      "generic": "vilazodone",
+      "rxnormName": "vilazodone",
+      "aliases": [],
+      "brands": [
+        "Viibryd"
+      ],
+      "conditions": [
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "vortioxetine",
+      "generic": "vortioxetine",
+      "rxnormName": "vortioxetine",
+      "aliases": [],
+      "brands": [
+        "Trintellix"
+      ],
+      "conditions": [
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amitriptyline",
+      "generic": "amitriptyline",
+      "rxnormName": "amitriptyline",
+      "aliases": [],
+      "brands": [
+        "Elavil"
+      ],
+      "conditions": [
+        "Depression",
+        "Neuropathic pain",
+        "Migraine prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nortriptyline",
+      "generic": "nortriptyline",
+      "rxnormName": "nortriptyline",
+      "aliases": [],
+      "brands": [
+        "Pamelor"
+      ],
+      "conditions": [
+        "Depression",
+        "Neuropathic pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "doxepin",
+      "generic": "doxepin",
+      "rxnormName": "doxepin",
+      "aliases": [],
+      "brands": [
+        "Silenor"
+      ],
+      "conditions": [
+        "Depression",
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "imipramine",
+      "generic": "imipramine",
+      "rxnormName": "imipramine",
+      "aliases": [],
+      "brands": [
+        "Tofranil"
+      ],
+      "conditions": [
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "quetiapine",
+      "generic": "quetiapine",
+      "rxnormName": "quetiapine",
+      "aliases": [],
+      "brands": [
+        "Seroquel"
+      ],
+      "conditions": [
+        "Bipolar disorder",
+        "Schizophrenia",
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "risperidone",
+      "generic": "risperidone",
+      "rxnormName": "risperidone",
+      "aliases": [],
+      "brands": [
+        "Risperdal"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Bipolar disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "olanzapine",
+      "generic": "olanzapine",
+      "rxnormName": "olanzapine",
+      "aliases": [],
+      "brands": [
+        "Zyprexa"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Bipolar disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "aripiprazole",
+      "generic": "aripiprazole",
+      "rxnormName": "aripiprazole",
+      "aliases": [],
+      "brands": [
+        "Abilify"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Bipolar disorder",
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ziprasidone",
+      "generic": "ziprasidone",
+      "rxnormName": "ziprasidone",
+      "aliases": [],
+      "brands": [
+        "Geodon"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Bipolar disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lurasidone",
+      "generic": "lurasidone",
+      "rxnormName": "lurasidone",
+      "aliases": [],
+      "brands": [
+        "Latuda"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Bipolar depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "paliperidone",
+      "generic": "paliperidone",
+      "rxnormName": "paliperidone",
+      "aliases": [],
+      "brands": [
+        "Invega"
+      ],
+      "conditions": [
+        "Schizophrenia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clozapine",
+      "generic": "clozapine",
+      "rxnormName": "clozapine",
+      "aliases": [],
+      "brands": [
+        "Clozaril"
+      ],
+      "conditions": [
+        "Schizophrenia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "haloperidol",
+      "generic": "haloperidol",
+      "rxnormName": "haloperidol",
+      "aliases": [],
+      "brands": [
+        "Haldol"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Agitation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "chlorpromazine",
+      "generic": "chlorpromazine",
+      "rxnormName": "chlorpromazine",
+      "aliases": [],
+      "brands": [
+        "Thorazine"
+      ],
+      "conditions": [
+        "Schizophrenia",
+        "Nausea"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lithium",
+      "generic": "lithium",
+      "rxnormName": "lithium",
+      "aliases": [],
+      "brands": [
+        "Lithobid"
+      ],
+      "conditions": [
+        "Bipolar disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lamotrigine",
+      "generic": "lamotrigine",
+      "rxnormName": "lamotrigine",
+      "aliases": [],
+      "brands": [
+        "Lamictal"
+      ],
+      "conditions": [
+        "Bipolar disorder",
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "valproate",
+      "generic": "valproate",
+      "rxnormName": "valproate",
+      "aliases": [
+        "valproic acid",
+        "divalproex"
+      ],
+      "brands": [
+        "Depakote",
+        "Depakene"
+      ],
+      "conditions": [
+        "Seizure disorder",
+        "Bipolar disorder",
+        "Migraine prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "carbamazepine",
+      "generic": "carbamazepine",
+      "rxnormName": "carbamazepine",
+      "aliases": [],
+      "brands": [
+        "Tegretol",
+        "Carbatrol"
+      ],
+      "conditions": [
+        "Seizure disorder",
+        "Trigeminal neuralgia",
+        "Bipolar disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "oxcarbazepine",
+      "generic": "oxcarbazepine",
+      "rxnormName": "oxcarbazepine",
+      "aliases": [],
+      "brands": [
+        "Trileptal",
+        "Oxtellar"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "levetiracetam",
+      "generic": "levetiracetam",
+      "rxnormName": "levetiracetam",
+      "aliases": [],
+      "brands": [
+        "Keppra"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "topiramate",
+      "generic": "topiramate",
+      "rxnormName": "topiramate",
+      "aliases": [],
+      "brands": [
+        "Topamax",
+        "Trokendi"
+      ],
+      "conditions": [
+        "Seizure disorder",
+        "Migraine prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "gabapentin",
+      "generic": "gabapentin",
+      "rxnormName": "gabapentin",
+      "aliases": [],
+      "brands": [
+        "Neurontin",
+        "Gralise"
+      ],
+      "conditions": [
+        "Seizure disorder",
+        "Neuropathic pain",
+        "Restless legs"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pregabalin",
+      "generic": "pregabalin",
+      "rxnormName": "pregabalin",
+      "aliases": [],
+      "brands": [
+        "Lyrica"
+      ],
+      "conditions": [
+        "Neuropathic pain",
+        "Fibromyalgia",
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "phenytoin",
+      "generic": "phenytoin",
+      "rxnormName": "phenytoin",
+      "aliases": [],
+      "brands": [
+        "Dilantin"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lacosamide",
+      "generic": "lacosamide",
+      "rxnormName": "lacosamide",
+      "aliases": [],
+      "brands": [
+        "Vimpat"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zonisamide",
+      "generic": "zonisamide",
+      "rxnormName": "zonisamide",
+      "aliases": [],
+      "brands": [
+        "Zonegran"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "phenobarbital",
+      "generic": "phenobarbital",
+      "rxnormName": "phenobarbital",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ethosuximide",
+      "generic": "ethosuximide",
+      "rxnormName": "ethosuximide",
+      "aliases": [],
+      "brands": [
+        "Zarontin"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clobazam",
+      "generic": "clobazam",
+      "rxnormName": "clobazam",
+      "aliases": [],
+      "brands": [
+        "Onfi"
+      ],
+      "conditions": [
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "alprazolam",
+      "generic": "alprazolam",
+      "rxnormName": "alprazolam",
+      "aliases": [],
+      "brands": [
+        "Xanax"
+      ],
+      "conditions": [
+        "Anxiety",
+        "Panic disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lorazepam",
+      "generic": "lorazepam",
+      "rxnormName": "lorazepam",
+      "aliases": [],
+      "brands": [
+        "Ativan"
+      ],
+      "conditions": [
+        "Anxiety",
+        "Seizure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clonazepam",
+      "generic": "clonazepam",
+      "rxnormName": "clonazepam",
+      "aliases": [],
+      "brands": [
+        "Klonopin"
+      ],
+      "conditions": [
+        "Anxiety",
+        "Panic disorder",
+        "Seizure disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "diazepam",
+      "generic": "diazepam",
+      "rxnormName": "diazepam",
+      "aliases": [],
+      "brands": [
+        "Valium"
+      ],
+      "conditions": [
+        "Anxiety",
+        "Muscle spasm",
+        "Seizure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "buspirone",
+      "generic": "buspirone",
+      "rxnormName": "buspirone",
+      "aliases": [],
+      "brands": [
+        "BuSpar"
+      ],
+      "conditions": [
+        "Anxiety"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zolpidem",
+      "generic": "zolpidem",
+      "rxnormName": "zolpidem",
+      "aliases": [],
+      "brands": [
+        "Ambien"
+      ],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "eszopiclone",
+      "generic": "eszopiclone",
+      "rxnormName": "eszopiclone",
+      "aliases": [],
+      "brands": [
+        "Lunesta"
+      ],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zaleplon",
+      "generic": "zaleplon",
+      "rxnormName": "zaleplon",
+      "aliases": [],
+      "brands": [
+        "Sonata"
+      ],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "suvorexant",
+      "generic": "suvorexant",
+      "rxnormName": "suvorexant",
+      "aliases": [],
+      "brands": [
+        "Belsomra"
+      ],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ramelteon",
+      "generic": "ramelteon",
+      "rxnormName": "ramelteon",
+      "aliases": [],
+      "brands": [
+        "Rozerem"
+      ],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "melatonin",
+      "generic": "melatonin",
+      "rxnormName": "melatonin",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Insomnia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methylphenidate",
+      "generic": "methylphenidate",
+      "rxnormName": "methylphenidate",
+      "aliases": [],
+      "brands": [
+        "Ritalin",
+        "Concerta",
+        "Daytrana",
+        "Metadate"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dexmethylphenidate",
+      "generic": "dexmethylphenidate",
+      "rxnormName": "dexmethylphenidate",
+      "aliases": [],
+      "brands": [
+        "Focalin"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amphetamine-dextroamphetamine",
+      "generic": "amphetamine/dextroamphetamine",
+      "rxnormName": "amphetamine/dextroamphetamine",
+      "aliases": [
+        "amphetamine salts"
+      ],
+      "brands": [
+        "Adderall"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lisdexamfetamine",
+      "generic": "lisdexamfetamine",
+      "rxnormName": "lisdexamfetamine",
+      "aliases": [],
+      "brands": [
+        "Vyvanse"
+      ],
+      "conditions": [
+        "ADHD",
+        "Binge eating disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dextroamphetamine",
+      "generic": "dextroamphetamine",
+      "rxnormName": "dextroamphetamine",
+      "aliases": [],
+      "brands": [
+        "Dexedrine",
+        "Zenzedi"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "atomoxetine",
+      "generic": "atomoxetine",
+      "rxnormName": "atomoxetine",
+      "aliases": [],
+      "brands": [
+        "Strattera"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "guanfacine",
+      "generic": "guanfacine",
+      "rxnormName": "guanfacine",
+      "aliases": [],
+      "brands": [
+        "Intuniv",
+        "Tenex"
+      ],
+      "conditions": [
+        "ADHD",
+        "Hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clonidine-er",
+      "generic": "clonidine ER",
+      "rxnormName": "clonidine ER",
+      "aliases": [],
+      "brands": [
+        "Kapvay"
+      ],
+      "conditions": [
+        "ADHD"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "modafinil",
+      "generic": "modafinil",
+      "rxnormName": "modafinil",
+      "aliases": [],
+      "brands": [
+        "Provigil"
+      ],
+      "conditions": [
+        "Narcolepsy",
+        "Shift work sleep disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "armodafinil",
+      "generic": "armodafinil",
+      "rxnormName": "armodafinil",
+      "aliases": [],
+      "brands": [
+        "Nuvigil"
+      ],
+      "conditions": [
+        "Narcolepsy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "donepezil",
+      "generic": "donepezil",
+      "rxnormName": "donepezil",
+      "aliases": [],
+      "brands": [
+        "Aricept"
+      ],
+      "conditions": [
+        "Alzheimer's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "memantine",
+      "generic": "memantine",
+      "rxnormName": "memantine",
+      "aliases": [],
+      "brands": [
+        "Namenda"
+      ],
+      "conditions": [
+        "Alzheimer's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rivastigmine",
+      "generic": "rivastigmine",
+      "rxnormName": "rivastigmine",
+      "aliases": [],
+      "brands": [
+        "Exelon"
+      ],
+      "conditions": [
+        "Alzheimer's disease",
+        "Parkinson dementia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "galantamine",
+      "generic": "galantamine",
+      "rxnormName": "galantamine",
+      "aliases": [],
+      "brands": [
+        "Razadyne"
+      ],
+      "conditions": [
+        "Alzheimer's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "carbidopa-levodopa",
+      "generic": "carbidopa/levodopa",
+      "rxnormName": "carbidopa/levodopa",
+      "aliases": [],
+      "brands": [
+        "Sinemet",
+        "Rytary",
+        "Duopa"
+      ],
+      "conditions": [
+        "Parkinson's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pramipexole",
+      "generic": "pramipexole",
+      "rxnormName": "pramipexole",
+      "aliases": [],
+      "brands": [
+        "Mirapex"
+      ],
+      "conditions": [
+        "Parkinson's disease",
+        "Restless legs"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ropinirole",
+      "generic": "ropinirole",
+      "rxnormName": "ropinirole",
+      "aliases": [],
+      "brands": [
+        "Requip"
+      ],
+      "conditions": [
+        "Parkinson's disease",
+        "Restless legs"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rasagiline",
+      "generic": "rasagiline",
+      "rxnormName": "rasagiline",
+      "aliases": [],
+      "brands": [
+        "Azilect"
+      ],
+      "conditions": [
+        "Parkinson's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "selegiline",
+      "generic": "selegiline",
+      "rxnormName": "selegiline",
+      "aliases": [],
+      "brands": [
+        "Eldepryl",
+        "Zelapar",
+        "Emsam"
+      ],
+      "conditions": [
+        "Parkinson's disease",
+        "Depression"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "entacapone",
+      "generic": "entacapone",
+      "rxnormName": "entacapone",
+      "aliases": [],
+      "brands": [
+        "Comtan"
+      ],
+      "conditions": [
+        "Parkinson's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amantadine",
+      "generic": "amantadine",
+      "rxnormName": "amantadine",
+      "aliases": [],
+      "brands": [
+        "Gocovri",
+        "Osmolex"
+      ],
+      "conditions": [
+        "Parkinson's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "benztropine",
+      "generic": "benztropine",
+      "rxnormName": "benztropine",
+      "aliases": [],
+      "brands": [
+        "Cogentin"
+      ],
+      "conditions": [
+        "Parkinson's disease",
+        "Drug-induced movement disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "riluzole",
+      "generic": "riluzole",
+      "rxnormName": "riluzole",
+      "aliases": [],
+      "brands": [
+        "Rilutek"
+      ],
+      "conditions": [
+        "ALS"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "acetaminophen",
+      "generic": "acetaminophen",
+      "rxnormName": "acetaminophen",
+      "aliases": [
+        "APAP",
+        "paracetamol"
+      ],
+      "brands": [
+        "Tylenol"
+      ],
+      "conditions": [
+        "Pain",
+        "Fever"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ibuprofen",
+      "generic": "ibuprofen",
+      "rxnormName": "ibuprofen",
+      "aliases": [],
+      "brands": [
+        "Advil",
+        "Motrin"
+      ],
+      "conditions": [
+        "Pain",
+        "Fever",
+        "Inflammation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "naproxen",
+      "generic": "naproxen",
+      "rxnormName": "naproxen",
+      "aliases": [],
+      "brands": [
+        "Aleve",
+        "Naprosyn"
+      ],
+      "conditions": [
+        "Pain",
+        "Inflammation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "celecoxib",
+      "generic": "celecoxib",
+      "rxnormName": "celecoxib",
+      "aliases": [],
+      "brands": [
+        "Celebrex"
+      ],
+      "conditions": [
+        "Pain",
+        "Arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "meloxicam",
+      "generic": "meloxicam",
+      "rxnormName": "meloxicam",
+      "aliases": [],
+      "brands": [
+        "Mobic"
+      ],
+      "conditions": [
+        "Pain",
+        "Arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "diclofenac",
+      "generic": "diclofenac",
+      "rxnormName": "diclofenac",
+      "aliases": [],
+      "brands": [
+        "Voltaren",
+        "Cataflam"
+      ],
+      "conditions": [
+        "Pain",
+        "Arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "indomethacin",
+      "generic": "indomethacin",
+      "rxnormName": "indomethacin",
+      "aliases": [],
+      "brands": [
+        "Indocin"
+      ],
+      "conditions": [
+        "Pain",
+        "Gout"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ketorolac",
+      "generic": "ketorolac",
+      "rxnormName": "ketorolac",
+      "aliases": [],
+      "brands": [
+        "Toradol"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nabumetone",
+      "generic": "nabumetone",
+      "rxnormName": "nabumetone",
+      "aliases": [],
+      "brands": [
+        "Relafen"
+      ],
+      "conditions": [
+        "Arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "etodolac",
+      "generic": "etodolac",
+      "rxnormName": "etodolac",
+      "aliases": [],
+      "brands": [
+        "Lodine"
+      ],
+      "conditions": [
+        "Pain",
+        "Arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tramadol",
+      "generic": "tramadol",
+      "rxnormName": "tramadol",
+      "aliases": [],
+      "brands": [
+        "Ultram"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "oxycodone",
+      "generic": "oxycodone",
+      "rxnormName": "oxycodone",
+      "aliases": [],
+      "brands": [
+        "OxyContin",
+        "Roxicodone",
+        "Xtampza"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydrocodone",
+      "generic": "hydrocodone",
+      "rxnormName": "hydrocodone",
+      "aliases": [],
+      "brands": [
+        "Hysingla",
+        "Zohydro"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydrocodone-acetaminophen",
+      "generic": "hydrocodone/acetaminophen",
+      "rxnormName": "hydrocodone/acetaminophen",
+      "aliases": [],
+      "brands": [
+        "Norco",
+        "Vicodin",
+        "Lortab"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "oxycodone-acetaminophen",
+      "generic": "oxycodone/acetaminophen",
+      "rxnormName": "oxycodone/acetaminophen",
+      "aliases": [],
+      "brands": [
+        "Percocet",
+        "Endocet"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "morphine",
+      "generic": "morphine",
+      "rxnormName": "morphine",
+      "aliases": [],
+      "brands": [
+        "MS Contin",
+        "Kadian"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydromorphone",
+      "generic": "hydromorphone",
+      "rxnormName": "hydromorphone",
+      "aliases": [],
+      "brands": [
+        "Dilaudid"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fentanyl",
+      "generic": "fentanyl",
+      "rxnormName": "fentanyl",
+      "aliases": [],
+      "brands": [
+        "Duragesic",
+        "Actiq",
+        "Sublimaze"
+      ],
+      "conditions": [
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methadone",
+      "generic": "methadone",
+      "rxnormName": "methadone",
+      "aliases": [],
+      "brands": [
+        "Dolophine",
+        "Methadose"
+      ],
+      "conditions": [
+        "Opioid use disorder",
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "buprenorphine",
+      "generic": "buprenorphine",
+      "rxnormName": "buprenorphine",
+      "aliases": [],
+      "brands": [
+        "Subutex",
+        "Butrans",
+        "Belbuca",
+        "Sublocade"
+      ],
+      "conditions": [
+        "Opioid use disorder",
+        "Pain"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "buprenorphine-naloxone",
+      "generic": "buprenorphine/naloxone",
+      "rxnormName": "buprenorphine/naloxone",
+      "aliases": [],
+      "brands": [
+        "Suboxone",
+        "Zubsolv",
+        "Bunavail"
+      ],
+      "conditions": [
+        "Opioid use disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "naloxone",
+      "generic": "naloxone",
+      "rxnormName": "naloxone",
+      "aliases": [],
+      "brands": [
+        "Narcan",
+        "Kloxxado",
+        "Zimhi"
+      ],
+      "conditions": [
+        "Opioid overdose"
+      ],
+      "emsNote": "NJ EMT naloxone is for suspected opioid overdose with severely depressed mental status and respiratory effort. See overdose and AMS protocols for formulation doses."
+    },
+    {
+      "id": "naltrexone",
+      "generic": "naltrexone",
+      "rxnormName": "naltrexone",
+      "aliases": [],
+      "brands": [
+        "Vivitrol",
+        "ReVia"
+      ],
+      "conditions": [
+        "Opioid use disorder",
+        "Alcohol use disorder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cyclobenzaprine",
+      "generic": "cyclobenzaprine",
+      "rxnormName": "cyclobenzaprine",
+      "aliases": [],
+      "brands": [
+        "Flexeril",
+        "Amrix"
+      ],
+      "conditions": [
+        "Muscle spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "baclofen",
+      "generic": "baclofen",
+      "rxnormName": "baclofen",
+      "aliases": [],
+      "brands": [
+        "Lioresal",
+        "Gablofen"
+      ],
+      "conditions": [
+        "Muscle spasm",
+        "Spasticity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tizanidine",
+      "generic": "tizanidine",
+      "rxnormName": "tizanidine",
+      "aliases": [],
+      "brands": [
+        "Zanaflex"
+      ],
+      "conditions": [
+        "Muscle spasm",
+        "Spasticity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methocarbamol",
+      "generic": "methocarbamol",
+      "rxnormName": "methocarbamol",
+      "aliases": [],
+      "brands": [
+        "Robaxin"
+      ],
+      "conditions": [
+        "Muscle spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "carisoprodol",
+      "generic": "carisoprodol",
+      "rxnormName": "carisoprodol",
+      "aliases": [],
+      "brands": [
+        "Soma"
+      ],
+      "conditions": [
+        "Muscle spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "metaxalone",
+      "generic": "metaxalone",
+      "rxnormName": "metaxalone",
+      "aliases": [],
+      "brands": [
+        "Skelaxin"
+      ],
+      "conditions": [
+        "Muscle spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "orphenadrine",
+      "generic": "orphenadrine",
+      "rxnormName": "orphenadrine",
+      "aliases": [],
+      "brands": [
+        "Norflex"
+      ],
+      "conditions": [
+        "Muscle spasm"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sumatriptan",
+      "generic": "sumatriptan",
+      "rxnormName": "sumatriptan",
+      "aliases": [],
+      "brands": [
+        "Imitrex"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rizatriptan",
+      "generic": "rizatriptan",
+      "rxnormName": "rizatriptan",
+      "aliases": [],
+      "brands": [
+        "Maxalt"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "eletriptan",
+      "generic": "eletriptan",
+      "rxnormName": "eletriptan",
+      "aliases": [],
+      "brands": [
+        "Relpax"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zolmitriptan",
+      "generic": "zolmitriptan",
+      "rxnormName": "zolmitriptan",
+      "aliases": [],
+      "brands": [
+        "Zomig"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ubrogepant",
+      "generic": "ubrogepant",
+      "rxnormName": "ubrogepant",
+      "aliases": [],
+      "brands": [
+        "Ubrelvy"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rimegepant",
+      "generic": "rimegepant",
+      "rxnormName": "rimegepant",
+      "aliases": [],
+      "brands": [
+        "Nurtec"
+      ],
+      "conditions": [
+        "Migraine"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "erenumab",
+      "generic": "erenumab",
+      "rxnormName": "erenumab",
+      "aliases": [],
+      "brands": [
+        "Aimovig"
+      ],
+      "conditions": [
+        "Migraine prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "galcanezumab",
+      "generic": "galcanezumab",
+      "rxnormName": "galcanezumab",
+      "aliases": [],
+      "brands": [
+        "Emgality"
+      ],
+      "conditions": [
+        "Migraine prevention",
+        "Cluster headache"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fremanezumab",
+      "generic": "fremanezumab",
+      "rxnormName": "fremanezumab",
+      "aliases": [],
+      "brands": [
+        "Ajovy"
+      ],
+      "conditions": [
+        "Migraine prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "allopurinol",
+      "generic": "allopurinol",
+      "rxnormName": "allopurinol",
+      "aliases": [],
+      "brands": [
+        "Zyloprim"
+      ],
+      "conditions": [
+        "Gout"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "febuxostat",
+      "generic": "febuxostat",
+      "rxnormName": "febuxostat",
+      "aliases": [],
+      "brands": [
+        "Uloric"
+      ],
+      "conditions": [
+        "Gout"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "colchicine",
+      "generic": "colchicine",
+      "rxnormName": "colchicine",
+      "aliases": [],
+      "brands": [
+        "Colcrys",
+        "Mitigare"
+      ],
+      "conditions": [
+        "Gout"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "probenecid",
+      "generic": "probenecid",
+      "rxnormName": "probenecid",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Gout"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "methotrexate",
+      "generic": "methotrexate",
+      "rxnormName": "methotrexate",
+      "aliases": [],
+      "brands": [
+        "Trexall",
+        "Rasuvo",
+        "Otrexup"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Psoriasis",
+        "Cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydroxychloroquine",
+      "generic": "hydroxychloroquine",
+      "rxnormName": "hydroxychloroquine",
+      "aliases": [],
+      "brands": [
+        "Plaquenil"
+      ],
+      "conditions": [
+        "Lupus",
+        "Rheumatoid arthritis",
+        "Malaria"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sulfasalazine-2",
+      "generic": "sulfasalazine",
+      "rxnormName": "sulfasalazine",
+      "aliases": [],
+      "brands": [
+        "Azulfidine"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Ulcerative colitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "leflunomide",
+      "generic": "leflunomide",
+      "rxnormName": "leflunomide",
+      "aliases": [],
+      "brands": [
+        "Arava"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "adalimumab",
+      "generic": "adalimumab",
+      "rxnormName": "adalimumab",
+      "aliases": [],
+      "brands": [
+        "Humira"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Crohn's disease",
+        "Psoriasis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "etanercept",
+      "generic": "etanercept",
+      "rxnormName": "etanercept",
+      "aliases": [],
+      "brands": [
+        "Enbrel"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Psoriasis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "infliximab",
+      "generic": "infliximab",
+      "rxnormName": "infliximab",
+      "aliases": [],
+      "brands": [
+        "Remicade"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Crohn's disease",
+        "Ulcerative colitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ustekinumab",
+      "generic": "ustekinumab",
+      "rxnormName": "ustekinumab",
+      "aliases": [],
+      "brands": [
+        "Stelara"
+      ],
+      "conditions": [
+        "Psoriasis",
+        "Crohn's disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "secukinumab",
+      "generic": "secukinumab",
+      "rxnormName": "secukinumab",
+      "aliases": [],
+      "brands": [
+        "Cosentyx"
+      ],
+      "conditions": [
+        "Psoriasis",
+        "Ankylosing spondylitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tofacitinib",
+      "generic": "tofacitinib",
+      "rxnormName": "tofacitinib",
+      "aliases": [],
+      "brands": [
+        "Xeljanz"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Ulcerative colitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "upadacitinib",
+      "generic": "upadacitinib",
+      "rxnormName": "upadacitinib",
+      "aliases": [],
+      "brands": [
+        "Rinvoq"
+      ],
+      "conditions": [
+        "Rheumatoid arthritis",
+        "Atopic dermatitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "apremilast",
+      "generic": "apremilast",
+      "rxnormName": "apremilast",
+      "aliases": [],
+      "brands": [
+        "Otezla"
+      ],
+      "conditions": [
+        "Psoriasis",
+        "Psoriatic arthritis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tamsulosin",
+      "generic": "tamsulosin",
+      "rxnormName": "tamsulosin",
+      "aliases": [],
+      "brands": [
+        "Flomax"
+      ],
+      "conditions": [
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "alfuzosin",
+      "generic": "alfuzosin",
+      "rxnormName": "alfuzosin",
+      "aliases": [],
+      "brands": [
+        "Uroxatral"
+      ],
+      "conditions": [
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "silodosin",
+      "generic": "silodosin",
+      "rxnormName": "silodosin",
+      "aliases": [],
+      "brands": [
+        "Rapaflo"
+      ],
+      "conditions": [
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "finasteride",
+      "generic": "finasteride",
+      "rxnormName": "finasteride",
+      "aliases": [],
+      "brands": [
+        "Proscar",
+        "Propecia"
+      ],
+      "conditions": [
+        "Benign prostatic hyperplasia",
+        "Hair loss"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dutasteride",
+      "generic": "dutasteride",
+      "rxnormName": "dutasteride",
+      "aliases": [],
+      "brands": [
+        "Avodart"
+      ],
+      "conditions": [
+        "Benign prostatic hyperplasia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sildenafil",
+      "generic": "sildenafil",
+      "rxnormName": "sildenafil",
+      "aliases": [],
+      "brands": [
+        "Viagra",
+        "Revatio"
+      ],
+      "conditions": [
+        "Erectile dysfunction",
+        "Pulmonary hypertension"
+      ],
+      "emsNote": "NJ ACS pearl: avoid nitroglycerin if sildenafil used within 24 hours."
+    },
+    {
+      "id": "tadalafil",
+      "generic": "tadalafil",
+      "rxnormName": "tadalafil",
+      "aliases": [],
+      "brands": [
+        "Cialis",
+        "Adcirca"
+      ],
+      "conditions": [
+        "Erectile dysfunction",
+        "Benign prostatic hyperplasia",
+        "Pulmonary hypertension"
+      ],
+      "emsNote": "NJ ACS pearl: avoid nitroglycerin if tadalafil used within 48 hours."
+    },
+    {
+      "id": "vardenafil",
+      "generic": "vardenafil",
+      "rxnormName": "vardenafil",
+      "aliases": [],
+      "brands": [
+        "Levitra",
+        "Staxyn"
+      ],
+      "conditions": [
+        "Erectile dysfunction"
+      ],
+      "emsNote": "NJ ACS pearl: avoid nitroglycerin if vardenafil used within 24 hours."
+    },
+    {
+      "id": "oxybutynin",
+      "generic": "oxybutynin",
+      "rxnormName": "oxybutynin",
+      "aliases": [],
+      "brands": [
+        "Ditropan",
+        "Oxytrol"
+      ],
+      "conditions": [
+        "Overactive bladder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tolterodine",
+      "generic": "tolterodine",
+      "rxnormName": "tolterodine",
+      "aliases": [],
+      "brands": [
+        "Detrol"
+      ],
+      "conditions": [
+        "Overactive bladder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "solifenacin",
+      "generic": "solifenacin",
+      "rxnormName": "solifenacin",
+      "aliases": [],
+      "brands": [
+        "Vesicare"
+      ],
+      "conditions": [
+        "Overactive bladder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "mirabegron",
+      "generic": "mirabegron",
+      "rxnormName": "mirabegron",
+      "aliases": [],
+      "brands": [
+        "Myrbetriq"
+      ],
+      "conditions": [
+        "Overactive bladder"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "alendronate",
+      "generic": "alendronate",
+      "rxnormName": "alendronate",
+      "aliases": [],
+      "brands": [
+        "Fosamax",
+        "Binosto"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "risedronate",
+      "generic": "risedronate",
+      "rxnormName": "risedronate",
+      "aliases": [],
+      "brands": [
+        "Actonel",
+        "Atelvia"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ibandronate",
+      "generic": "ibandronate",
+      "rxnormName": "ibandronate",
+      "aliases": [],
+      "brands": [
+        "Boniva"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "zoledronic-acid",
+      "generic": "zoledronic acid",
+      "rxnormName": "zoledronic acid",
+      "aliases": [],
+      "brands": [
+        "Reclast"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "denosumab",
+      "generic": "denosumab",
+      "rxnormName": "denosumab",
+      "aliases": [],
+      "brands": [
+        "Prolia",
+        "Xgeva"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "raloxifene",
+      "generic": "raloxifene",
+      "rxnormName": "raloxifene",
+      "aliases": [],
+      "brands": [
+        "Evista"
+      ],
+      "conditions": [
+        "Osteoporosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cholecalciferol",
+      "generic": "cholecalciferol",
+      "rxnormName": "cholecalciferol",
+      "aliases": [
+        "vitamin D",
+        "vitamin D3"
+      ],
+      "brands": [
+        "Vitamin D3"
+      ],
+      "conditions": [
+        "Vitamin D deficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ergocalciferol",
+      "generic": "ergocalciferol",
+      "rxnormName": "ergocalciferol",
+      "aliases": [
+        "vitamin D2"
+      ],
+      "brands": [
+        "Drisdol"
+      ],
+      "conditions": [
+        "Vitamin D deficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ferrous-sulfate",
+      "generic": "ferrous sulfate",
+      "rxnormName": "ferrous sulfate",
+      "aliases": [
+        "iron"
+      ],
+      "brands": [
+        "Feosol"
+      ],
+      "conditions": [
+        "Iron deficiency anemia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "folic-acid",
+      "generic": "folic acid",
+      "rxnormName": "folic acid",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Folate deficiency",
+        "Pregnancy"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cyanocobalamin",
+      "generic": "cyanocobalamin",
+      "rxnormName": "cyanocobalamin",
+      "aliases": [
+        "vitamin B12",
+        "B12"
+      ],
+      "brands": [],
+      "conditions": [
+        "Vitamin B12 deficiency"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "potassium-chloride",
+      "generic": "potassium chloride",
+      "rxnormName": "potassium chloride",
+      "aliases": [
+        "potassium"
+      ],
+      "brands": [
+        "Klor-Con",
+        "K-Dur"
+      ],
+      "conditions": [
+        "Hypokalemia"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "magnesium-oxide",
+      "generic": "magnesium oxide",
+      "rxnormName": "magnesium oxide",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Hypomagnesemia",
+        "Constipation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "calcium-citrate",
+      "generic": "calcium citrate",
+      "rxnormName": "calcium citrate",
+      "aliases": [],
+      "brands": [
+        "Citracal"
+      ],
+      "conditions": [
+        "Osteoporosis",
+        "Calcium supplement"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sodium-bicarbonate",
+      "generic": "sodium bicarbonate",
+      "rxnormName": "sodium bicarbonate",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Acidosis",
+        "Kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sevelamer",
+      "generic": "sevelamer",
+      "rxnormName": "sevelamer",
+      "aliases": [],
+      "brands": [
+        "Renvela",
+        "Renagel"
+      ],
+      "conditions": [
+        "Hyperphosphatemia",
+        "Chronic kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cinacalcet",
+      "generic": "cinacalcet",
+      "rxnormName": "cinacalcet",
+      "aliases": [],
+      "brands": [
+        "Sensipar"
+      ],
+      "conditions": [
+        "Hyperparathyroidism"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "calcitriol",
+      "generic": "calcitriol",
+      "rxnormName": "calcitriol",
+      "aliases": [],
+      "brands": [
+        "Rocaltrol"
+      ],
+      "conditions": [
+        "Hypocalcemia",
+        "Chronic kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "epoetin-alfa",
+      "generic": "epoetin alfa",
+      "rxnormName": "epoetin alfa",
+      "aliases": [],
+      "brands": [
+        "Epogen",
+        "Procrit"
+      ],
+      "conditions": [
+        "Anemia of chronic kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "darbepoetin",
+      "generic": "darbepoetin",
+      "rxnormName": "darbepoetin",
+      "aliases": [],
+      "brands": [
+        "Aranesp"
+      ],
+      "conditions": [
+        "Anemia of chronic kidney disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amoxicillin",
+      "generic": "amoxicillin",
+      "rxnormName": "amoxicillin",
+      "aliases": [],
+      "brands": [
+        "Amoxil"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "amoxicillin-clavulanate",
+      "generic": "amoxicillin/clavulanate",
+      "rxnormName": "amoxicillin/clavulanate",
+      "aliases": [],
+      "brands": [
+        "Augmentin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "penicillin-v",
+      "generic": "penicillin V",
+      "rxnormName": "penicillin V",
+      "aliases": [
+        "penicillin"
+      ],
+      "brands": [
+        "Pen-VK"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "azithromycin",
+      "generic": "azithromycin",
+      "rxnormName": "azithromycin",
+      "aliases": [],
+      "brands": [
+        "Zithromax",
+        "Z-Pak"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clarithromycin",
+      "generic": "clarithromycin",
+      "rxnormName": "clarithromycin",
+      "aliases": [],
+      "brands": [
+        "Biaxin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "doxycycline",
+      "generic": "doxycycline",
+      "rxnormName": "doxycycline",
+      "aliases": [],
+      "brands": [
+        "Vibramycin",
+        "Doryx"
+      ],
+      "conditions": [
+        "Bacterial infection",
+        "Acne",
+        "Malaria prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "minocycline",
+      "generic": "minocycline",
+      "rxnormName": "minocycline",
+      "aliases": [],
+      "brands": [
+        "Minocin",
+        "Solodyn"
+      ],
+      "conditions": [
+        "Bacterial infection",
+        "Acne"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cephalexin",
+      "generic": "cephalexin",
+      "rxnormName": "cephalexin",
+      "aliases": [],
+      "brands": [
+        "Keflex"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cefdinir",
+      "generic": "cefdinir",
+      "rxnormName": "cefdinir",
+      "aliases": [],
+      "brands": [
+        "Omnicef"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cefuroxime",
+      "generic": "cefuroxime",
+      "rxnormName": "cefuroxime",
+      "aliases": [],
+      "brands": [
+        "Ceftin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cefpodoxime",
+      "generic": "cefpodoxime",
+      "rxnormName": "cefpodoxime",
+      "aliases": [],
+      "brands": [
+        "Vantin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ciprofloxacin",
+      "generic": "ciprofloxacin",
+      "rxnormName": "ciprofloxacin",
+      "aliases": [],
+      "brands": [
+        "Cipro"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "levofloxacin",
+      "generic": "levofloxacin",
+      "rxnormName": "levofloxacin",
+      "aliases": [],
+      "brands": [
+        "Levaquin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "moxifloxacin",
+      "generic": "moxifloxacin",
+      "rxnormName": "moxifloxacin",
+      "aliases": [],
+      "brands": [
+        "Avelox"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sulfamethoxazole-trimethoprim",
+      "generic": "sulfamethoxazole/trimethoprim",
+      "rxnormName": "sulfamethoxazole/trimethoprim",
+      "aliases": [
+        "TMP-SMX",
+        "SMX-TMP",
+        "cotrimoxazole"
+      ],
+      "brands": [
+        "Bactrim",
+        "Septra"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nitrofurantoin",
+      "generic": "nitrofurantoin",
+      "rxnormName": "nitrofurantoin",
+      "aliases": [],
+      "brands": [
+        "Macrobid",
+        "Macrodantin"
+      ],
+      "conditions": [
+        "Urinary tract infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fosfomycin",
+      "generic": "fosfomycin",
+      "rxnormName": "fosfomycin",
+      "aliases": [],
+      "brands": [
+        "Monurol"
+      ],
+      "conditions": [
+        "Urinary tract infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "metronidazole",
+      "generic": "metronidazole",
+      "rxnormName": "metronidazole",
+      "aliases": [],
+      "brands": [
+        "Flagyl"
+      ],
+      "conditions": [
+        "Bacterial infection",
+        "Parasitic infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "clindamycin",
+      "generic": "clindamycin",
+      "rxnormName": "clindamycin",
+      "aliases": [],
+      "brands": [
+        "Cleocin"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "vancomycin",
+      "generic": "vancomycin",
+      "rxnormName": "vancomycin",
+      "aliases": [],
+      "brands": [
+        "Vancocin"
+      ],
+      "conditions": [
+        "Bacterial infection",
+        "C. difficile"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "linezolid",
+      "generic": "linezolid",
+      "rxnormName": "linezolid",
+      "aliases": [],
+      "brands": [
+        "Zyvox"
+      ],
+      "conditions": [
+        "Bacterial infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fidaxomicin",
+      "generic": "fidaxomicin",
+      "rxnormName": "fidaxomicin",
+      "aliases": [],
+      "brands": [
+        "Dificid"
+      ],
+      "conditions": [
+        "C. difficile"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fluconazole",
+      "generic": "fluconazole",
+      "rxnormName": "fluconazole",
+      "aliases": [],
+      "brands": [
+        "Diflucan"
+      ],
+      "conditions": [
+        "Fungal infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "itraconazole",
+      "generic": "itraconazole",
+      "rxnormName": "itraconazole",
+      "aliases": [],
+      "brands": [
+        "Sporanox"
+      ],
+      "conditions": [
+        "Fungal infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ketoconazole",
+      "generic": "ketoconazole",
+      "rxnormName": "ketoconazole",
+      "aliases": [],
+      "brands": [
+        "Nizoral"
+      ],
+      "conditions": [
+        "Fungal infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "terbinafine",
+      "generic": "terbinafine",
+      "rxnormName": "terbinafine",
+      "aliases": [],
+      "brands": [
+        "Lamisil"
+      ],
+      "conditions": [
+        "Fungal infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nystatin",
+      "generic": "nystatin",
+      "rxnormName": "nystatin",
+      "aliases": [],
+      "brands": [
+        "Mycostatin"
+      ],
+      "conditions": [
+        "Fungal infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "acyclovir",
+      "generic": "acyclovir",
+      "rxnormName": "acyclovir",
+      "aliases": [],
+      "brands": [
+        "Zovirax"
+      ],
+      "conditions": [
+        "Herpes",
+        "Shingles"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "valacyclovir",
+      "generic": "valacyclovir",
+      "rxnormName": "valacyclovir",
+      "aliases": [],
+      "brands": [
+        "Valtrex"
+      ],
+      "conditions": [
+        "Herpes",
+        "Shingles"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "famciclovir",
+      "generic": "famciclovir",
+      "rxnormName": "famciclovir",
+      "aliases": [],
+      "brands": [
+        "Famvir"
+      ],
+      "conditions": [
+        "Herpes",
+        "Shingles"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "oseltamivir",
+      "generic": "oseltamivir",
+      "rxnormName": "oseltamivir",
+      "aliases": [],
+      "brands": [
+        "Tamiflu"
+      ],
+      "conditions": [
+        "Influenza"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "baloxavir",
+      "generic": "baloxavir",
+      "rxnormName": "baloxavir",
+      "aliases": [],
+      "brands": [
+        "Xofluza"
+      ],
+      "conditions": [
+        "Influenza"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nirmatrelvir-ritonavir",
+      "generic": "nirmatrelvir/ritonavir",
+      "rxnormName": "nirmatrelvir/ritonavir",
+      "aliases": [],
+      "brands": [
+        "Paxlovid"
+      ],
+      "conditions": [
+        "COVID-19"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "molnupiravir",
+      "generic": "molnupiravir",
+      "rxnormName": "molnupiravir",
+      "aliases": [],
+      "brands": [
+        "Lagevrio"
+      ],
+      "conditions": [
+        "COVID-19"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "remdesivir",
+      "generic": "remdesivir",
+      "rxnormName": "remdesivir",
+      "aliases": [],
+      "brands": [
+        "Veklury"
+      ],
+      "conditions": [
+        "COVID-19"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "emtricitabine-tenofovir",
+      "generic": "emtricitabine/tenofovir",
+      "rxnormName": "emtricitabine/tenofovir",
+      "aliases": [],
+      "brands": [
+        "Truvada",
+        "Descovy"
+      ],
+      "conditions": [
+        "HIV",
+        "HIV prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bictegravir-emtricitabine-tenofovir-alafenamide",
+      "generic": "bictegravir/emtricitabine/tenofovir alafenamide",
+      "rxnormName": "bictegravir/emtricitabine/tenofovir alafenamide",
+      "aliases": [],
+      "brands": [
+        "Biktarvy"
+      ],
+      "conditions": [
+        "HIV"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dolutegravir",
+      "generic": "dolutegravir",
+      "rxnormName": "dolutegravir",
+      "aliases": [],
+      "brands": [
+        "Tivicay"
+      ],
+      "conditions": [
+        "HIV"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "abacavir",
+      "generic": "abacavir",
+      "rxnormName": "abacavir",
+      "aliases": [],
+      "brands": [
+        "Ziagen"
+      ],
+      "conditions": [
+        "HIV"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sofosbuvir-velpatasvir",
+      "generic": "sofosbuvir/velpatasvir",
+      "rxnormName": "sofosbuvir/velpatasvir",
+      "aliases": [],
+      "brands": [
+        "Epclusa"
+      ],
+      "conditions": [
+        "Hepatitis C"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "glecaprevir-pibrentasvir",
+      "generic": "glecaprevir/pibrentasvir",
+      "rxnormName": "glecaprevir/pibrentasvir",
+      "aliases": [],
+      "brands": [
+        "Mavyret"
+      ],
+      "conditions": [
+        "Hepatitis C"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "entecavir",
+      "generic": "entecavir",
+      "rxnormName": "entecavir",
+      "aliases": [],
+      "brands": [
+        "Baraclude"
+      ],
+      "conditions": [
+        "Hepatitis B"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tenofovir",
+      "generic": "tenofovir",
+      "rxnormName": "tenofovir",
+      "aliases": [],
+      "brands": [
+        "Viread",
+        "Vemlidy"
+      ],
+      "conditions": [
+        "Hepatitis B",
+        "HIV"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "isoniazid",
+      "generic": "isoniazid",
+      "rxnormName": "isoniazid",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Tuberculosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "rifampin",
+      "generic": "rifampin",
+      "rxnormName": "rifampin",
+      "aliases": [],
+      "brands": [
+        "Rifadin"
+      ],
+      "conditions": [
+        "Tuberculosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ethambutol",
+      "generic": "ethambutol",
+      "rxnormName": "ethambutol",
+      "aliases": [],
+      "brands": [
+        "Myambutol"
+      ],
+      "conditions": [
+        "Tuberculosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pyrazinamide",
+      "generic": "pyrazinamide",
+      "rxnormName": "pyrazinamide",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Tuberculosis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "albendazole",
+      "generic": "albendazole",
+      "rxnormName": "albendazole",
+      "aliases": [],
+      "brands": [
+        "Albenza"
+      ],
+      "conditions": [
+        "Parasitic infection"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ivermectin",
+      "generic": "ivermectin",
+      "rxnormName": "ivermectin",
+      "aliases": [],
+      "brands": [
+        "Stromectol",
+        "Soolantra"
+      ],
+      "conditions": [
+        "Parasitic infection",
+        "Rosacea"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "permethrin",
+      "generic": "permethrin",
+      "rxnormName": "permethrin",
+      "aliases": [],
+      "brands": [
+        "Elimite",
+        "Nix"
+      ],
+      "conditions": [
+        "Scabies",
+        "Lice"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "atovaquone-proguanil",
+      "generic": "atovaquone/proguanil",
+      "rxnormName": "atovaquone/proguanil",
+      "aliases": [],
+      "brands": [
+        "Malarone"
+      ],
+      "conditions": [
+        "Malaria prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tamoxifen",
+      "generic": "tamoxifen",
+      "rxnormName": "tamoxifen",
+      "aliases": [],
+      "brands": [
+        "Soltamox"
+      ],
+      "conditions": [
+        "Breast cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "anastrozole",
+      "generic": "anastrozole",
+      "rxnormName": "anastrozole",
+      "aliases": [],
+      "brands": [
+        "Arimidex"
+      ],
+      "conditions": [
+        "Breast cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "letrozole",
+      "generic": "letrozole",
+      "rxnormName": "letrozole",
+      "aliases": [],
+      "brands": [
+        "Femara"
+      ],
+      "conditions": [
+        "Breast cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "exemestane",
+      "generic": "exemestane",
+      "rxnormName": "exemestane",
+      "aliases": [],
+      "brands": [
+        "Aromasin"
+      ],
+      "conditions": [
+        "Breast cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "imatinib",
+      "generic": "imatinib",
+      "rxnormName": "imatinib",
+      "aliases": [],
+      "brands": [
+        "Gleevec"
+      ],
+      "conditions": [
+        "Leukemia",
+        "GIST"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydroxyurea",
+      "generic": "hydroxyurea",
+      "rxnormName": "hydroxyurea",
+      "aliases": [],
+      "brands": [
+        "Hydrea",
+        "Droxia"
+      ],
+      "conditions": [
+        "Sickle cell disease",
+        "Cancer"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "mycophenolate",
+      "generic": "mycophenolate",
+      "rxnormName": "mycophenolate",
+      "aliases": [],
+      "brands": [
+        "CellCept",
+        "Myfortic"
+      ],
+      "conditions": [
+        "Transplant",
+        "Autoimmune disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "tacrolimus",
+      "generic": "tacrolimus",
+      "rxnormName": "tacrolimus",
+      "aliases": [],
+      "brands": [
+        "Prograf",
+        "Envarsus"
+      ],
+      "conditions": [
+        "Transplant"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cyclosporine",
+      "generic": "cyclosporine",
+      "rxnormName": "cyclosporine",
+      "aliases": [],
+      "brands": [
+        "Neoral",
+        "Sandimmune",
+        "Gengraf"
+      ],
+      "conditions": [
+        "Transplant",
+        "Autoimmune disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "azathioprine",
+      "generic": "azathioprine",
+      "rxnormName": "azathioprine",
+      "aliases": [],
+      "brands": [
+        "Imuran"
+      ],
+      "conditions": [
+        "Transplant",
+        "Autoimmune disease"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "sirolimus",
+      "generic": "sirolimus",
+      "rxnormName": "sirolimus",
+      "aliases": [],
+      "brands": [
+        "Rapamune"
+      ],
+      "conditions": [
+        "Transplant"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "latanoprost",
+      "generic": "latanoprost",
+      "rxnormName": "latanoprost",
+      "aliases": [],
+      "brands": [
+        "Xalatan"
+      ],
+      "conditions": [
+        "Glaucoma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "timolol-ophthalmic",
+      "generic": "timolol ophthalmic",
+      "rxnormName": "timolol ophthalmic",
+      "aliases": [],
+      "brands": [
+        "Timoptic"
+      ],
+      "conditions": [
+        "Glaucoma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "brimonidine",
+      "generic": "brimonidine",
+      "rxnormName": "brimonidine",
+      "aliases": [],
+      "brands": [
+        "Alphagan"
+      ],
+      "conditions": [
+        "Glaucoma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dorzolamide",
+      "generic": "dorzolamide",
+      "rxnormName": "dorzolamide",
+      "aliases": [],
+      "brands": [
+        "Trusopt"
+      ],
+      "conditions": [
+        "Glaucoma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bimatoprost",
+      "generic": "bimatoprost",
+      "rxnormName": "bimatoprost",
+      "aliases": [],
+      "brands": [
+        "Lumigan",
+        "Latisse"
+      ],
+      "conditions": [
+        "Glaucoma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "cyclosporine-ophthalmic",
+      "generic": "cyclosporine ophthalmic",
+      "rxnormName": "cyclosporine ophthalmic",
+      "aliases": [],
+      "brands": [
+        "Restasis",
+        "Cequa"
+      ],
+      "conditions": [
+        "Dry eye"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lifitegrast",
+      "generic": "lifitegrast",
+      "rxnormName": "lifitegrast",
+      "aliases": [],
+      "brands": [
+        "Xiidra"
+      ],
+      "conditions": [
+        "Dry eye"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "olopatadine",
+      "generic": "olopatadine",
+      "rxnormName": "olopatadine",
+      "aliases": [],
+      "brands": [
+        "Pataday",
+        "Patanol"
+      ],
+      "conditions": [
+        "Allergic conjunctivitis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "varenicline",
+      "generic": "varenicline",
+      "rxnormName": "varenicline",
+      "aliases": [],
+      "brands": [
+        "Chantix"
+      ],
+      "conditions": [
+        "Smoking cessation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "nicotine",
+      "generic": "nicotine",
+      "rxnormName": "nicotine",
+      "aliases": [],
+      "brands": [
+        "Nicoderm",
+        "Nicorette"
+      ],
+      "conditions": [
+        "Smoking cessation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "phentermine",
+      "generic": "phentermine",
+      "rxnormName": "phentermine",
+      "aliases": [],
+      "brands": [
+        "Adipex-P",
+        "Lomaira"
+      ],
+      "conditions": [
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "orlistat",
+      "generic": "orlistat",
+      "rxnormName": "orlistat",
+      "aliases": [],
+      "brands": [
+        "Xenical",
+        "Alli"
+      ],
+      "conditions": [
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "naltrexone-bupropion",
+      "generic": "naltrexone/bupropion",
+      "rxnormName": "naltrexone/bupropion",
+      "aliases": [],
+      "brands": [
+        "Contrave"
+      ],
+      "conditions": [
+        "Obesity"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "enoxaparin",
+      "generic": "enoxaparin",
+      "rxnormName": "enoxaparin",
+      "aliases": [],
+      "brands": [
+        "Lovenox"
+      ],
+      "conditions": [
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "heparin",
+      "generic": "heparin",
+      "rxnormName": "heparin",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "fondaparinux",
+      "generic": "fondaparinux",
+      "rxnormName": "fondaparinux",
+      "aliases": [],
+      "brands": [
+        "Arixtra"
+      ],
+      "conditions": [
+        "Blood clot"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "aspirin-dipyridamole",
+      "generic": "aspirin/dipyridamole",
+      "rxnormName": "aspirin/dipyridamole",
+      "aliases": [],
+      "brands": [
+        "Aggrenox"
+      ],
+      "conditions": [
+        "Stroke prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dipyridamole",
+      "generic": "dipyridamole",
+      "rxnormName": "dipyridamole",
+      "aliases": [],
+      "brands": [
+        "Persantine"
+      ],
+      "conditions": [
+        "Stroke prevention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "midodrine",
+      "generic": "midodrine",
+      "rxnormName": "midodrine",
+      "aliases": [],
+      "brands": [
+        "ProAmatine"
+      ],
+      "conditions": [
+        "Orthostatic hypotension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "droxidopa",
+      "generic": "droxidopa",
+      "rxnormName": "droxidopa",
+      "aliases": [],
+      "brands": [
+        "Northera"
+      ],
+      "conditions": [
+        "Orthostatic hypotension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "pyridostigmine",
+      "generic": "pyridostigmine",
+      "rxnormName": "pyridostigmine",
+      "aliases": [],
+      "brands": [
+        "Mestinon"
+      ],
+      "conditions": [
+        "Myasthenia gravis"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bethanechol",
+      "generic": "bethanechol",
+      "rxnormName": "bethanechol",
+      "aliases": [],
+      "brands": [
+        "Urecholine"
+      ],
+      "conditions": [
+        "Urinary retention"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "bosentan",
+      "generic": "bosentan",
+      "rxnormName": "bosentan",
+      "aliases": [],
+      "brands": [
+        "Tracleer"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ambrisentan",
+      "generic": "ambrisentan",
+      "rxnormName": "ambrisentan",
+      "aliases": [],
+      "brands": [
+        "Letairis"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "macitentan",
+      "generic": "macitentan",
+      "rxnormName": "macitentan",
+      "aliases": [],
+      "brands": [
+        "Opsumit"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "riociguat",
+      "generic": "riociguat",
+      "rxnormName": "riociguat",
+      "aliases": [],
+      "brands": [
+        "Adempas"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "treprostinil",
+      "generic": "treprostinil",
+      "rxnormName": "treprostinil",
+      "aliases": [],
+      "brands": [
+        "Remodulin",
+        "Tyvaso",
+        "Orenitram"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "epoprostenol",
+      "generic": "epoprostenol",
+      "rxnormName": "epoprostenol",
+      "aliases": [],
+      "brands": [
+        "Flolan",
+        "Veletri"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "selexipag",
+      "generic": "selexipag",
+      "rxnormName": "selexipag",
+      "aliases": [],
+      "brands": [
+        "Uptravi"
+      ],
+      "conditions": [
+        "Pulmonary hypertension"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "oxygen",
+      "generic": "oxygen",
+      "rxnormName": "oxygen",
+      "aliases": [
+        "O2"
+      ],
+      "brands": [],
+      "conditions": [
+        "Hypoxia"
+      ],
+      "emsNote": "NJ routine care: oxygen to maintain SpO2 >= 94% (>= 90% for COPD and pediatric patients with cardiac history)."
+    },
+    {
+      "id": "activated-charcoal",
+      "generic": "activated charcoal",
+      "rxnormName": "activated charcoal",
+      "aliases": [],
+      "brands": [
+        "Actidose"
+      ],
+      "conditions": [
+        "Poisoning"
+      ],
+      "emsNote": "The 2025 NJ EMT protocols reviewed for this app do not list activated charcoal as an EMT treatment. Do not give it from this reference."
+    },
+    {
+      "id": "tranexamic-acid",
+      "generic": "tranexamic acid",
+      "rxnormName": "tranexamic acid",
+      "aliases": [
+        "TXA"
+      ],
+      "brands": [
+        "Lysteda",
+        "Cyklokapron"
+      ],
+      "conditions": [
+        "Bleeding"
+      ],
+      "emsNote": "NJ TXA protocol 4.7A is Paramedic & MICN, not EMT."
+    },
+    {
+      "id": "atropine",
+      "generic": "atropine",
+      "rxnormName": "atropine",
+      "aliases": [],
+      "brands": [
+        "AtroPen"
+      ],
+      "conditions": [
+        "Bradycardia",
+        "Organophosphate poisoning"
+      ],
+      "emsNote": "NJ bradycardia atropine is Paramedic & MICN. Nerve-agent antidote auto-injectors are listed under Paramedic & MICN."
+    },
+    {
+      "id": "pralidoxime",
+      "generic": "pralidoxime",
+      "rxnormName": "pralidoxime",
+      "aliases": [],
+      "brands": [
+        "Protopam",
+        "2-PAM"
+      ],
+      "conditions": [
+        "Organophosphate poisoning"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "hydroxocobalamin",
+      "generic": "hydroxocobalamin",
+      "rxnormName": "hydroxocobalamin",
+      "aliases": [],
+      "brands": [
+        "Cyanokit"
+      ],
+      "conditions": [
+        "Cyanide poisoning"
+      ],
+      "emsNote": "NJ smoke inhalation hydroxocobalamin is Paramedic, not EMT."
+    },
+    {
+      "id": "calcium-chloride",
+      "generic": "calcium chloride",
+      "rxnormName": "calcium chloride",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Hyperkalemia",
+        "Calcium channel blocker overdose"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "magnesium-sulfate",
+      "generic": "magnesium sulfate",
+      "rxnormName": "magnesium sulfate",
+      "aliases": [],
+      "brands": [],
+      "conditions": [
+        "Eclampsia",
+        "Torsades",
+        "Asthma"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "ketamine",
+      "generic": "ketamine",
+      "rxnormName": "ketamine",
+      "aliases": [],
+      "brands": [
+        "Ketalar"
+      ],
+      "conditions": [
+        "Pain",
+        "Sedation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "midazolam",
+      "generic": "midazolam",
+      "rxnormName": "midazolam",
+      "aliases": [],
+      "brands": [
+        "Versed"
+      ],
+      "conditions": [
+        "Seizure",
+        "Sedation"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "diazepam-rectal",
+      "generic": "diazepam rectal",
+      "rxnormName": "diazepam rectal",
+      "aliases": [],
+      "brands": [
+        "Diastat"
+      ],
+      "conditions": [
+        "Seizure"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "normal-saline",
+      "generic": "normal saline",
+      "rxnormName": "normal saline",
+      "aliases": [
+        "0.9% NaCl",
+        "crystalloid"
+      ],
+      "brands": [],
+      "conditions": [
+        "Dehydration"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "lactated-ringer",
+      "generic": "lactated Ringer",
+      "rxnormName": "lactated Ringer",
+      "aliases": [
+        "LR"
+      ],
+      "brands": [],
+      "conditions": [
+        "Dehydration"
+      ],
+      "emsNote": null
+    },
+    {
+      "id": "dextrose",
+      "generic": "dextrose",
+      "rxnormName": "dextrose",
+      "aliases": [
+        "D10W"
+      ],
+      "brands": [
+        "D10",
+        "D50"
+      ],
+      "conditions": [
+        "Hypoglycemia"
+      ],
+      "emsNote": null
+    }
+  ]
+}

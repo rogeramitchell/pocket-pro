@@ -1,0 +1,60 @@
+{
+  "title": "ALS request and dispatch criteria",
+  "intro": "On scene, follow the ALS criteria printed in the protocol you are using. Statewide dispatch criteria below are what NJ emergency medical dispatch guidecards use to send ALS and BLS together. They are not a substitute for the protocol in front of you.",
+  "notFound": [
+    "The 8/21/2025 protocol PDF table of contents lists an appendix, 'ALS Indicators for BLS', but the 248-page book ends with reference tables. The appendix text is not in the uploaded PDF or in the official NJDOH PDF of the same edition. No statewide ALS-indicator list from that missing appendix is included.",
+    "N.J.A.C. 8:41-9.19 requires MICU programs to use a regional dispatch center capable of coordinated BLS/ALS dispatch. It does not list clinical ALS dispatch criteria.",
+    "N.J.A.C. 8:40-7.1 lists EMT-Basic skills. It does not list when an EMT must request ALS.",
+    "The older NJ EMS Field Guide (2012) summarizes EMD criteria. The current guidecards are used here instead of that older summary.",
+    "PFARS local ALS intercept procedure was not in the source documents and is not included."
+  ],
+  "sources": [
+    {
+      "id": "protocol-preface",
+      "citation": "NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025, preface, PDF page 7",
+      "text": "Throughout the protocols, 'Call for ALS intercept' is included any time a paramedic can provide interventions beyond the scope of an EMT. EMTs should call for advanced life support based on the patient's condition."
+    },
+    {
+      "id": "routine",
+      "citation": "Protocol 1.0 Routine Patient Care, PDF pages 10 and 12",
+      "text": "Call for an ALS intercept, if available, for patients presenting with unstable vital signs, respiratory distress, or other life-threatening conditions. When indicated, if ALS intercept is unavailable, or transport time to the closest appropriate facility is less than the ALS intercept, transport to the closest most appropriate facility."
+    },
+    {
+      "id": "waiver",
+      "citation": "NJDOH OEMS EMT Scope of Practice Waiver, waiver control number 24 - N.J.A.C. 8:40-7.1 & 8:40A-10.1 - 14, issued June 24, 2024",
+      "url": "https://www.nj.gov/health/ems/documents/EMT%20Scope%20of%20Practice%20Waiver%206.24.2024%20signed.pdf",
+      "text": "A BLS agency using the waiver must have written policies to initiate and request ALS for all patients experiencing respiratory difficulty, and hypoglycemia and/or hyperglycemia with associated altered mental status, including lethargy, unconsciousness, or other symptoms that may be consistent with a diabetic emergency. The waiver itself is agency-specific: albuterol, CPAP, PEEP, and glucometry require agency approval."
+    },
+    {
+      "id": "emd",
+      "citation": "State of New Jersey Emergency Medical Dispatch Guidecards, approved by NJDOH OEMS and adopted by the Office of Emergency Telecommunications Services. PDF posted at nj.gov/911; file metadata shows an update in 2026. Individual cards are marked Ver 01/16 or Ver 05/26.",
+      "url": "https://www.nj.gov/911/documents/resource/EMD_Guidecards.pdf"
+    },
+    {
+      "id": "njac-841",
+      "citation": "N.J.A.C. 8:41-9.19 MICU dispatch",
+      "url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-8-41-9-19",
+      "text": "Each mobile intensive care program shall use a regional dispatch center capable of coordinated dispatch among MICUs, BLS ambulances, and first responders. The rule does not list patient criteria."
+    }
+  ],
+  "emdCards": [
+    {"card": "All caller", "als": ["Unconscious: dispatch ALS and BLS", "Not breathing normally or uncertain breathing: cardiac arrest pathway, ALS and BLS"]},
+    {"card": "Abdominal pain", "als": ["Vomiting blood or coffee-ground material", "Black tarry stool", "Lower abdominal pain, woman 12-50, with dizziness, fainting, or heavy vaginal bleeding", "Upper abdominal pain with prior history of a heart problem", "Abdominal pain with fainting or near fainting, patient over 50", "Fainting or near fainting when sitting"]},
+    {"card": "Allergies / stings", "als": ["Unconscious or not breathing normally", "Decreased level of consciousness", "Difficulty breathing", "Difficulty swallowing", "Cannot talk in full sentences", "Swelling in throat or on face", "Fainting", "History of severe reaction", "Itching or hives in multiple areas"]},
+    {"card": "Breathing problems", "als": ["Any patient complaining of breathing or respiratory difficulty, including difficulty breathing with chest pain, unable to speak in full sentences, history of asthma or respiratory problems, inhaled substance, recent childbirth, broken leg, or hospitalization within 2-3 weeks, drooling or difficulty swallowing, tingling or numbness in extremities or around the mouth if 35 or older"]},
+    {"card": "Chest pain / heart problems", "als": ["Chest pain, over 35 years old", "Decreased level of consciousness", "Any chest pain with shortness of breath, nausea, diaphoresis, rapid heart rate, syncope, or cocaine/crack use"]},
+    {"card": "Diabetic problems", "als": ["Unconscious or not breathing normally", "Decreased level of consciousness", "Unusual behavior or acting strange", "Profuse sweating", "Seizure"]},
+    {"card": "Headache", "als": ["Decreased level of consciousness", "Mental status change", "Worst headache ever", "Sudden onset", "Visual disturbance with no history of migraines"]},
+    {"card": "Overdose / poisoning", "als": ["Unconscious or not breathing normally", "Overdose with altered level of consciousness", "Cocaine or crack with chest pain", "Ingestion of household cleaners, antifreeze, solvents, methanol, cyanide, or insecticides", "Difficulty swallowing", "Alcohol intoxication, cannot be aroused", "Combined alcohol and drug overdose"]},
+    {"card": "Seizures", "als": ["Decreased level of consciousness", "Not breathing after the seizure stops", "Seizure longer than 5 minutes", "Multiple seizures", "Febrile seizure", "First seizure or unknown history", "Seizure from overdose, diabetes, pregnancy, or recent head injury", "Seizure different from the patient's normal seizure"]},
+    {"card": "Stroke / CVA", "als": ["Unconscious or not breathing normally", "Marked change in level of consciousness", "New one-sided weakness with paralysis, facial droop, slurred speech, confusion, loss of vision, loss of coordination, or severe headache"]},
+    {"card": "Psychiatric / behavioral", "als": ["Decreased level of consciousness", "Extreme violent or aggressive behavior", "Sweating profusely", "Rapid breathing or drooling noted on the card as excited delirium"]},
+    {"card": "Sick person", "als": ["Decreased level of consciousness", "Multiple fainting episodes"]},
+    {"card": "Unconscious / fainting", "als": ["Unconscious or not breathing normally", "Multiple fainting episodes the same day", "Confirmed unconscious or unresponsive", "Combined drug and alcohol overdose", "Fainting with headache, chest pain, diabetes, bleeding, abdominal pain, or continued decreased consciousness", "Single fainting episode if over 50", "Alcohol intoxication, cannot be aroused"]},
+    {"card": "Burns", "als": ["Decreased level of consciousness", "Burns to airway, nose, or mouth", "Hoarseness, difficulty talking or swallowing", "Burns over 20% of body surface", "Electrical burn or electrocution from 220 volts or greater", "Partial or full thickness burns to palms, soles, or groin"]},
+    {"card": "Bleeding", "als": ["Decreased level of consciousness", "Arterial bleeding", "Bleeding with hemophilia", "Rectal bleeding with significant blood loss", "Vomiting blood or coffee-ground material", "Bleeding from the mouth with difficulty breathing", "Bleeding from neck, groin, or armpit with significant blood loss", "Vaginal bleeding over 20 weeks pregnant with lower abdominal pain or fainting"]},
+    {"card": "Pregnancy / childbirth", "als": ["Imminent delivery or delivery", "Vaginal bleeding with fainting", "Fainting or near fainting while sitting", "Prior complicated delivery", "Bleeding greater than 20 weeks pregnant", "Premature active labor more than 4 weeks early", "Abdominal injury if greater than 20 weeks pregnant", "Seizure", "Multiple births"]},
+    {"card": "Cardiac arrest / DOA", "als": ["Unresponsive", "Unconscious, not breathing adequately, or not breathing", "Possible DOA of unknown origin"]},
+    {"card": "Choking", "als": ["Unresponsive or not breathing normally", "Unable to talk or cry", "Turning blue"]}
+  ]
+}

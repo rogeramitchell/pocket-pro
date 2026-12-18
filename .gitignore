@@ -1,0 +1,7 @@
+node_modules/
+content/extracted/
+test-results/
+playwright-report/
+.DS_Store
+dist/
+app/content/bundle.json

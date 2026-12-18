@@ -1,0 +1,9 @@
+{
+  "name": "PFARS BLS field reference",
+  "short_name": "PFARS BLS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f8",
+  "theme_color": "#0b3a4a",
+  "description": "Offline NJ EMT-B protocol reference and call notes for Princeton First Aid & Rescue Squad."
+}
