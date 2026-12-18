@@ -71,6 +71,8 @@ These are intentionally not built yet. The content model should stay able to sup
 - Showing what a home medication does to vital signs when it is taken or missed.
 - ICD-10 codes on a medication or condition screen. For a medication, show the codes of the conditions it is commonly prescribed for. For a condition, show that condition's own code. Canonical conditions may carry an optional `icd10` field now. Leave it empty until a code has been checked against a public ICD-10 source.
 - A bidirectional cross-check. From the medication list, show the conditions those medications imply and ask "Do you have any of these conditions?" with a Yes/No choice for each condition. From the PMH list, show medications commonly prescribed for those conditions and ask "Are you taking any of these meds?" with a Yes/No choice for each medication. Yes adds the item to the matching list. The medication-to-condition links and the reverse index in the content bundle are there for that screen. The shipped app does not show suggested conditions, suggested medications, or any other med-to-condition prompt.
+- Share a call to another provider's phone: e.g. show a QR code that encodes the current call data (patient, CC/HPI, vitals, PMH, meds, allergies) so a partner with the app open can scan it and load the call locally, offline, with no server.
+  Contains PHI. Needs a design for consent, data minimization, an expiry, and no persistence of the code beyond the handoff before it is built; check PFARS/HIPAA policy.
 
 ## Tests
 
