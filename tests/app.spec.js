@@ -67,8 +67,9 @@ for (const size of sizes) {
     await page.getByRole("button", { name: "Altered" }).click();
     await page.getByRole("button", { name: "Stroke", exact: true }).click();
     await expect(page.getByText("2.23")).toBeVisible();
-    await assertNoScroll(page);
-    await page.getByRole("button", { name: "More" }).click();
+    await expect(page.locator(".tabs")).toHaveCount(0);
+    await expect(page.locator(".pager")).toHaveCount(0);
+    await expect(page.getByText("Medic will:")).toBeVisible();
     await assertNoScroll(page);
     await page.getByRole("button", { name: "Back" }).click();
 
@@ -103,11 +104,7 @@ test("related link uses a back stack", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Altered" }).click();
   await page.getByRole("button", { name: "Stroke", exact: true }).click();
-  await page.getByRole("button", { name: "BLS" }).click();
-  const link = page.getByRole("button", { name: /See related/ }).first();
-  for (let i = 0; i < 6 && !(await link.isVisible()); i += 1) {
-    await page.getByRole("button", { name: "Next" }).click();
-  }
+  const link = page.locator("[data-act=related][data-id='2.8A']");
   await expect(link).toBeVisible();
   await link.click();
   await expect(page.getByText(/2\.8/)).toBeVisible();
@@ -141,8 +138,9 @@ test("abnormal vital is flagged and typeahead stores a canonical name", async ({
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Meds & Allergies" }).click();
   await page.locator("[data-field=medQuery]").fill("Lopressor");
-  await page.getByRole("button", { name: "metoprolol" }).click();
-  await expect(page.getByRole("button", { name: /metoprolol/ })).toBeVisible();
+  await page.getByRole("button", { name: "Lopressor (metoprolol)", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Lopressor (metoprolol)", exact: true })).toBeVisible();
+  await expect(page.getByText("Suggested PMH")).toHaveCount(0);
 });
 
 test("call data survives reload and copy produces plain text", async ({ page, context, browserName }) => {
@@ -234,8 +232,11 @@ test("vitals log separately and group by minute", async ({ page }) => {
   await assertNoScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "RACE" }).click();
-  await tapDigits(page, "6");
-  await expect(page.getByText(/Comprehensive Stroke Center/)).toBeVisible();
+  await page.getByRole("button", { name: "Facial Palsy, 2, Mod/Severe" }).click();
+  await page.getByRole("button", { name: "Arm Motor, 2, Severe" }).click();
+  await page.getByRole("button", { name: "Leg Motor, 2, Severe" }).click();
+  await expect(page.locator(".race-total")).toContainText("RACE 6");
+  await expect(page.getByText("Possible LVO")).toBeVisible();
   await assertNoScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "BP", exact: true }).click();
@@ -364,6 +365,77 @@ for (const size of [{ width: 360, height: 640 }, { width: 430, height: 932 }]) {
   });
 }
 
+for (const size of sizes) {
+  test(`RACE grid at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("./");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.getByRole("button", { name: "Call" }).click();
+    await page.getByRole("button", { name: "Vitals" }).click();
+    await page.getByRole("button", { name: "RACE" }).click();
+    await expect(page.locator(".pad")).toHaveCount(0);
+    await expect(page.locator(".race-total")).toContainText("RACE —");
+    await assertNoScroll(page);
+
+    const absent = page.getByRole("button", { name: "Facial Palsy, 0, Absent" });
+    const mild = page.getByRole("button", { name: "Facial Palsy, 1, Mild" });
+    const na = page.getByRole("button", { name: "Head/Gaze Dev., 2, N/A" });
+    await expect(na).toBeDisabled();
+    await expect(na).toHaveAttribute("aria-pressed", "false");
+
+    await absent.click();
+    await expect(absent).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".race-total")).toContainText("RACE 0");
+    await mild.click();
+    await expect(absent).toHaveAttribute("aria-pressed", "false");
+    await expect(mild).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".race-total")).toContainText("RACE 1");
+    await mild.click();
+    await expect(mild).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".race-total")).toContainText("RACE —");
+
+    const aphasia = page.getByRole("button", { name: "Aphasia*, 2, Neither" });
+    const agnosia = page.getByRole("button", { name: "Agnosia+, 2, Misses both" });
+    await aphasia.click();
+    await expect(aphasia).toHaveAttribute("aria-pressed", "true");
+    await agnosia.click();
+    await expect(aphasia).toHaveAttribute("aria-pressed", "false");
+    await expect(agnosia).toHaveAttribute("aria-pressed", "true");
+    await agnosia.click();
+
+    await page.getByRole("button", { name: "Facial Palsy, 2, Mod/Severe" }).click();
+    await page.getByRole("button", { name: "Arm Motor, 2, Severe" }).click();
+    await page.getByRole("button", { name: "Leg Motor, 1, Moderate" }).click();
+    await expect(page.locator(".race-total")).toContainText("RACE 5");
+    await expect(page.getByText("Possible LVO")).toHaveCount(0);
+    await page.getByRole("button", { name: "Leg Motor, 2, Severe" }).click();
+    await expect(page.locator(".race-total")).toContainText("RACE 6");
+    await expect(page.getByText("Possible LVO")).toBeVisible();
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "Save" }).click();
+
+    const stamp = await page.locator(".vital-group .kicker").innerText();
+    await expect(page.getByRole("button", { name: /RACE 6/ })).toBeVisible();
+    await page.getByRole("button", { name: /RACE 6/ }).click();
+    await expect(page.getByRole("button", { name: "Facial Palsy, 2, Mod/Severe" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Arm Motor, 2, Severe" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Leg Motor, 2, Severe" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+    await page.getByRole("button", { name: "Head/Gaze Dev., 1, Present" }).click();
+    await expect(page.locator(".race-total")).toContainText("RACE 7");
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator(".vital-group .kicker")).toHaveText(stamp);
+    await expect(page.getByRole("button", { name: /RACE 7/ })).toBeVisible();
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).vitals.find((item) => item.kind === "race"));
+    expect(stored.value).toBe(7);
+    expect(stored.time).toBe(stamp);
+    expect(stored.items).toMatchObject({ face: 2, arm: 2, leg: 2, gaze: 1, aphasia: null, agnosia: null });
+  });
+}
+
 test("CC and HPI stay visible in a short viewport", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("./");
@@ -418,6 +490,187 @@ test("a single clear confirm does not wipe the call", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Yes, clear everything" }).click();
   await expect(page.getByText("Tap to add patient")).toBeVisible();
+});
+
+test("brand search shows Brand (generic) and the chip keeps it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=medQuery]").fill("vyva");
+  const vyvanse = page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true });
+  await expect(vyvanse).toBeVisible();
+  await expect(page.getByText("Suggested PMH")).toHaveCount(0);
+  await assertNoScroll(page);
+  await vyvanse.click();
+  await expect(page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).medications);
+  expect(saved).toContain("Vyvanse (lisdexamfetamine)");
+
+  await page.locator("[data-field=medQuery]").fill("lisdexamfetamine");
+  await expect(page.getByRole("button", { name: /lisdexamfetamine \(Vyvanse/ })).toBeVisible();
+
+  await page.locator("[data-field=medQuery]").fill("toprol");
+  await expect(page.getByRole("button", { name: "Toprol (metoprolol)", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Toprol XL (metoprolol)", exact: true })).toBeVisible();
+});
+
+test("removing a history chip takes a second tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "PMH" }).click();
+  await page.locator("[data-field=query]").fill("Heart failure");
+  await page.getByRole("button", { name: "Add typed" }).click();
+  const pmh = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).pmh);
+
+  await page.getByRole("button", { name: "Heart failure", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Remove Heart failure?" })).toBeVisible();
+  expect(await pmh()).toContain("Heart failure");
+  await page.getByLabel("Search or type a condition").click();
+  await expect(page.getByRole("button", { name: "Heart failure", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Heart failure?" })).toHaveCount(0);
+  expect(await pmh()).toContain("Heart failure");
+
+  await page.getByRole("button", { name: "Heart failure", exact: true }).click();
+  await page.waitForTimeout(4200);
+  await expect(page.getByRole("button", { name: "Heart failure", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Heart failure?" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Heart failure", exact: true }).click();
+  await page.getByRole("button", { name: "Remove Heart failure?" }).click();
+  expect(await pmh()).not.toContain("Heart failure");
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=medQuery]").fill("vyva");
+  await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
+  await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
+  const meds = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).medications);
+  expect(await meds()).toContain("Vyvanse (lisdexamfetamine)");
+  await page.getByRole("button", { name: "Remove Vyvanse (lisdexamfetamine)?" }).click();
+  expect(await meds()).not.toContain("Vyvanse (lisdexamfetamine)");
+
+  await page.locator("[data-field=allergyQuery]").fill("penicillin");
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "penicillin", exact: true }).click();
+  const allergies = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).allergies);
+  expect(await allergies()).toContain("penicillin");
+  await page.getByRole("button", { name: "Remove penicillin?" }).click();
+  expect(await allergies()).not.toContain("penicillin");
+});
+
+for (const size of sizes) {
+  test(`every protocol variation fits at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("./");
+    const categories = ["Cardiac", "Respiratory", "Allergic", "Altered", "Psych & OD", "Sick", "Trauma", "Environmental", "OB & Newborn"];
+    for (const category of categories) {
+      await page.getByRole("button", { name: category, exact: true }).click();
+      await expect(page.locator(".tabs")).toHaveCount(0);
+      await expect(page.locator(".pager")).toHaveCount(0);
+      const labels = await page.locator(".var-row button").allInnerTexts();
+      for (const band of ["Adult", "Peds"]) {
+        await page.getByRole("button", { name: band, exact: true }).click();
+        for (const label of labels) {
+          await page.locator(".var-row").getByRole("button", { name: label, exact: true }).click();
+          await expect(page.getByText("Medic will:")).toBeVisible();
+          try {
+            await assertNoScroll(page);
+          } catch (error) {
+            throw new Error(`${category} / ${band} / ${label}: ${error.message}`);
+          }
+        }
+      }
+      await page.getByRole("button", { name: "Back" }).click();
+    }
+  });
+}
+
+test("None and NKDA toggle on the search row", async ({ page, context, browserName }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+
+  await page.getByRole("button", { name: "PMH" }).click();
+  const pmhSearch = page.getByLabel("Search or type a condition");
+  const pmhNone = page.getByRole("button", { name: "None", exact: true });
+  await expect(pmhNone).toHaveAttribute("aria-pressed", "false");
+  await pmhNone.click();
+  await expect(pmhNone).toHaveAttribute("aria-pressed", "true");
+  await expect(pmhSearch).not.toHaveAttribute("disabled");
+  await expect(pmhSearch).toHaveAttribute("placeholder", "None recorded");
+  await assertNoScroll(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "PMH" }).click();
+  await expect(page.getByRole("button", { name: "None", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Search or type a condition").click();
+  await expect(page.getByRole("button", { name: "None", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("[data-field=query]").fill("Asthma");
+  await page.getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Clear for None?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Asthma", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add typed" }).click();
+  await expect(page.getByRole("button", { name: "Clear for None?" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Asthma", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  await page.getByRole("button", { name: "Clear for None?" }).click();
+  await expect(page.getByRole("button", { name: "Asthma", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "None", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator(".list-block").nth(0).getByRole("button", { name: "None", exact: true }).click();
+  await expect(page.locator("#medQuery")).toHaveAttribute("placeholder", "None recorded");
+  await expect(page.locator("#medQuery")).not.toHaveAttribute("disabled");
+  await page.locator("#medQuery").click();
+  await expect(page.locator(".list-block").nth(0).getByRole("button", { name: "None", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("[data-field=medQuery]").fill("vyva");
+  await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
+  await page.locator(".list-block").nth(0).getByRole("button", { name: "None", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Clear for None?" }).click();
+  await expect(page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true })).toHaveCount(0);
+
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "NKDA", exact: true }).click();
+  await expect(page.locator("#allergyQuery")).toHaveAttribute("placeholder", "None recorded");
+  await expect(page.locator("#allergyQuery")).not.toHaveAttribute("disabled");
+  await page.locator("[data-field=allergyQuery]").fill("penicillin");
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "Add typed" }).click();
+  await expect(page.locator(".list-block").nth(1).getByRole("button", { name: "NKDA", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "NKDA", exact: true }).click();
+  await expect(page.getByRole("button", { name: "penicillin", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Clear for NKDA?" }).click();
+  await expect(page.getByRole("button", { name: "penicillin", exact: true })).toHaveCount(0);
+  await expect(page.locator(".list-block").nth(1).getByRole("button", { name: "NKDA", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await assertNoScroll(page);
+
+  await page.getByRole("button", { name: "Back" }).click();
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
+  await page.getByRole("button", { name: "Copy" }).click();
+  if (browserName === "chromium") {
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text).toMatch(/PAST MEDICAL HISTORY\nNone/);
+    expect(text).toMatch(/MEDICATIONS\nNone/);
+    expect(text).toMatch(/ALLERGIES\nNKDA/);
+  }
+  const printed = await page.evaluate(async () => {
+    const module = await import("./js/report.js");
+    const call = JSON.parse(localStorage.getItem("pfars-call-v1"));
+    return `${module.plainText(call)}\n${module.printHtml(call)}`;
+  });
+  expect(printed).toContain("None");
+  expect(printed).toContain("NKDA");
 });
 
 test("offline reload still opens the protocol home", async ({ page, context }) => {

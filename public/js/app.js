@@ -190,48 +190,62 @@ function homeView() {
     ${note()}`;
 }
 
-function protocolItems(protocol, tab) {
-  if (tab === "als") {
-    return [
-      { kind: "flag", text: alsLabel(protocol.als.request), page: protocol.als.page },
-      ...protocol.als.criteria.map((text) => ({ kind: "text", text, page: protocol.als.page })),
-    ];
-  }
-  if (tab === "meds") {
-    if (!protocol.meds.length) return [{ kind: "text", text: "This protocol's EMT section does not list a BLS medication.", page: protocol.pages[0] }];
-    return protocol.meds.map((id) => ({ kind: "med", id, text: medById(id)?.name || id, page: protocol.pages[0] }));
-  }
-  if (tab === "more") {
-    const rows = [];
-    for (const pearl of protocol.pearls) rows.push({ kind: "text", text: pearl.text, page: pearl.page });
-    for (const gap of protocol.gaps) rows.push({ kind: "gap", text: gap, page: protocol.pages[0] });
-    for (const rel of protocol.related) rows.push({ kind: "link", text: rel.label, id: rel.id, page: protocol.pages[0] });
-    if (!rows.length) rows.push({ kind: "text", text: "No extra notes on this protocol.", page: protocol.pages[0] });
-    return rows;
-  }
-  return protocol.bls.map((step) => ({ kind: step.link ? "link" : "text", text: step.text, id: step.link, page: step.page }));
+function fieldStep(text) {
+  return String(text)
+    .replace(/^The book says:\s*/i, "")
+    .replace(/^The printed line says\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function protocolBody(protocol, tab, emphasis) {
-  const items = protocolItems(protocol, tab);
-  const size = tab === "bls" ? 2 : 3;
-  const { slice, pages } = pageSlice(items, frame().page, size);
-  const body = slice.map((item) => {
-    const hot = emphasis && item.text && item.text.includes(emphasis) ? " emphasis" : "";
-    if (item.kind === "flag") return `<div class="flag ${esc(protocol.als.request)}">${esc(item.text)} · p. ${item.page}</div>`;
-    if (item.kind === "link") return `<button class="step" data-act="related" data-id="${esc(item.id)}">${esc(item.text)}<br><span class="kicker">See related · p. ${item.page}</span></button>`;
-    if (item.kind === "med") return `<button class="step" data-act="med" data-id="${esc(item.id)}">${esc(item.text)}<br><span class="kicker">Indications, dose, contraindications</span></button>`;
-    if (item.kind === "gap") return `<div class="card"><span class="kicker">Book gap</span><br>${esc(item.text)}</div>`;
-    return `<div class="card${hot}">${esc(item.text)}<div class="kicker">p. ${item.page}</div></div>`;
+function medicLine(protocol) {
+  const text = (protocol.als?.criteria || []).join(" ").replace(/\s+/g, " ").trim();
+  if (!text) return "No ALS line is printed in the EMT section.";
+  return text;
+}
+
+const MED_FACTS = {
+  aspirin: "ASA 324 mg chew. Hold for anaphylaxis to ASA/NSAIDs or active bleeding.",
+  nitroglycerin: "Own NTG only, q3–5 min, SBP ≥100, max 3. Hold sildenafil/vardenafil 24h, tadalafil 48h, IV prostacyclin. Caution inferior/RV.",
+  albuterol: "Albuterol 2.5 mg neb q5 min, max 3, if approved. Or own MDI. Hold if allergic or DBP >120 unless command.",
+  epinephrine: "Epi auto-injector IM, anterolateral thigh. Adult 0.3 mg. Peds 15–30 kg 0.15 mg; ≥30 kg 0.3 mg; <15 kg command. Repeat: command.",
+  naloxone: "Naloxone per the protocol in use. Ventilate first and between doses. Transport after a dose.",
+  glucose: "Oral glucose only if the patient can swallow and protect the airway. Adult 1–2 tubes. Peds 0.5 g/kg.",
+  "alcohol-wipe": "Alcohol wipe: inhale the vapor 3 times every 15 min. Ondansetron is not an EMT drug.",
+  oxygen: "O2 to the target in the steps. Poor breathing: BVM with 100%.",
+};
+
+function medLine(protocol) {
+  const ids = (protocol.meds || []).filter((id) => id !== "oxygen" || (protocol.meds || []).length === 1);
+  if (!ids.length) return "";
+  const bits = ids.map((id) => MED_FACTS[id] || medById(id)?.name || id);
+  return bits.join(" ");
+}
+
+function sheetHtml(protocol, emphasis, banner) {
+  const steps = (protocol.bls || []).map((step) => {
+    const text = fieldStep(step.text);
+    const hot = emphasis && step.text.includes(emphasis) ? " hot" : "";
+    const cite = `<span class="cite">p.${step.page}</span>`;
+    if (step.link) {
+      return `<button class="bullet${hot}" data-act="related" data-id="${esc(step.link)}">${esc(text)} ${cite}</button>`;
+    }
+    return `<p class="bullet${hot}">${esc(text)} ${cite}</p>`;
   }).join("");
-  return {
-    html: `<div class="kicker">${esc(protocol.section)} · ${esc(protocol.title)} · pp. ${protocol.pages[0]}-${protocol.pages[1]}</div>
-      <div class="tabs">
-        ${["bls", "als", "meds", "more"].map((name) => `<button data-act="tab" data-tab="${name}" aria-selected="${tab === name}">${name === "bls" ? "BLS" : name === "als" ? "ALS" : name === "meds" ? "Meds" : "More"}</button>`).join("")}
-      </div>
-      ${body}`,
-    pages,
-  };
+  const meds = medLine(protocol);
+  const seen = new Set((protocol.bls || []).map((step) => step.link).filter(Boolean));
+  const extra = (protocol.related || []).filter((rel) => !seen.has(rel.id));
+  const see = extra.length
+    ? `<div class="see-row">${extra.map((rel) => `<button data-act="related" data-id="${esc(rel.id)}">See ${esc(rel.label)}</button>`).join("")}</div>`
+    : "";
+  return `<div class="sheet">
+    <p class="sheet-title">${esc(protocol.section)} · ${esc(protocol.title)} · pp. ${protocol.pages[0]}–${protocol.pages[1]}</p>
+    ${banner ? `<p class="banner">${esc(banner)}</p>` : ""}
+    <div class="bls-list">${steps}</div>
+    <p class="medic"><span class="label">Medic will:</span> ${esc(medicLine(protocol))}</p>
+    ${meds ? `<p class="medline"><span class="label">Meds:</span> ${esc(meds)}</p>` : ""}
+    ${see}
+  </div>`;
 }
 
 function categoryView() {
@@ -239,39 +253,28 @@ function categoryView() {
   const variation = variationsOf(category).find((item) => item.id === frame().variationId) || selectedVariation(category);
   frame().variationId = variation.id;
   const resolved = resolveVariation(variation);
-  const tab = frame().tab || "bls";
   const rows = category.rows.map((row) => `<div class="var-row" style="grid-template-columns:repeat(${row.length},1fr)">${row.map((item) => `<button data-act="variation" data-id="${esc(item.id)}" aria-pressed="${item.id === variation.id}">${esc(item.label)}</button>`).join("")}</div>`).join("");
   let body = "";
-  let pages = 1;
-  if (resolved.note) body += `<div class="banner">${esc(resolved.note)}</div>`;
   if (resolved.protocolId) {
     const protocol = protocolById(resolved.protocolId);
     const emphasis = effectiveBand() === "adult" ? variation.emphasis || "" : "";
-    const rendered = protocolBody(protocol, tab, emphasis);
-    body += rendered.html;
-    pages = rendered.pages;
+    body = sheetHtml(protocol, emphasis, resolved.note);
   } else {
-    body += (resolved.related || []).map((rel) => `<button class="step" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}<br><span class="kicker">See related</span></button>`).join("");
+    body = `<div class="sheet">${resolved.note ? `<p class="banner">${esc(resolved.note)}</p>` : ""}${(resolved.related || []).map((rel) => `<button class="bullet" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}</button>`).join("")}</div>`;
   }
   return `${header(category.label, true, bandSwitch())}
     <div class="stage category-stage">
       <div class="var-rows">${rows}</div>
       ${body}
-    </div>
-    ${pager(frame().page, pages)}
-    ${note()}`;
+    </div>`;
 }
 
 function protocolView() {
   const protocol = protocolById(frame().protocolId);
-  const tab = frame().tab || "bls";
-  const rendered = protocolBody(protocol, tab, "");
   return `${header(protocol.section, true)}
-    <div class="stage">
-      ${rendered.html}
-    </div>
-    ${pager(frame().page, rendered.pages)}
-    ${note()}`;
+    <div class="stage category-stage">
+      ${sheetHtml(protocol, "", "")}
+    </div>`;
 }
 
 function medView() {
@@ -438,8 +441,48 @@ const VITAL_BUTTONS = [
   ["hr", "HR"], ["spo2", "SpO2"], ["bp", "BP"], ["rr", "RR"], ["glucose", "Glucose"], ["race", "RACE"],
 ];
 
+const RACE_ITEMS = [
+  { id: "face", name: "Facial Palsy", cells: [["0", "Absent"], ["1", "Mild"], ["2", "Mod/Severe"]] },
+  { id: "arm", name: "Arm Motor", cells: [["0", "Normal/Mild"], ["1", "Moderate"], ["2", "Severe"]] },
+  { id: "leg", name: "Leg Motor", cells: [["0", "Normal/Mild"], ["1", "Moderate"], ["2", "Severe"]] },
+  { id: "gaze", name: "Head/Gaze Dev.", cells: [["0", "Absent"], ["1", "Present"], ["2", "N/A"]] },
+  { id: "aphasia", name: "Aphasia*", hint: "R hemiparesis", cells: [["0", "Both tasks"], ["1", "1 task"], ["2", "Neither"]] },
+  { id: "agnosia", name: "Agnosia+", hint: "L hemiparesis", cells: [["0", "Recognizes both"], ["1", "Misses arm or deficit"], ["2", "Misses both"]] },
+];
+
+function emptyRaceItems() {
+  return { face: null, arm: null, leg: null, gaze: null, aphasia: null, agnosia: null };
+}
+
+function raceItemsFrom(saved) {
+  const items = emptyRaceItems();
+  if (!saved) return items;
+  for (const item of RACE_ITEMS) {
+    const value = saved[item.id];
+    if (value == null || value === "") continue;
+    const score = Number(value);
+    if (!Number.isInteger(score) || score < 0 || score > 2) continue;
+    if (item.id === "gaze" && score === 2) continue;
+    items[item.id] = score;
+  }
+  if (items.aphasia != null && items.agnosia != null) items.agnosia = null;
+  return items;
+}
+
+function raceTotal(items) {
+  let total = 0;
+  let any = false;
+  for (const item of RACE_ITEMS) {
+    const score = items?.[item.id];
+    if (score == null) continue;
+    any = true;
+    total += score;
+  }
+  return { total, any };
+}
+
 function flagClass(flag) {
-  if (flag === "LOW" || flag === "HIGH" || flag === "RACE > 5") return "status-high";
+  if (flag === "LOW" || flag === "HIGH" || flag === "RACE > 5" || flag === "Possible LVO") return "status-high";
   if (flag === "NORMAL" || flag === "AT OR ABOVE MINIMUM" || flag === "NOT HIGH" || flag === "NOT AN NJ EMERGENCY THRESHOLD" || flag === "Score") return "status-normal";
   return "status-unknown";
 }
@@ -475,8 +518,43 @@ function assessBp(sbp, dbp, age) {
   };
 }
 
+function raceView() {
+  const draft = state.draft.vital;
+  const { total, any } = raceTotal(draft.items);
+  const assessment = any ? assessVital("race", total, null, state.bundle.vitals) : null;
+  const rows = RACE_ITEMS.map((item) => {
+    const name = `<div class="race-name"><strong>${esc(item.name)}</strong>${item.hint ? `<small>${esc(item.hint)}</small>` : ""}</div>`;
+    const cells = item.cells.map(([score, label]) => {
+      const disabled = item.id === "gaze" && score === "2";
+      const pressed = !disabled && draft.items[item.id] === Number(score);
+      return `<button class="race-cell" data-act="race" data-item="${item.id}" data-score="${score}" aria-label="${esc(item.name)}, ${score}, ${label}" aria-pressed="${pressed}" ${disabled ? "disabled" : ""}>${esc(label)}</button>`;
+    }).join("");
+    return name + cells;
+  }).join("");
+  const totalText = any ? String(total) : "—";
+  const flag = assessment?.status === "high" ? `<span class="status-high">Possible LVO</span>` : "";
+  return `${header(draft.editingId ? "Edit RACE" : "RACE", true)}
+    <div class="stage race-stage">
+      <div class="race-grid">
+        <div class="race-head">Item</div>
+        <div class="race-head">0</div>
+        <div class="race-head">1</div>
+        <div class="race-head">2</div>
+        ${rows}
+      </div>
+      <p class="race-cues"><span>* “Close eyes” + “Make a fist”</span><span>+ “Whose arm?” + “Lift &amp; clap”</span></p>
+      <div class="race-bar">
+        <div class="race-total" aria-live="polite"><strong>RACE ${esc(totalText)}</strong>${flag}</div>
+        <button class="primary" data-act="racesave" ${any ? "" : "disabled"}>Save</button>
+        ${draft.editingId ? `<button class="danger" data-act="deletevital">Delete</button>` : ""}
+      </div>
+    </div>
+    ${note()}`;
+}
+
 function vitalPadView() {
   const draft = state.draft.vital;
+  if (draft.kind === "race") return raceView();
   const age = ageFromDob(state.call.dob);
   const label = VITAL_BUTTONS.find((item) => item[0] === draft.kind)?.[1] || draft.kind;
   let assessment = null;
@@ -527,23 +605,124 @@ function searchCatalog(list) {
   }));
 }
 
+function medicationSuggestions(text) {
+  const rows = [];
+  for (const med of state.bundle.medications) {
+    const generic = med.generic || "";
+    const brands = med.brands || [];
+    const genericHit = generic.toLowerCase().includes(text)
+      || (med.aliases || []).some((alias) => alias.toLowerCase().includes(text));
+    for (const brand of brands) {
+      const lower = brand.toLowerCase();
+      if (!lower.includes(text)) continue;
+      const label = `${brand} (${generic})`;
+      rows.push({ label, value: label, rank: lower.startsWith(text) ? 0 : 2 });
+    }
+    if (genericHit) {
+      const note = brands.length ? ` (${brands.join(", ")})` : "";
+      const label = `${generic}${note}`;
+      rows.push({ label, value: label, rank: generic.toLowerCase().startsWith(text) ? 1 : 3 });
+    }
+  }
+  rows.sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label));
+  const seen = new Set();
+  const out = [];
+  for (const row of rows) {
+    const key = row.label.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
 function matchesFor(list, query) {
   const text = (query || "").trim().toLowerCase();
   if (!text) return [];
-  return searchCatalog(list).filter((item) => item.terms.some((term) => term.toLowerCase().includes(text))).slice(0, 3);
+  if (list === "medications") return medicationSuggestions(text);
+  return searchCatalog(list)
+    .filter((item) => item.terms.some((term) => term.toLowerCase().includes(text)))
+    .slice(0, 3)
+    .map((item) => ({ label: item.canonical, value: item.canonical }));
+}
+
+function chipButton(list, value) {
+  const armed = state.draft.armedChip;
+  const on = armed && armed.list === list && armed.value === value;
+  if (on) {
+    return `<button class="chip armed" data-act="confirm-drop" data-list="${esc(list)}" data-value="${esc(value)}">Remove ${esc(value)}?</button>`;
+  }
+  return `<button class="chip" data-act="arm-drop" data-list="${esc(list)}" data-value="${esc(value)}">${esc(value)}</button>`;
+}
+
+let chipTimer = null;
+
+function clearArmedChip() {
+  if (!state.draft.armedChip) return false;
+  state.draft.armedChip = null;
+  clearTimeout(chipTimer);
+  chipTimer = null;
+  return true;
+}
+
+function armChip(list, value) {
+  clearArmedChip();
+  state.draft.armedChip = { list, value };
+  chipTimer = setTimeout(() => {
+    if (state.draft.armedChip && state.draft.armedChip.list === list && state.draft.armedChip.value === value) {
+      state.draft.armedChip = null;
+      chipTimer = null;
+      render();
+    }
+  }, 4000);
+}
+
+function noneToken(list) {
+  return list === "allergies" ? "NKDA" : "None";
+}
+
+function isNoneList(list) {
+  const items = state.call[list] || [];
+  return items.length === 1 && (items[0] === "None" || items[0] === "NKDA");
+}
+
+function realChips(list) {
+  return (state.call[list] || []).filter((item) => item !== "None" && item !== "NKDA");
+}
+
+function listForField(field) {
+  if (field === "medQuery") return "medications";
+  if (field === "allergyQuery") return "allergies";
+  if (field === "query") return "pmh";
+  return null;
+}
+
+function searchRow(list, field, label, value) {
+  const token = noneToken(list);
+  const on = isNoneList(list);
+  const armed = state.draft.armedChip && state.draft.armedChip.list === list && state.draft.armedChip.value === "__none__";
+  const text = armed ? `Clear for ${token}?` : token;
+  return `<div class="field">
+      <label for="${field}">${label}</label>
+      <div class="search-row">
+        <input id="${field}" data-field="${field}" value="${esc(on ? "" : value)}" placeholder="${on ? "None recorded" : "Search"}" class="${on ? "none-on" : ""}" autocomplete="off">
+        <button class="none-btn${on ? " on" : ""}${armed ? " armed" : ""}" data-act="${armed ? "confirm-none" : "none"}" data-list="${list}" aria-pressed="${on ? "true" : "false"}">${text}</button>
+      </div>
+    </div>
+    <div class="row add-row"><button data-act="addtyped" data-list="${list}">Add typed</button></div>`;
 }
 
 function pmhView() {
   const query = state.draft.query || "";
-  const matches = matchesFor("pmh", query);
-  const chips = state.call.pmh;
+  const matches = isNoneList("pmh") ? [] : matchesFor("pmh", query);
+  const chips = realChips("pmh");
   const chipPage = pageSlice(chips, frame().page, 6);
   return `${header("PMH", true)}
     <div class="stage">
-      <div class="field"><label>Search or type a condition</label><input data-field="query" value="${esc(query)}" autocomplete="off"></div>
-      <div class="row"><button data-act="none" data-list="pmh">None</button><button data-act="addtyped" data-list="pmh">Add typed</button></div>
-      <div class="suggest">${matches.map((item) => `<button data-act="pick" data-list="pmh" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
-      <div class="chips">${chipPage.slice.map((item) => `<button class="chip" data-act="drop" data-list="pmh" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+      ${searchRow("pmh", "query", "Search or type a condition", query)}
+      <div class="suggest">${matches.map((item) => `<button data-act="pick" data-list="pmh" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
+      <div class="chips">${chipPage.slice.map((item) => chipButton("pmh", item)).join("")}</div>
     </div>
     ${pager(frame().page, chipPage.pages)}
     ${note()}`;
@@ -552,23 +731,19 @@ function pmhView() {
 function medsView() {
   const medQuery = state.draft.medQuery || "";
   const allergyQuery = state.draft.allergyQuery || "";
-  const medMatches = matchesFor("medications", medQuery);
-  const allergyMatches = matchesFor("allergies", allergyQuery);
-  const suggestion = state.draft.suggest || [];
+  const medMatches = isNoneList("medications") ? [] : matchesFor("medications", medQuery);
+  const allergyMatches = isNoneList("allergies") ? [] : matchesFor("allergies", allergyQuery);
   return `${header("Meds & Allergies", true)}
     <div class="stage meds-stage">
       <div class="list-block">
-        <div class="field"><label>Medications</label><input data-field="medQuery" value="${esc(medQuery)}" autocomplete="off"></div>
-        <div class="row"><button data-act="none" data-list="medications">None</button><button data-act="addtyped" data-list="medications">Add typed</button></div>
-        <div class="suggest">${medMatches.map((item) => `<button data-act="pick" data-list="medications" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
-        <div class="chips">${state.call.medications.slice(0, 4).map((item) => `<button class="chip" data-act="drop" data-list="medications" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+        ${searchRow("medications", "medQuery", "Medications", medQuery)}
+        <div class="suggest">${medMatches.map((item) => `<button data-act="pick" data-list="medications" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
+        <div class="chips">${realChips("medications").slice(0, 4).map((item) => chipButton("medications", item)).join("")}</div>
       </div>
-      ${suggestion.length ? `<div class="card suggest-pmh">Suggested PMH: ${suggestion.map((name) => `<button data-act="suggest" data-value="${esc(name)}">${esc(name)}</button>`).join(" ")}</div>` : ""}
       <div class="list-block">
-        <div class="field"><label>Allergies</label><input data-field="allergyQuery" value="${esc(allergyQuery)}" autocomplete="off"></div>
-        <div class="row"><button data-act="none" data-list="allergies">NKDA</button><button data-act="addtyped" data-list="allergies">Add typed</button></div>
-        <div class="suggest">${allergyMatches.map((item) => `<button data-act="pick" data-list="allergies" data-value="${esc(item.canonical)}">${esc(item.canonical)}</button>`).join("")}</div>
-        <div class="chips">${state.call.allergies.slice(0, 4).map((item) => `<button class="chip" data-act="drop" data-list="allergies" data-value="${esc(item)}">${esc(item)} ×</button>`).join("")}</div>
+        ${searchRow("allergies", "allergyQuery", "Allergies", allergyQuery)}
+        <div class="suggest">${allergyMatches.map((item) => `<button data-act="pick" data-list="allergies" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
+        <div class="chips">${realChips("allergies").slice(0, 4).map((item) => chipButton("allergies", item)).join("")}</div>
       </div>
     </div>
     ${note()}`;
@@ -643,10 +818,27 @@ function fitStage() {
 
 function bind() {
   app.querySelectorAll("[data-field]").forEach((input) => {
+    input.addEventListener("focus", () => {
+      const list = listForField(input.getAttribute("data-field"));
+      if (!list || !isNoneList(list)) return;
+      state.call[list] = [];
+      persist();
+      input.classList.remove("none-on");
+      input.placeholder = "Search";
+      const button = input.parentElement?.querySelector(".none-btn");
+      if (button) {
+        button.classList.remove("on");
+        button.setAttribute("aria-pressed", "false");
+        button.textContent = noneToken(list);
+      }
+    });
     input.addEventListener("input", () => {
       const field = input.getAttribute("data-field");
       if (field === "query" || field === "medQuery" || field === "allergyQuery") {
+        const list = listForField(field);
+        if (list && isNoneList(list)) state.call[list] = [];
         state.draft[field] = input.value;
+        persist();
         render();
         const again = app.querySelector(`[data-field=${field}]`);
         if (again) {
@@ -665,6 +857,15 @@ function bind() {
 }
 
 function openVitalDraft(reading) {
+  if (reading.kind === "race") {
+    state.draft.vital = {
+      kind: "race",
+      time: reading.time,
+      editingId: reading.id,
+      items: raceItemsFrom(reading.items),
+    };
+    return;
+  }
   if (reading.kind === "bp") {
     state.draft.vital = {
       kind: "bp",
@@ -686,6 +887,9 @@ function openVitalDraft(reading) {
 
 async function onAct(button) {
   const act = button.getAttribute("data-act");
+  if (act !== "confirm-drop" && act !== "arm-drop" && act !== "confirm-none" && clearArmedChip()) {
+    // A tap away from the armed chip cancels removal. The tapped action still runs.
+  }
   startWakeLock().then(() => {
     const badge = app.querySelector(".wake");
     if (!badge) return;
@@ -744,11 +948,13 @@ async function onAct(button) {
   if (act === "dobkey") return dobKey(button.dataset.key);
   if (act === "vital") {
     const kind = button.dataset.kind;
-    state.draft.vital = kind === "bp"
-      ? { kind, time: nowStamp(), sbp: "", dbp: "", part: "sbp" }
-      : { kind, time: nowStamp(), value: "" };
+    if (kind === "race") state.draft.vital = { kind, time: nowStamp(), items: emptyRaceItems() };
+    else if (kind === "bp") state.draft.vital = { kind, time: nowStamp(), sbp: "", dbp: "", part: "sbp" };
+    else state.draft.vital = { kind, time: nowStamp(), value: "" };
     return push("vitalpad");
   }
+  if (act === "race") return racePick(button.dataset.item, Number(button.dataset.score));
+  if (act === "racesave") return saveVital();
   if (act === "editvital") {
     const reading = state.call.vitals.find((item) => item.id === button.dataset.id);
     if (!reading) return;
@@ -770,7 +976,32 @@ async function onAct(button) {
   }
   if (act === "none") {
     const list = button.dataset.list;
-    state.call[list] = [list === "allergies" ? "NKDA" : "None"];
+    const token = noneToken(list);
+    if (isNoneList(list)) {
+      state.call[list] = [];
+      persist();
+      return render();
+    }
+    if (realChips(list).length) {
+      armChip(list, "__none__");
+      return render();
+    }
+    state.call[list] = [token];
+    if (list === "pmh") state.draft.query = "";
+    if (list === "medications") state.draft.medQuery = "";
+    if (list === "allergies") state.draft.allergyQuery = "";
+    persist();
+    return render();
+  }
+  if (act === "confirm-none") {
+    const list = button.dataset.list;
+    const armed = state.draft.armedChip;
+    if (!armed || armed.list !== list || armed.value !== "__none__") return render();
+    clearArmedChip();
+    state.call[list] = [noneToken(list)];
+    if (list === "pmh") state.draft.query = "";
+    if (list === "medications") state.draft.medQuery = "";
+    if (list === "allergies") state.draft.allergyQuery = "";
     persist();
     return render();
   }
@@ -785,14 +1016,17 @@ async function onAct(button) {
     addListValue(button.dataset.list, button.dataset.value, true);
     return render();
   }
-  if (act === "suggest") {
-    addListValue("pmh", button.dataset.value, true);
-    state.draft.suggest = state.draft.suggest.filter((name) => name !== button.dataset.value);
+  if (act === "arm-drop") {
+    armChip(button.dataset.list, button.dataset.value);
     return render();
   }
-  if (act === "drop") {
+  if (act === "confirm-drop") {
     const list = button.dataset.list;
-    state.call[list] = state.call[list].filter((item) => item !== button.dataset.value);
+    const value = button.dataset.value;
+    const armed = state.draft.armedChip;
+    if (!armed || armed.list !== list || armed.value !== value) return render();
+    clearArmedChip();
+    state.call[list] = state.call[list].filter((item) => item !== value);
     persist();
     return render();
   }
@@ -889,7 +1123,34 @@ function dobKey(key) {
   return render();
 }
 
+function racePick(item, score) {
+  const draft = state.draft.vital;
+  if (!draft || draft.kind !== "race") return;
+  if (item === "gaze" && score === 2) return;
+  const items = draft.items;
+  if (items[item] === score) items[item] = null;
+  else {
+    items[item] = score;
+    if (item === "aphasia") items.agnosia = null;
+    if (item === "agnosia") items.aphasia = null;
+  }
+  return render();
+}
+
 function vitalRecord(draft, age) {
+  if (draft.kind === "race") {
+    const { total, any } = raceTotal(draft.items);
+    const assessment = any ? assessVital("race", total, age, state.bundle.vitals) : null;
+    return {
+      id: draft.editingId || newReadingId(),
+      time: draft.time,
+      kind: "race",
+      value: total,
+      items: { ...draft.items },
+      flag: assessment?.text || "",
+      range: assessment?.range || "",
+    };
+  }
   if (draft.kind === "bp") {
     const assessment = assessBp(draft.sbp, draft.dbp, age);
     return {
@@ -916,7 +1177,9 @@ function vitalRecord(draft, age) {
 function saveVital() {
   const draft = state.draft.vital;
   const age = ageFromDob(state.call.dob);
-  if (draft.kind === "bp") {
+  if (draft.kind === "race") {
+    if (!raceTotal(draft.items).any) return render();
+  } else if (draft.kind === "bp") {
     if (!draft.sbp && !draft.dbp) return render();
   } else if (!draft.value) {
     return render();
@@ -952,9 +1215,7 @@ function vitalKey(key) {
     return render();
   }
   const next = `${draft.value || ""}${key}`;
-  const max = draft.kind === "race" ? 1 : 3;
-  if (draft.kind === "race" && Number(next) > 9) return;
-  draft.value = next.slice(0, max);
+  draft.value = next.slice(0, 3);
   return render();
 }
 
@@ -965,10 +1226,6 @@ function addListValue(list, value, canonical) {
   if (list === "pmh") state.draft.query = "";
   if (list === "medications") state.draft.medQuery = "";
   if (list === "allergies") state.draft.allergyQuery = "";
-  if (list === "medications" && canonical) {
-    const med = state.bundle.medications.find((item) => item.generic === value);
-    state.draft.suggest = (med?.conditions || []).filter((name) => !state.call.pmh.includes(name)).slice(0, 3);
-  }
   persist();
 }
 
@@ -1013,6 +1270,11 @@ function onViewportChange() {
   if (state.bundle) render();
 }
 
+document.addEventListener("pointerdown", (event) => {
+  if (!state.draft.armedChip) return;
+  if (event.target.closest && event.target.closest("[data-act]")) return;
+  if (clearArmedChip()) render();
+});
 document.addEventListener("visibilitychange", () => { reacquireWakeLock(); });
 window.addEventListener("resize", onViewportChange);
 window.visualViewport?.addEventListener("resize", onViewportChange);

@@ -54,8 +54,11 @@ Do not ship raw PDF extraction. If a page is a graphic and the text cannot be re
 
 - Home is nine category tiles. A category shows variation buttons and the matching BLS steps, with an Adult | Peds switch. Before the 13th birthday the switch uses pediatric protocols.
 - See-related links push a screen. Back returns to the screen you left.
-- Call notes persist in `localStorage`. Dates show as M/d/yyyy. Each vital is logged on its own and grouped by the minute it was taken. A logged vital can be corrected or deleted. SpO2 values show with a % sign.
+- Call notes persist in `localStorage`. Dates show as M/d/yyyy. Each vital is logged on its own and grouped by the minute it was taken. A logged vital can be corrected or deleted. SpO2 values show with a % sign. RACE is scored on the item grid; NJ 2.23 flags a score over 5 as possible large-vessel occlusion.
 - Clear call asks twice. The second step is a separate Yes, clear everything button.
+- Removing a PMH, medication, or allergy chip asks for a second tap. The confirm state clears after about 4 seconds or if you tap somewhere else.
+- None and NKDA sit on the search row. Choosing one while chips are present asks for a second tap before it clears them. The choice is stored and copied with the call.
+- A medication picked from a brand shows as Brand (generic). A generic match shows the generic and its known brands. The chip keeps that label.
 - The service worker caches the app on first online load. It does not reload when the network drops or returns. A new version waits until **Update content** is tapped.
 - Screen wake lock starts after a tap. If the Wake Lock API is missing, a muted looping video is used.
 
@@ -67,7 +70,7 @@ These are intentionally not built yet. The content model should stay able to sup
 - Intervention tracking: medications given, oxygen device and flow, splints, and similar call actions.
 - Showing what a home medication does to vital signs when it is taken or missed.
 - ICD-10 codes on a medication or condition screen. For a medication, show the codes of the conditions it is commonly prescribed for. For a condition, show that condition's own code. Canonical conditions may carry an optional `icd10` field now. Leave it empty until a code has been checked against a public ICD-10 source.
-- A bidirectional cross-check. From the medication list, show the conditions those medications imply and ask "Do you have any of these conditions?" with a Yes/No choice for each condition. From the PMH list, show medications commonly prescribed for those conditions and ask "Are you taking any of these meds?" with a Yes/No choice for each medication. Yes adds the item to the matching list. The medication-to-condition links and the reverse index in the content bundle are there for that screen.
+- A bidirectional cross-check. From the medication list, show the conditions those medications imply and ask "Do you have any of these conditions?" with a Yes/No choice for each condition. From the PMH list, show medications commonly prescribed for those conditions and ask "Are you taking any of these meds?" with a Yes/No choice for each medication. Yes adds the item to the matching list. The medication-to-condition links and the reverse index in the content bundle are there for that screen. The shipped app does not show suggested conditions, suggested medications, or any other med-to-condition prompt.
 
 ## Tests
 

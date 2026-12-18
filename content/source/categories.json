@@ -29,16 +29,16 @@
             "label": "Asthma",
             "adult": "2.4A",
             "peds": "2.4P-asthma",
-            "adultNote": "Shared adult protocol 2.4A for asthma, COPD, and reactive airway. Asthma oxygen target is SpO2 at least 94%.",
+            "adultNote": "Shared 2.4A. Asthma SpO2 target at least 94%.",
             "emphasis": "94%"
           },
           {
             "id": "copd",
             "label": "COPD",
             "adult": "2.4A",
-            "adultNote": "Shared adult protocol 2.4A for asthma, COPD, and reactive airway. In COPD the book oxygen target is 90%.",
+            "adultNote": "Shared 2.4A. COPD oxygen target 90%.",
             "emphasis": "In COPD, 90%",
-            "missingPeds": "No pediatric COPD protocol. Pediatric 2.4P covers asthma, bronchiolitis, and croup.",
+            "missingPeds": "No pediatric COPD. 2.4P is asthma, bronchiolitis, and croup.",
             "pedsRelated": [
               { "id": "2.4P-asthma", "label": "Asthma, pediatric" },
               { "id": "2.4P-bronch", "label": "Bronchiolitis" },

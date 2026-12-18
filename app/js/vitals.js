@@ -85,11 +85,9 @@ export function assessVital(kind, value, age, vitals, extra = {}) {
     const lvo = n > vitals.race.lvoAbove;
     return {
       status: lvo ? "high" : "normal",
-      text: lvo ? "RACE > 5" : "Score",
+      text: lvo ? "Possible LVO" : "Score",
       range: "RACE 0 to 9. No age range.",
-      note: lvo
-        ? "Book: RACE > 5, consider a Comprehensive Stroke Center based on local protocol."
-        : "Book: if stroke screen is positive, perform RACE. Score > 5: consider a Comprehensive Stroke Center.",
+      note: "NJ 2.23: RACE score > 5, consider a Comprehensive Stroke Center based on local protocol.",
     };
   }
   if (kind === "spo2") {
