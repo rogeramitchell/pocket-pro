@@ -38,7 +38,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
@@ -65,14 +65,18 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 button:disabled { opacity: 0.45; }
 
 #app {
-  height: 100dvh;
+  position: fixed;
+  top: var(--app-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
   display: flex;
   justify-content: center;
 }
 .shell {
   width: min(100%, 430px);
-  height: 100dvh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -182,6 +186,54 @@ button:disabled { opacity: 0.45; }
   background: var(--card);
   padding: 8px;
 }
+.dob-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dob-line button { flex: 1; text-align: left; }
+.age { font-weight: 800; white-space: nowrap; }
+.dob-segments { display: flex; gap: 6px; }
+.dob-segments button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.dob-segments button[aria-pressed="true"] { outline: 3px solid var(--brand); }
+.dob-segments span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.dob-segments strong { font-size: 22px; }
+.complaint-stage { min-height: 0; }
+.complaint-stage .field {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.complaint-stage .cc { flex: 1; }
+.complaint-stage .hpi { flex: 2; }
+.complaint-stage textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+.vital-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.vital-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+.vital-group { display: flex; flex-direction: column; gap: 2px; }
+html.short-viewport .note { display: none; }
+html.short-viewport .complaint-stage .cc,
+html.short-viewport .complaint-stage .hpi { min-height: 44px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip {
   min-height: 40px;

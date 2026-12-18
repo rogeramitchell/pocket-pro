@@ -1,6 +1,6 @@
 import { clearCall, loadCall, saveCall } from "./storage.js";
-import { ageFromDob, ageLabel, assessVital, nowStamp } from "./vitals.js";
-import { copyText, plainText, printHtml } from "./report.js";
+import { ageFromDob, ageLabel, assessVital, formatDob, nowStamp, parseDob } from "./vitals.js";
+import { copyText, groupVitals, plainText, printHtml, vitalLabel } from "./report.js";
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
 
 const state = {
@@ -214,10 +214,10 @@ function callHub() {
   const age = ageLabel(ageFromDob(state.call.dob));
   return `${header("Call notes", true)}
     <div class="stage">
-      <div class="card">${esc(`${state.call.firstName} ${state.call.lastName}`.trim() || "No name")} · ${esc(state.call.dob ? age : "No DOB")}<br>${esc(state.call.complaint || "No complaint entered")}</div>
+      <div class="card">${esc(`${state.call.firstName} ${state.call.lastName}`.trim() || "No name")} · ${esc(state.call.dob ? `${formatDob(state.call.dob)} · ${age}` : "No DOB")}<br>${esc(state.call.cc || "No chief complaint entered")}</div>
       <div class="grid">
         <button data-act="go" data-name="patient">Patient</button>
-        <button data-act="go" data-name="complaint">Complaint</button>
+        <button data-act="go" data-name="complaint">CC + HPI</button>
         <button data-act="go" data-name="vitals">Vitals</button>
         <button data-act="go" data-name="lists">History</button>
         <button data-act="go" data-name="report">Print / copy</button>
@@ -229,79 +229,119 @@ function callHub() {
 }
 
 function patientView() {
-  const age = state.call.dob ? ageLabel(ageFromDob(state.call.dob)) : "Enter DOB";
+  const age = state.call.dob ? ageLabel(ageFromDob(state.call.dob)) : "";
+  const dobText = state.call.dob ? formatDob(state.call.dob) : (state.call.dobDraft ? "Continue date of birth" : "Enter date of birth");
   return `${header("Patient", true)}
     <div class="stage">
       <div class="field"><label>First name</label><input data-field="firstName" value="${esc(state.call.firstName)}" autocomplete="off"></div>
       <div class="field"><label>Last name</label><input data-field="lastName" value="${esc(state.call.lastName)}" autocomplete="off"></div>
-      <button data-act="dob">Date of birth: ${esc(state.call.dob || "not set")}</button>
-      <div class="card">Age: ${esc(age)}</div>
+      <div class="field">
+        <label>Date of birth</label>
+        <div class="dob-line">
+          <button data-act="dob" aria-label="Date of birth">${esc(dobText)}</button>
+          ${age ? `<span class="age">${esc(age)}</span>` : ""}
+        </div>
+      </div>
     </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
+function emptyDobDraft() {
+  return { m: "", d: "", y: "", part: "m", replace: true, error: "" };
+}
+
 function dobView() {
-  const draft = state.draft.dob || { y: "1990", m: "01", d: "01", part: "y" };
-  state.draft.dob = draft;
+  const draft = state.call.dobDraft || emptyDobDraft();
+  state.call.dobDraft = draft;
+  const shown = (part, blank) => draft[part] || blank;
   return `${header("Date of birth", true)}
     <div class="stage">
-      <div class="vital-readout">${esc(draft.y)}-${esc(draft.m)}-${esc(draft.d)}</div>
-      <div class="row">
-        <button data-act="dobpart" data-part="y">Year</button>
-        <button data-act="dobpart" data-part="m">Month</button>
-        <button data-act="dobpart" data-part="d">Day</button>
+      <div class="dob-segments">
+        <button data-act="dobpart" data-part="m" aria-pressed="${draft.part === "m"}"><span>Month</span><strong>${esc(shown("m", "MM"))}</strong></button>
+        <button data-act="dobpart" data-part="d" aria-pressed="${draft.part === "d"}"><span>Day</span><strong>${esc(shown("d", "DD"))}</strong></button>
+        <button data-act="dobpart" data-part="y" aria-pressed="${draft.part === "y"}"><span>Year</span><strong>${esc(shown("y", "YYYY"))}</strong></button>
       </div>
+      ${draft.error ? `<div class="card status-high">${esc(draft.error)}</div>` : ""}
       <div class="pad">
         ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
       </div>
     </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
 function complaintView() {
-  return `${header("Complaint / HPI", true)}
-    <div class="stage">
-      <div class="field"><label>Chief complaint and history</label><textarea data-field="complaint" rows="6">${esc(state.call.complaint)}</textarea></div>
+  return `${header("CC + HPI", true)}
+    <div class="stage complaint-stage">
+      <div class="field cc"><label for="cc">Chief complaint</label><textarea id="cc" data-field="cc">${esc(state.call.cc)}</textarea></div>
+      <div class="field hpi"><label for="hpi">HPI</label><textarea id="hpi" data-field="hpi">${esc(state.call.hpi)}</textarea></div>
     </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
+const VITAL_BUTTONS = [
+  ["hr", "HR"], ["spo2", "SpO2"], ["bp", "BP"], ["rr", "RR"], ["glucose", "Glucose"], ["race", "RACE"],
+];
+
+function flagClass(flag) {
+  if (flag === "LOW" || flag === "HIGH" || flag === "RACE > 5") return "status-high";
+  if (flag === "NORMAL" || flag === "AT OR ABOVE MINIMUM" || flag === "NOT HIGH" || flag === "NOT AN NJ EMERGENCY THRESHOLD" || flag === "Score") return "status-normal";
+  return "status-unknown";
+}
+
 function vitalsView() {
-  const sets = state.call.vitals;
-  const { slice, pages } = pageSlice(sets, frame().page, 2);
+  const groups = groupVitals(state.call.vitals);
+  const { slice, pages } = pageSlice(groups, frame().page, 3);
   return `${header("Vitals", true)}
     <div class="stage">
-      <button class="primary" data-act="addvital">Add vitals set</button>
-      ${slice.map((set, index) => `<button class="step" data-act="editvital" data-index="${frame().page * 2 + index}">${esc(set.time)} · HR ${esc(set.hr ?? "—")} · BP ${esc(set.sbp ?? "—")}/${esc(set.dbp ?? "—")}<br>SpO2 ${esc(set.spo2 ?? "—")} · RR ${esc(set.rr ?? "—")} · Glu ${esc(set.glucose ?? "—")} · RACE ${esc(set.race ?? "—")}</button>`).join("") || `<div class="card">No vitals yet.</div>`}
+      <div class="vital-pick">
+        ${VITAL_BUTTONS.map(([id, name]) => `<button data-act="vital" data-kind="${id}">${name}</button>`).join("")}
+      </div>
+      <div class="vital-log">
+        ${slice.map((group) => `<div class="card vital-group"><div class="kicker">${esc(group.time)}</div>${group.readings.map((reading) => `<div class="${flagClass(reading.flag)}">${esc(vitalLabel(reading))}${reading.flag ? ` · ${esc(reading.flag)}` : ""}</div>`).join("")}</div>`).join("") || `<div class="card">No vitals yet.</div>`}
+      </div>
     </div>
     ${pager(frame().page, pages)}
     ${note()}`;
 }
 
-const VITAL_FIELDS = [
-  ["hr", "HR"], ["spo2", "SpO2"], ["sbp", "SBP"], ["dbp", "DBP"], ["rr", "RR"], ["glucose", "Glucose"], ["race", "RACE"],
-];
+function assessBp(sbp, dbp, age) {
+  const sys = sbp ? assessVital("sbp", sbp, age, state.bundle.vitals) : null;
+  const dia = dbp ? assessVital("dbp", dbp, age, state.bundle.vitals) : null;
+  const parts = [sys, dia].filter(Boolean);
+  const bad = parts.find((item) => item.status === "low" || item.status === "high");
+  const chosen = bad || parts[0];
+  if (!chosen) return null;
+  return {
+    status: bad ? bad.status : chosen.status,
+    text: bad ? bad.text : chosen.text,
+    range: parts.map((item) => item.range).join(" "),
+    note: parts.map((item) => item.note).filter(Boolean).join(" "),
+  };
+}
 
 function vitalPadView() {
   const draft = state.draft.vital;
-  const field = draft.field;
   const age = ageFromDob(state.call.dob);
-  const assessment = draft[field] ? assessVital(field === "sbp" || field === "dbp" ? field : field, draft[field], age, state.bundle.vitals) : null;
-  const label = VITAL_FIELDS.find((item) => item[0] === field)?.[1] || field;
-  return `${header("Vitals pad", true)}
+  const label = VITAL_BUTTONS.find((item) => item[0] === draft.kind)?.[1] || draft.kind;
+  let assessment = null;
+  let readout = "";
+  if (draft.kind === "bp") {
+    readout = `BP ${draft.sbp || "—"}/${draft.dbp || "—"}`;
+    assessment = assessBp(draft.sbp, draft.dbp, age);
+  } else {
+    readout = `${label} ${draft.value || "—"}`;
+    assessment = draft.value ? assessVital(draft.kind, draft.value, age, state.bundle.vitals) : null;
+  }
+  const action = draft.kind === "bp" && draft.part === "sbp" ? "next" : "ok";
+  return `${header(label, true)}
     <div class="stage">
-      <div class="vital-fields">${VITAL_FIELDS.map(([id, name]) => `<button data-act="vfield" data-field="${id}">${name}</button>`).join("")}</div>
-      <div class="vital-readout">${esc(label)} ${esc(draft[field] || "—")}</div>
+      <div class="vital-readout">${esc(readout)}</div>
+      ${draft.kind === "bp" ? `<div class="row"><button data-act="bppart" data-part="sbp" aria-pressed="${draft.part === "sbp"}">SBP</button><button data-act="bppart" data-part="dbp" aria-pressed="${draft.part === "dbp"}">DBP</button></div>` : ""}
       ${assessment ? `<div class="card status-${assessment.status}"><strong>${esc(assessment.text)}</strong> · ${esc(assessment.range)}<br>${esc(assessment.note || "")}</div>` : `<div class="card">${esc(age ? ageLabel(age) : "Enter DOB to flag ranges")}</div>`}
       <div class="pad">
-        ${["1","2","3","4","5","6","7","8","9","clr","0","next"].map((key) => `<button data-act="vkey" data-key="${key}">${key === "clr" ? "Clear" : key === "next" ? "Next" : key}</button>`).join("")}
+        ${["1","2","3","4","5","6","7","8","9","clr","0", action].map((key) => `<button data-act="vkey" data-key="${key}">${key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key}</button>`).join("")}
       </div>
-      <button class="primary" data-act="savevital">Save set ${esc(draft.time)}</button>
     </div>
-    ${pager(0, 1)}
     ${note()}`;
 }
 
@@ -464,26 +504,35 @@ async function onAct(button) {
   if (act === "call") return push("call");
   if (act === "go") return push(button.dataset.name);
   if (act === "dob") {
-    const [y, m, d] = (state.call.dob || "1990-01-01").split("-");
-    state.draft.dob = { y, m, d, part: "y", buf: "" };
+    if (!state.call.dobDraft) {
+      if (state.call.dob) {
+        const [y, m, d] = state.call.dob.split("-");
+        state.call.dobDraft = { m: String(Number(m)), d: String(Number(d)), y, part: "m", replace: true, error: "" };
+      } else {
+        state.call.dobDraft = emptyDobDraft();
+      }
+      persist();
+    }
     return push("dob");
   }
-  if (act === "dobpart") { state.draft.dob.part = button.dataset.part; state.draft.dob.buf = ""; return render(); }
+  if (act === "dobpart") {
+    const draft = state.call.dobDraft;
+    draft.part = button.dataset.part;
+    draft.replace = true;
+    draft.error = "";
+    persist();
+    return render();
+  }
   if (act === "dobkey") return dobKey(button.dataset.key);
-  if (act === "addvital") {
-    state.draft.vital = { time: nowStamp(), field: "hr", hr: "", spo2: "", sbp: "", dbp: "", rr: "", glucose: "", race: "" };
+  if (act === "vital") {
+    const kind = button.dataset.kind;
+    state.draft.vital = kind === "bp"
+      ? { kind, time: nowStamp(), sbp: "", dbp: "", part: "sbp" }
+      : { kind, time: nowStamp(), value: "" };
     return push("vitalpad");
   }
-  if (act === "vfield") { state.draft.vital.field = button.dataset.field; return render(); }
+  if (act === "bppart") { state.draft.vital.part = button.dataset.part; return render(); }
   if (act === "vkey") return vitalKey(button.dataset.key);
-  if (act === "savevital") {
-    const draft = state.draft.vital;
-    const set = { time: draft.time };
-    for (const [id] of VITAL_FIELDS) set[id] = draft[id] === "" ? null : Number(draft[id]);
-    state.call.vitals.push(set);
-    persist();
-    return pop();
-  }
   if (act === "list") {
     state.draft.query = "";
     state.draft.suggest = [];
@@ -548,39 +597,100 @@ async function onAct(button) {
   }
 }
 
+function dobSegmentDone(part, value) {
+  if (part === "m") return value.length === 2 || (value.length === 1 && Number(value) >= 2);
+  if (part === "d") return value.length === 2 || (value.length === 1 && Number(value) >= 4);
+  return value.length === 4;
+}
+
 function dobKey(key) {
-  const draft = state.draft.dob;
+  const draft = state.call.dobDraft || emptyDobDraft();
+  state.call.dobDraft = draft;
+  draft.error = "";
   if (key === "clr") {
     draft[draft.part] = "";
-    draft.buf = "";
+    draft.replace = true;
+    persist();
     return render();
   }
   if (key === "ok") {
-    const y = draft.y.padStart(4, "0");
-    const m = draft.m.padStart(2, "0");
-    const d = draft.d.padStart(2, "0");
-    state.call.dob = `${y}-${m}-${d}`;
+    const parsed = parseDob(draft.m, draft.d, draft.y);
+    if (parsed.error) {
+      draft.error = parsed.error;
+      persist();
+      return render();
+    }
+    state.call.dob = parsed.iso;
+    state.call.dobDraft = null;
     persist();
     return pop();
   }
-  draft.buf = `${draft.buf || ""}${key}`.slice(0, draft.part === "y" ? 4 : 2);
-  draft[draft.part] = draft.buf;
+  const limit = draft.part === "y" ? 4 : 2;
+  const current = draft.replace ? "" : (draft[draft.part] || "");
+  draft.replace = false;
+  draft[draft.part] = `${current}${key}`.slice(0, limit);
+  if (draft.part === "m" && dobSegmentDone("m", draft[draft.part])) {
+    draft.part = "d";
+    draft.replace = true;
+  } else if (draft.part === "d" && dobSegmentDone("d", draft[draft.part])) {
+    draft.part = "y";
+    draft.replace = true;
+  }
+  persist();
   return render();
+}
+
+function saveVital() {
+  const draft = state.draft.vital;
+  const age = ageFromDob(state.call.dob);
+  if (draft.kind === "bp") {
+    if (!draft.sbp && !draft.dbp) return render();
+    const assessment = assessBp(draft.sbp, draft.dbp, age);
+    state.call.vitals.push({
+      time: draft.time,
+      kind: "bp",
+      sbp: draft.sbp === "" ? null : Number(draft.sbp),
+      dbp: draft.dbp === "" ? null : Number(draft.dbp),
+      flag: assessment?.text || "",
+      range: assessment?.range || "",
+    });
+  } else {
+    if (!draft.value) return render();
+    const assessment = assessVital(draft.kind, draft.value, age, state.bundle.vitals);
+    state.call.vitals.push({
+      time: draft.time,
+      kind: draft.kind,
+      value: Number(draft.value),
+      flag: assessment.text,
+      range: assessment.range,
+    });
+  }
+  persist();
+  return pop();
 }
 
 function vitalKey(key) {
   const draft = state.draft.vital;
-  const field = draft.field;
-  if (key === "clr") { draft[field] = ""; return render(); }
-  if (key === "next") {
-    const index = VITAL_FIELDS.findIndex((item) => item[0] === field);
-    draft.field = VITAL_FIELDS[(index + 1) % VITAL_FIELDS.length][0];
+  if (key === "clr") {
+    if (draft.kind === "bp") draft[draft.part] = "";
+    else draft.value = "";
     return render();
   }
-  const next = `${draft[field] || ""}${key}`;
-  const max = field === "race" ? 1 : field === "spo2" ? 3 : 3;
-  if (field === "race" && Number(next) > 9) return;
-  draft[field] = next.slice(0, max);
+  if (key === "next") {
+    draft.part = "dbp";
+    return render();
+  }
+  if (key === "ok") return saveVital();
+  if (draft.kind === "bp") {
+    const next = `${draft[draft.part] || ""}${key}`.slice(0, 3);
+    draft[draft.part] = next;
+    if (draft.part === "sbp" && next.length === 3) draft.part = "dbp";
+    return render();
+  }
+  const next = `${draft.value || ""}${key}`;
+  const max = draft.kind === "race" ? 1 : 3;
+  if (draft.kind === "race" && Number(next) > 9) return;
+  draft.value = next.slice(0, max);
   return render();
 }
 
@@ -620,8 +730,28 @@ async function boot() {
   }
 }
 
+function syncViewport() {
+  const viewport = window.visualViewport;
+  const visualHeight = viewport?.height || window.innerHeight;
+  const height = Math.round(Math.min(window.innerHeight, visualHeight));
+  const top = Math.round(viewport?.offsetTop || 0);
+  document.documentElement.style.setProperty("--app-height", `${height}px`);
+  document.documentElement.style.setProperty("--app-top", `${top}px`);
+  document.documentElement.classList.toggle("short-viewport", height < 520);
+}
+
+function onViewportChange() {
+  syncViewport();
+  const active = document.activeElement;
+  if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+  if (state.bundle) render();
+}
+
 document.addEventListener("visibilitychange", () => { reacquireWakeLock(); });
-window.addEventListener("resize", () => render());
+window.addEventListener("resize", onViewportChange);
+window.visualViewport?.addEventListener("resize", onViewportChange);
+window.visualViewport?.addEventListener("scroll", syncViewport);
+syncViewport();
 boot().catch((error) => {
   app.innerHTML = `<div class="shell"><p>Could not load content. ${esc(error.message)}</p></div>`;
 });

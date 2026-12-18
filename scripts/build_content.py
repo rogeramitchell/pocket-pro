@@ -68,7 +68,7 @@ def main() -> None:
     if errors:
         raise SystemExit("Content build failed:\n- " + "\n- ".join(errors))
 
-    reverse = {name: [] for name in condition_names}
+    reverse = {item["canonical"]: [] for item in conditions["conditions"]}
     for med in medications["medications"]:
         for condition in med.get("conditions") or []:
             reverse[condition].append(med["generic"])

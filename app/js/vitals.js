@@ -18,6 +18,39 @@ export function ageFromDob(dob, now = new Date()) {
   return { years, months, days, totalDays, totalMonths: years * 12 + months };
 }
 
+export function formatDob(iso) {
+  if (!iso) return "";
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return "";
+  return `${month}/${day}/${year}`;
+}
+
+export function expandYear(raw, now = new Date()) {
+  const text = String(raw || "");
+  if (text.length === 4) return Number(text);
+  if (text.length !== 2) return null;
+  const yy = Number(text);
+  if (!Number.isInteger(yy)) return null;
+  const current = now.getFullYear() % 100;
+  return yy <= current ? 2000 + yy : 1900 + yy;
+}
+
+export function parseDob(monthRaw, dayRaw, yearRaw, now = new Date()) {
+  const month = Number(monthRaw);
+  const day = Number(dayRaw);
+  const year = expandYear(yearRaw, now);
+  if (!monthRaw || !dayRaw || year == null) return { error: "Enter month, day, and year." };
+  if (month < 1 || month > 12 || day < 1 || day > 31) return { error: "That date is not valid." };
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return { error: "That date is not valid." };
+  }
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (date > today) return { error: "Date of birth cannot be in the future." };
+  const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return { iso };
+}
+
 export function ageLabel(age) {
   if (!age) return "Age unknown";
   if (age.years >= 1) return age.years === 1 ? "1 year" : `${age.years} years`;

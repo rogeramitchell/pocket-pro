@@ -54,7 +54,7 @@ Do not ship raw PDF extraction. If a page is a graphic and the text cannot be re
 
 - Protocol tiles open BLS steps with section and page citations.
 - See-related links push a screen. Back returns to the screen you left.
-- Call notes persist in `localStorage`.
+- Call notes persist in `localStorage`. Dates show as M/d/yyyy. Each vital is logged on its own and grouped by the minute it was taken.
 - The service worker caches the app on first online load. It does not reload when the network drops or returns. A new version waits until **Update content** is tapped.
 - Screen wake lock starts after a tap. If the Wake Lock API is missing, a muted looping video is used.
 

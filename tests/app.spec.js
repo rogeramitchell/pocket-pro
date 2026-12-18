@@ -23,6 +23,24 @@ async function assertNoScroll(page) {
   expect(metrics.stageX, JSON.stringify(metrics)).toBeLessThanOrEqual(1);
 }
 
+async function tapDigits(page, digits) {
+  for (const key of digits) await page.getByRole("button", { name: key, exact: true }).click();
+}
+
+async function enterDob(page, month, day, year) {
+  await page.getByRole("button", { name: "Date of birth" }).click();
+  await page.getByRole("button", { name: /Month/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, month);
+  if (month.length === 1 && Number(month) < 2) await page.getByRole("button", { name: /Day/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, day);
+  if (day.length === 1 && Number(day) < 4) await page.getByRole("button", { name: /Year/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, year);
+  await page.getByRole("button", { name: "Save" }).click();
+}
+
 for (const size of sizes) {
   test(`no scroll at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -49,8 +67,20 @@ for (const size of sizes) {
     await page.getByRole("button", { name: "Back" }).click();
     await page.getByRole("button", { name: "Back" }).click();
     await page.getByRole("button", { name: "Call" }).click();
+    await page.getByRole("button", { name: "Patient" }).click();
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "Date of birth" }).click();
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "CC + HPI" }).click();
+    await expect(page.getByLabel("Chief complaint")).toBeVisible();
+    await expect(page.getByLabel("HPI")).toBeVisible();
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "Back" }).click();
     await page.getByRole("button", { name: "Vitals" }).click();
-    await page.getByRole("button", { name: "Add vitals set" }).click();
+    await assertNoScroll(page);
+    await page.getByRole("button", { name: "HR", exact: true }).click();
     await assertNoScroll(page);
     await page.getByRole("button", { name: "Back" }).click();
     await page.getByRole("button", { name: "Back" }).click();
@@ -82,28 +112,24 @@ test("abnormal vital is flagged and typeahead stores a canonical name", async ({
   await page.goto("./");
   await page.getByRole("button", { name: "Call" }).click();
   await page.getByRole("button", { name: "Patient" }).click();
-  await page.getByRole("button", { name: /Date of birth/ }).click();
-  await page.getByRole("button", { name: "Clear" }).click();
-  for (const key of ["1", "9", "8", "0"]) await page.getByRole("button", { name: key, exact: true }).click();
-  await page.getByRole("button", { name: "Month" }).click();
-  await page.getByRole("button", { name: "Clear" }).click();
-  await page.getByRole("button", { name: "0", exact: true }).click();
-  await page.getByRole("button", { name: "1", exact: true }).click();
-  await page.getByRole("button", { name: "Day" }).click();
-  await page.getByRole("button", { name: "Clear" }).click();
-  await page.getByRole("button", { name: "1", exact: true }).click();
-  await page.getByRole("button", { name: "5", exact: true }).click();
-  await page.getByRole("button", { name: "Save" }).click();
+  await enterDob(page, "1", "15", "1980");
+  await expect(page.getByText("1/15/1980")).toBeVisible();
+  const born = new Date(1980, 0, 15);
+  const now = new Date();
+  let years = now.getFullYear() - born.getFullYear();
+  if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) years -= 1;
+  await expect(page.locator(".age")).toHaveText(years === 1 ? "1 year" : `${years} years`);
+  await expect(page.locator(".stage .card")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Vitals" }).click();
-  await page.getByRole("button", { name: "Add vitals set" }).click();
-  await page.getByRole("button", { name: "1", exact: true }).click();
-  await page.getByRole("button", { name: "4", exact: true }).click();
-  await page.getByRole("button", { name: "0", exact: true }).click();
+  await page.getByRole("button", { name: "HR", exact: true }).click();
+  await tapDigits(page, "140");
+  await expect(page.getByText("HIGH")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/HR 140/)).toBeVisible();
   await expect(page.getByText("HIGH")).toBeVisible();
 
-  await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "History" }).click();
   await page.getByRole("button", { name: /Medications/ }).click();
@@ -129,26 +155,126 @@ test("call data survives reload and copy produces plain text", async ({ page, co
   await expect(page.locator("#copy-status")).toContainText(/Copied|Copy failed/);
 });
 
-test("vitals pad keeps the range note on a short phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
+test("DOB pad remembers partial entry and maps a two-digit year", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
   await page.getByRole("button", { name: "Call" }).click();
   await page.getByRole("button", { name: "Patient" }).click();
-  await page.getByRole("button", { name: /Date of birth/ }).click();
-  await page.getByRole("button", { name: "Clear" }).click();
-  for (const key of ["1", "9", "8", "0"]) await page.getByRole("button", { name: key, exact: true }).click();
+  await page.getByRole("button", { name: "Date of birth" }).click();
+  await tapDigits(page, "1");
+  await expect(page.getByRole("button", { name: /Month/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Patient" }).click();
+  await page.getByRole("button", { name: "Date of birth" }).click();
+  await expect(page.getByRole("button", { name: /Month/ })).toContainText("1");
+  await expect(page.getByRole("button", { name: /Month/ })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: /Day/ }).click();
+  await tapDigits(page, "15");
+  await expect(page.getByRole("button", { name: /Year/ })).toHaveAttribute("aria-pressed", "true");
+
+  const now = new Date();
+  const currentTwo = now.getFullYear() % 100;
+  const olderTwo = String((currentTwo + 1) % 100).padStart(2, "0");
+  const olderYear = 1900 + Number(olderTwo);
+  await tapDigits(page, olderTwo);
   await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(`1/15/${olderYear}`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Date of birth" }).click();
+  await page.getByRole("button", { name: /Month/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, "02");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, "30");
+  await page.getByRole("button", { name: /Year/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, "1980");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("That date is not valid.")).toBeVisible();
+
+  const future = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  await page.getByRole("button", { name: /Month/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, String(future.getMonth() + 1).padStart(2, "0"));
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, String(future.getDate()).padStart(2, "0"));
+  await page.getByRole("button", { name: /Year/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, String(future.getFullYear()));
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Date of birth cannot be in the future.")).toBeVisible();
+});
+
+test("vitals log separately and group by minute", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Patient" }).click();
+  await enterDob(page, "01", "15", "1980");
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Vitals" }).click();
-  await page.getByRole("button", { name: "Add vitals set" }).click();
+  await page.getByRole("button", { name: "HR", exact: true }).click();
+  await tapDigits(page, "140");
+  await expect(page.getByText("HIGH")).toBeVisible();
+  await expect(page.getByText(/no adult table/i)).toBeVisible();
+  await assertNoScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Glucose" }).click();
-  for (const key of ["3", "0", "0"]) await page.getByRole("button", { name: key, exact: true }).click();
+  await tapDigits(page, "300");
   await expect(page.getByText("HIGH")).toBeVisible();
   await expect(page.getByText(/no normal glucose range/i)).toBeVisible();
   await assertNoScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "RACE" }).click();
-  await page.getByRole("button", { name: "6", exact: true }).click();
+  await tapDigits(page, "6");
   await expect(page.getByText(/Comprehensive Stroke Center/)).toBeVisible();
+  await assertNoScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  await tapDigits(page, "120");
+  await expect(page.getByRole("button", { name: "DBP" })).toHaveAttribute("aria-pressed", "true");
+  await tapDigits(page, "80");
+  await page.getByRole("button", { name: "Save" }).click();
+  const groups = page.locator(".vital-group");
+  await expect(groups).toHaveCount(1);
+  await expect(page.getByText(/HR 140/)).toBeVisible();
+  await expect(page.getByText(/Glucose 300/)).toBeVisible();
+  await expect(page.getByText(/BP 120\/80/)).toBeVisible();
+  await assertNoScroll(page);
+});
+
+test("CC and HPI stay visible in a short viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "CC + HPI" }).click();
+  await page.setViewportSize({ width: 360, height: 360 });
+  await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--app-height") === "360px");
+  const boxes = await page.evaluate(() => {
+    const cc = document.querySelector(".field.cc").getBoundingClientRect();
+    const hpi = document.querySelector(".field.hpi").getBoundingClientRect();
+    return {
+      ccTop: cc.top,
+      ccBottom: cc.bottom,
+      hpiTop: hpi.top,
+      hpiBottom: hpi.bottom,
+      ccHeight: cc.height,
+      hpiHeight: hpi.height,
+      view: window.innerHeight,
+    };
+  });
+  expect(boxes.ccTop).toBeGreaterThanOrEqual(0);
+  expect(boxes.hpiBottom).toBeLessThanOrEqual(boxes.view + 1);
+  expect(boxes.ccHeight).toBeGreaterThan(20);
+  expect(boxes.hpiHeight).toBeGreaterThan(boxes.ccHeight * 1.4);
+  expect(boxes.hpiHeight).toBeLessThan(boxes.ccHeight * 2.6);
   await assertNoScroll(page);
 });
 
