@@ -5,3 +5,4 @@ playwright-report/
 .DS_Store
 dist/
 app/content/bundle.json
+debug.log
