@@ -825,18 +825,21 @@ test("live call-aware contraindications, dose limits, and intervention logging",
   await expect(page.getByText(/1 dose remaining/)).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
 
-  // Log Aspirin 243 mg remainder from ACS
+  // Log Aspirin 3 x 81 mg tablets (243 mg) from ACS without text input box
   await page.locator(".med-row", { hasText: "Aspirin" }).getByRole("button", { name: "Log" }).click();
-  await page.getByRole("button", { name: /243 mg remainder/ }).click();
+  await expect(page.locator("#intDetail")).toHaveCount(0);
+  await page.getByRole("button", { name: /3 × 81 mg tablets/ }).click();
   await page.getByRole("button", { name: "Log Aspirin" }).click();
 
   // Log OPA from Call Hub Interventions
   await page.getByRole("button", { name: "Call" }).click();
   await page.getByRole("button", { name: "Back to Call" }).click();
   await page.getByRole("button", { name: /Interventions/ }).click();
+  await assertNoScroll(page);
   await page.getByRole("button", { name: "OPA", exact: true }).click();
+  await assertNoScroll(page);
   await page.getByRole("button", { name: "Log OPA" }).click();
-  await expect(page.getByText("Logged This Call (4)")).toBeVisible();
+  await expect(page.getByText(/OPA · OPA placed/)).toBeVisible();
 
   // Verify Handoff & Print and Copy include chronological interventions
   await page.getByRole("button", { name: "Back to Call" }).click();
@@ -848,7 +851,7 @@ test("live call-aware contraindications, dose limits, and intervention logging",
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain("INTERVENTIONS");
     expect(text).toContain("Own nitroglycerin");
-    expect(text).toContain("243 mg remainder");
+    expect(text).toContain("3 × 81 mg tablets");
     expect(text).toContain("OPA");
   }
   await page.getByRole("button", { name: "Print" }).click();

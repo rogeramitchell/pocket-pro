@@ -9,7 +9,6 @@ import {
   findMedicationRecord,
   homeMedCautions,
   INTERVENTION_CATALOG,
-  INTERVENTION_GROUPS,
   interventionDef,
   interventionKindsForMed,
   medicationProfile,
@@ -111,7 +110,7 @@ function frameShortLabel(item) {
   if (item.name === "vitals") return "Vitals";
   if (item.name === "meds") return "Meds";
   if (item.name === "homemed") return "Med Info";
-  if (item.name === "interventions") return "Interventions";
+  if (item.name === "interventions") return "Actions";
   if (item.name === "als") return "ALS";
   if (item.name === "sources") return "Sources";
   if (item.name === "med") return medById(item.medId)?.name || "Med";
@@ -1240,47 +1239,54 @@ function conditionView() {
 
 function interventionsView() {
   const band = effectiveBand();
-  const logged = (state.call.interventions || []).slice().reverse();
+  const logged = (state.call.interventions || []).slice();
+  const groups = groupVitals(logged); // Reuses chronological minute grouping!
+  const { slice, pages } = pageSlice(groups, frame().page, 2);
   const armed = state.draft.armedChip;
   const toast = state.toast ? `<div class="banner ok">${esc(state.toast)}</div>` : "";
 
-  const groupCards = INTERVENTION_GROUPS.map((grp) => {
-    const items = INTERVENTION_CATALOG.filter((item) => item.group === grp.id);
-    return `<div class="card">
-      <span class="kicker">${esc(grp.label)}</span>
-      <div class="int-group-grid" style="margin-top:5px;">
-        ${items.map((item) => {
-          const r = evaluateInterventionReadiness(item.kind, state.call, state.bundle, band);
-          return `<button class="int-pick-btn" data-act="logint" data-kind="${esc(item.kind)}">
-            <span class="dot ${esc(r.status)}" aria-hidden="true"></span>
-            <span>${esc(item.label)}</span>
-          </button>`;
-        }).join("")}
-      </div>
-    </div>`;
-  }).join("");
-
-  const logList = logged.length
-    ? `<div class="card">
-        <span class="kicker">Logged This Call (${logged.length})</span>
-        <div class="chips" style="margin-top:6px;">
-          ${logged.map((item) => {
-            const on = armed && armed.list === "interventions" && armed.value === item.id;
-            if (on) {
-              return `<button class="chip armed" data-act="confirm-drop-int" data-id="${esc(item.id)}">Remove ${esc(item.time)} ${esc(item.short || item.label)}?</button>`;
-            }
-            return `<button class="chip" data-act="arm-drop" data-list="interventions" data-value="${esc(item.id)}"><span class="num">${esc(item.time)}</span> · ${esc(item.label)}${item.detail ? ` (${esc(item.detail)})` : ""}</button>`;
-          }).join("")}
-        </div>
-      </div>`
-    : `<div class="card"><span class="muted">No interventions logged yet.</span></div>`;
+  const pickBtn = (kind, label, cls = "") => {
+    const r = evaluateInterventionReadiness(kind, state.call, state.bundle, band);
+    return `<button class="int-grid-btn ${cls}" data-act="logint" data-kind="${esc(kind)}">
+      <span class="dot ${esc(r.status)}" aria-hidden="true"></span>
+      <span>${esc(label)}</span>
+    </button>`;
+  };
 
   return `${header("Interventions", true)}
-    <div class="stage scrollable">
+    <div class="stage">
       ${toast}
-      ${groupCards}
-      ${logList}
+      <div class="int-section-label">Airway &amp; Oxygen</div>
+      <div class="int-pick">
+        ${pickBtn("opa", "OPA")}
+        ${pickBtn("npa", "NPA")}
+        ${pickBtn("nc", "NC")}
+        ${pickBtn("nrb", "NRB")}
+        ${pickBtn("cpap", "CPAP")}
+        ${pickBtn("bvm", "BVM")}
+        ${pickBtn("trach", "Trach", "int-wide")}
+      </div>
+      <div class="int-section-label">Medications</div>
+      <div class="int-pick int-pick-meds">
+        ${pickBtn("epinephrine", "Epi IM")}
+        ${pickBtn("glucose", "Oral Glucose")}
+        ${pickBtn("aspirin", "Aspirin")}
+        ${pickBtn("naloxone", "Naloxone")}
+        ${pickBtn("albuterol", "Albuterol")}
+        ${pickBtn("mdi", "Own MDI")}
+        ${pickBtn("nitroglycerin", "Own NTG", "int-wide")}
+      </div>
+      <div class="vital-log">
+        ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((item) => {
+          const on = armed && armed.list === "interventions" && armed.value === item.id;
+          if (on) {
+            return `<button class="vital-row armed-row" data-act="confirm-drop-int" data-id="${esc(item.id)}">Remove ${esc(item.short || item.label)}?</button>`;
+          }
+          return `<button class="vital-row" data-act="arm-drop" data-list="interventions" data-value="${esc(item.id)}"><span><strong>${esc(item.label)}</strong>${item.detail ? ` · ${esc(item.detail)}` : ""}</span></button>`;
+        }).join("")}</div>`).join("") || `<div class="card"><span class="muted">No interventions yet.</span></div>`}
+      </div>
     </div>
+    ${pager(frame().page, pages)}
     ${bottomNav()}`;
 }
 
@@ -1314,23 +1320,17 @@ function logInterventionView() {
     : `Log ${def?.short || def?.label || "Intervention"}`;
 
   return `${header(`Log ${def?.short || def?.label || "Intervention"}`, true)}
-    <div class="stage scrollable">
+    <div class="stage">
       ${siblingTabs}
       <div class="card readiness-card ${esc(readiness.status)}">
         <span class="kicker">Live Readiness · ${esc(readiness.badge)}</span>
-        <p style="margin:4px 0 0;font-size:13.5px;font-weight:700;">${esc(readiness.message || "Ready to log.")}</p>
+        <p style="margin:4px 0 0;font-size:14px;font-weight:700;">${esc(readiness.message || "Ready to log.")}</p>
       </div>
-      <div class="card">
-        <span class="kicker">Quick Detail</span>
-        <div class="chips" style="margin-top:6px;">
-          ${presets.map((p) => `<button class="chip" data-act="intpreset" data-value="${esc(p)}" style="${draft.detail === p ? "background:var(--blue);color:#fff;border-color:var(--blue);" : ""}">${esc(p)}</button>`).join("")}
-        </div>
-        <div class="field" style="margin-top:8px;">
-          <label for="intDetail">Note / Dose / Rate</label>
-          <input id="intDetail" data-field="intDetail" value="${esc(draft.detail || "")}" placeholder="Optional detail" autocomplete="off">
-        </div>
+      <div class="int-section-label">Delivery / Dose</div>
+      <div class="int-choice-list">
+        ${presets.map((p) => `<button class="int-choice-btn" data-act="intpreset" data-value="${esc(p)}" aria-pressed="${draft.detail === p}">${esc(p)}</button>`).join("")}
       </div>
-      <button class="${btnCls}" data-act="saveint">${esc(btnLabel)}</button>
+      <button class="${btnCls} int-save-btn" data-act="saveint">${esc(btnLabel)}</button>
     </div>
     ${bottomNav()}`;
 }
@@ -1425,10 +1425,6 @@ function bind() {
     });
     input.addEventListener("input", () => {
       const field = input.getAttribute("data-field");
-      if (field === "intDetail") {
-        if (state.draft.intervention) state.draft.intervention.detail = input.value;
-        return;
-      }
       if (field === "query" || field === "medQuery" || field === "allergyQuery" || field === "alsQuery") {
         const list = listForField(field);
         if (list && isNoneList(list)) state.call[list] = [];

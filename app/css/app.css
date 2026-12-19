@@ -1230,21 +1230,66 @@ button:disabled { opacity: 0.42; cursor: default; }
 .lung-btn[aria-pressed="true"].sev-high { background: var(--solid-red-bg); border-color: var(--solid-red-bg); color: var(--solid-red-ink); }
 
 /* Interventions picker & logger */
-.int-group-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+.int-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  flex: none;
 }
-.int-pick-btn {
-  min-height: 38px;
-  padding: 4px 10px;
-  font-size: 13px;
+.int-pick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  flex: none;
+}
+.int-pick-meds {
+  grid-template-columns: repeat(3, 1fr);
+}
+.int-grid-btn {
+  min-height: 44px;
+  padding: 4px 6px;
+  font-size: 13.5px;
   font-weight: 700;
 }
-.int-pick-btn .dot {
+.int-grid-btn.int-wide { grid-column: span 2; }
+.int-pick-meds .int-grid-btn.int-wide { grid-column: 1 / -1; }
+.int-grid-btn .dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
+  flex: none;
+}
+.vital-row.armed-row {
+  background: var(--solid-red-bg);
+  color: var(--solid-red-ink);
+  justify-content: center;
+  font-weight: 800;
+}
+.int-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+.int-choice-btn {
+  min-height: 48px;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.int-choice-btn[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.int-save-btn {
+  margin-top: auto;
+  min-height: 52px;
+  font-size: 16px;
   flex: none;
 }
 .dot.ok { background: var(--green); }
@@ -1380,6 +1425,9 @@ html.short-viewport .complaint-stage .hpi { min-height: 44px; }
   .pad { gap: 3px; }
   .pad button { min-height: 40px; font-size: 19px; }
   .pad-status-slot { height: 58px; font-size: 12px; }
+  .int-grid-btn { min-height: 36px; font-size: 12.5px; padding: 3px 4px; }
+  .int-choice-btn { min-height: 42px; padding: 8px 12px; font-size: 14px; }
+  .int-save-btn { min-height: 44px; }
   .note { font-size: 10.5px; }
 }
 
