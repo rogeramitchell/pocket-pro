@@ -110,7 +110,6 @@
 html, body {
   margin: 0;
   height: 100%;
-  height: var(--app-height, 100dvh);
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
@@ -261,6 +260,13 @@ button:disabled { opacity: 0.42; cursor: default; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  flex: none;
+  border: 1px solid var(--line);
 }
 
 .back-btn {

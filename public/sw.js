@@ -1,4 +1,4 @@
-const CACHE = "pocket-pro-f688b459b46e";
+const CACHE = "pocket-pro-1ed6ef1f7d44";
 const PRECACHE = [
   "./content/bundle.json",
   "./css/app.css",
@@ -14,6 +14,10 @@ const PRECACHE = [
   "./js/vitals.js",
   "./js/wakelock.js",
   "./manifest.webmanifest",
+  "./media/apple-touch-icon.png",
+  "./media/icon-192.png",
+  "./media/icon-512.png",
+  "./media/icon.svg",
   "./media/nosleep.mp4"
 ];
 

@@ -1353,3 +1353,30 @@ test("foldable and landscape tablet split view renders Protocols left, Call righ
   await expect(page.locator(".split-panes")).toHaveCount(0);
   await expect(page.locator(".bottom-nav")).toBeVisible();
 });
+
+test("NJ EMT line-art badge renders on home screen and PWA icon assets resolve", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  const logo = page.locator(".brand-logo");
+  await expect(logo).toBeVisible();
+  const loaded = await logo.evaluate((img) => img.complete && img.naturalWidth > 0);
+  expect(loaded).toBe(true);
+
+  const assetChecks = await page.evaluate(async () => {
+    const manifest = await (await fetch("./manifest.webmanifest")).json();
+    const urls = [
+      "./media/icon.svg",
+      "./media/apple-touch-icon.png",
+      ...manifest.icons.map((i) => i.src),
+    ];
+    const statuses = [];
+    for (const u of urls) {
+      const res = await fetch(u);
+      statuses.push({ url: u, status: res.status });
+    }
+    return { manifest, statuses };
+  });
+
+  expect(assetChecks.manifest.icons.map((i) => i.sizes)).toEqual(["192x192", "512x512"]);
+  for (const s of assetChecks.statuses) expect(s.status).toBe(200);
+});

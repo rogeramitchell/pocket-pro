@@ -185,9 +185,13 @@ function header(title, back, extra = "") {
   const wakeBtn = isSplitLayout() && ws === "ref"
     ? ""
     : `<button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${icon("wake")}<span>${wakeText}</span></button>`;
+  const logo = !back && ws === "ref"
+    ? `<img class="brand-logo" src="./media/icon.svg" alt="" aria-hidden="true">`
+    : "";
   return `<header class="top">
     ${back ? backButtonHtml() : ""}
     ${homeBtn}
+    ${logo}
     <h1>${esc(title)}</h1>
     ${extra}
     ${wakeBtn}
