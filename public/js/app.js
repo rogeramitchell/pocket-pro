@@ -1359,24 +1359,32 @@ function interventionsView() {
     <div class="stage">
       ${toast}
       <div class="int-section-label">Airway &amp; Oxygen</div>
-      <div class="int-pick">
-        ${pickBtn("opa", "OPA")}
-        ${pickBtn("npa", "NPA")}
-        ${pickBtn("nc", "NC")}
-        ${pickBtn("nrb", "NRB")}
-        ${pickBtn("cpap", "CPAP")}
-        ${pickBtn("bvm", "BVM")}
-        ${pickBtn("trach", "Trach", "int-wide")}
+      <div class="int-pick-group">
+        <div class="int-pick cols-4">
+          ${pickBtn("nc", "Nasal")}
+          ${pickBtn("nrb", "NRB")}
+          ${pickBtn("cpap", "CPAP")}
+          ${pickBtn("bvm", "BVM")}
+        </div>
+        <div class="int-pick cols-3">
+          ${pickBtn("opa", "OPA")}
+          ${pickBtn("npa", "NPA")}
+          ${pickBtn("trach", "Trach")}
+        </div>
       </div>
       <div class="int-section-label">Medications</div>
-      <div class="int-pick int-pick-meds">
-        ${pickBtn("epinephrine", "Epi IM")}
-        ${pickBtn("glucose", "Oral Glucose")}
-        ${pickBtn("aspirin", "Aspirin")}
-        ${pickBtn("naloxone", "Naloxone")}
-        ${pickBtn("albuterol", "Albuterol")}
-        ${pickBtn("mdi", "Own MDI")}
-        ${pickBtn("nitroglycerin", "Own NTG", "int-wide")}
+      <div class="int-pick-group">
+        <div class="int-pick cols-3">
+          ${pickBtn("aspirin", "Aspirin")}
+          ${pickBtn("albuterol", "Albuterol")}
+          ${pickBtn("epinephrine", "Epipen")}
+        </div>
+        <div class="int-pick cols-4">
+          ${pickBtn("glucose", "Oral Glucose")}
+          ${pickBtn("naloxone", "Naloxone")}
+          ${pickBtn("mdi", "Own MDI")}
+          ${pickBtn("nitroglycerin", "Own Nitro")}
+        </div>
       </div>
       <div class="vital-log">
         ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((item) => {

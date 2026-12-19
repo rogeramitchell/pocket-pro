@@ -213,6 +213,7 @@ test("DOB pad remembers partial entry and maps a two-digit year", async ({ page 
 });
 
 test("vitals log separately and group by minute", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-06-15T10:15:10") });
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("./");
   await page.evaluate(() => localStorage.clear());
@@ -846,6 +847,18 @@ test("live call-aware contraindications, dose limits, and intervention logging",
   await page.getByRole("button", { name: "Back to Call" }).click();
   await page.getByRole("button", { name: /Interventions/ }).click();
   await assertNoScroll(page);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await assertNoScroll(page);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const pickRows = await page.locator(".int-pick").evaluateAll((rows) =>
+    rows.map((row) => Array.from(row.querySelectorAll("button")).map((b) => b.innerText.trim()))
+  );
+  expect(pickRows).toEqual([
+    ["Nasal", "NRB", "CPAP", "BVM"],
+    ["OPA", "NPA", "Trach"],
+    ["Aspirin", "Albuterol", "Epipen"],
+    ["Oral Glucose", "Naloxone", "Own MDI", "Own Nitro"],
+  ]);
   await page.getByRole("button", { name: "OPA", exact: true }).click();
   await assertNoScroll(page);
   await page.getByRole("button", { name: "Log OPA" }).click();

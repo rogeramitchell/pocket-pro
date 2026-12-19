@@ -1271,23 +1271,29 @@ button:disabled { opacity: 0.42; cursor: default; }
   color: var(--muted);
   flex: none;
 }
+.int-pick-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: none;
+}
 .int-pick {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 5px;
   flex: none;
 }
-.int-pick-meds {
-  grid-template-columns: repeat(3, 1fr);
-}
+.int-pick.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.int-pick.cols-3 { grid-template-columns: repeat(3, 1fr); }
 .int-grid-btn {
   min-height: 44px;
-  padding: 4px 6px;
-  font-size: 13.5px;
+  min-width: 0;
+  padding: 4px 5px;
+  font-size: 13px;
+  line-height: 1.15;
   font-weight: 700;
+  text-align: center;
 }
-.int-grid-btn.int-wide { grid-column: span 2; }
-.int-pick-meds .int-grid-btn.int-wide { grid-column: 1 / -1; }
 .int-grid-btn .dot {
   width: 8px;
   height: 8px;
@@ -1531,7 +1537,7 @@ html.short-viewport .complaint-stage .hpi { min-height: 44px; }
   .pad { gap: 3px; }
   .pad button { min-height: 40px; font-size: 19px; }
   .pad-status-slot { height: 58px; font-size: 12px; }
-  .int-grid-btn { min-height: 36px; font-size: 12.5px; padding: 3px 4px; }
+  .int-grid-btn { min-height: 36px; font-size: 12px; padding: 3px 4px; }
   .int-choice-btn { min-height: 42px; padding: 8px 12px; font-size: 14px; }
   .int-save-btn { min-height: 44px; }
   .note { font-size: 10.5px; }
