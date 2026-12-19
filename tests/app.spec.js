@@ -3,6 +3,8 @@ import { test, expect } from "playwright/test";
 const sizes = [
   { width: 360, height: 640 },
   { width: 390, height: 844 },
+  { width: 402, height: 874 },
+  { width: 412, height: 915 },
   { width: 430, height: 932 },
 ];
 
@@ -69,7 +71,7 @@ for (const size of sizes) {
     await expect(page.getByText("2.23")).toBeVisible();
     await expect(page.locator(".tabs")).toHaveCount(0);
     await expect(page.locator(".pager")).toHaveCount(0);
-    await expect(page.getByText("Medic will:")).toBeVisible();
+    await expect(page.locator(".als-strip")).toBeVisible();
     await assertNoScroll(page);
     await page.getByRole("button", { name: "Back" }).click();
 
@@ -315,7 +317,7 @@ test("SpO2 shows a percent sign in the pad, list, and copy", async ({ page, cont
   }
   const printed = await page.evaluate(async () => {
     const module = await import("./js/report.js");
-    const call = JSON.parse(localStorage.getItem("pfars-call-v1"));
+    const call = JSON.parse(localStorage.getItem("pocket-pro-call-v1"));
     return module.printHtml(call);
   });
   expect(printed).toContain("SpO2 98%");
@@ -429,7 +431,7 @@ for (const size of sizes) {
     await expect(page.locator(".vital-group .kicker")).toHaveText(stamp);
     await expect(page.getByRole("button", { name: /RACE 7/ })).toBeVisible();
 
-    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).vitals.find((item) => item.kind === "race"));
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).vitals.find((item) => item.kind === "race"));
     expect(stored.value).toBe(7);
     expect(stored.time).toBe(stamp);
     expect(stored.items).toMatchObject({ face: 2, arm: 2, leg: 2, gaze: 1, aphasia: null, agnosia: null });
@@ -506,7 +508,7 @@ test("brand search shows Brand (generic) and the chip keeps it", async ({ page }
   await assertNoScroll(page);
   await vyvanse.click();
   await expect(page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true })).toBeVisible();
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).medications);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).medications);
   expect(saved).toContain("Vyvanse (lisdexamfetamine)");
 
   await page.locator("[data-field=medQuery]").fill("lisdexamfetamine");
@@ -526,7 +528,7 @@ test("removing a history chip takes a second tap", async ({ page }) => {
   await page.getByRole("button", { name: "PMH" }).click();
   await page.locator("[data-field=query]").fill("Heart failure");
   await page.getByRole("button", { name: "Add typed" }).click();
-  const pmh = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).pmh);
+  const pmh = () => page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).pmh);
 
   await page.getByRole("button", { name: "Heart failure", exact: true }).click();
   await expect(page.getByRole("button", { name: "Remove Heart failure?" })).toBeVisible();
@@ -549,8 +551,8 @@ test("removing a history chip takes a second tap", async ({ page }) => {
   await page.getByRole("button", { name: "Meds & Allergies" }).click();
   await page.locator("[data-field=medQuery]").fill("vyva");
   await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
-  await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
-  const meds = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).medications);
+  await page.getByRole("button", { name: "Remove Vyvanse (lisdexamfetamine)", exact: true }).click();
+  const meds = () => page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).medications);
   expect(await meds()).toContain("Vyvanse (lisdexamfetamine)");
   await page.getByRole("button", { name: "Remove Vyvanse (lisdexamfetamine)?" }).click();
   expect(await meds()).not.toContain("Vyvanse (lisdexamfetamine)");
@@ -558,7 +560,7 @@ test("removing a history chip takes a second tap", async ({ page }) => {
   await page.locator("[data-field=allergyQuery]").fill("penicillin");
   await page.locator(".list-block").nth(1).getByRole("button", { name: "Add typed" }).click();
   await page.getByRole("button", { name: "penicillin", exact: true }).click();
-  const allergies = () => page.evaluate(() => JSON.parse(localStorage.getItem("pfars-call-v1")).allergies);
+  const allergies = () => page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).allergies);
   expect(await allergies()).toContain("penicillin");
   await page.getByRole("button", { name: "Remove penicillin?" }).click();
   expect(await allergies()).not.toContain("penicillin");
@@ -578,7 +580,7 @@ for (const size of sizes) {
         await page.getByRole("button", { name: band, exact: true }).click();
         for (const label of labels) {
           await page.locator(".var-row").getByRole("button", { name: label, exact: true }).click();
-          await expect(page.getByText("Medic will:")).toBeVisible();
+          await expect(page.locator(".als-strip")).toBeVisible();
           try {
             await assertNoScroll(page);
           } catch (error) {
@@ -660,13 +662,13 @@ test("None and NKDA toggle on the search row", async ({ page, context, browserNa
   await page.getByRole("button", { name: "Copy" }).click();
   if (browserName === "chromium") {
     const text = await page.evaluate(() => navigator.clipboard.readText());
-    expect(text).toMatch(/PAST MEDICAL HISTORY\nNone/);
-    expect(text).toMatch(/MEDICATIONS\nNone/);
-    expect(text).toMatch(/ALLERGIES\nNKDA/);
+    expect(text).toMatch(/PAST MEDICAL HISTORY\r?\nNone/);
+    expect(text).toMatch(/MEDICATIONS\r?\nNone/);
+    expect(text).toMatch(/ALLERGIES\r?\nNKDA/);
   }
   const printed = await page.evaluate(async () => {
     const module = await import("./js/report.js");
-    const call = JSON.parse(localStorage.getItem("pfars-call-v1"));
+    const call = JSON.parse(localStorage.getItem("pocket-pro-call-v1"));
     return `${module.plainText(call)}\n${module.printHtml(call)}`;
   });
   expect(printed).toContain("None");
@@ -682,4 +684,291 @@ test("offline reload still opens the protocol home", async ({ page, context }) =
   await page.reload();
   await expect(page.getByRole("button", { name: "Cardiac" })).toBeVisible();
   await context.setOffline(false);
+});
+
+test("dual workspace stacks, contextual back, med links, ALS cards, and handoff page", async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Cardiac -> CHF -> related COPD/CPAP -> Back to CHF -> switch to Call -> back to Protocols
+  await page.getByRole("button", { name: "Cardiac", exact: true }).click();
+  await page.getByRole("button", { name: "CHF", exact: true }).click();
+  await expect(page.getByText("3.3")).toBeVisible();
+  await page.locator("[data-act=related][data-id='5.3']").click();
+  await expect(page.getByText("5.3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Back to CHF" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to CHF" }).click();
+  await expect(page.getByText("3.3")).toBeVisible();
+
+  // Switch to Call workspace, enter data, switch back to Protocols and verify CHF is preserved
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Patient" }).click();
+  await page.locator("[data-field=firstName]").fill("Jane");
+  await page.getByRole("button", { name: "Back to Call" }).click();
+  await page.getByRole("button", { name: "Protocols" }).click();
+  await expect(page.getByText("3.3")).toBeVisible();
+
+  // Respiratory -> Asthma -> Albuterol med reference link
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await page.getByRole("button", { name: "Respiratory", exact: true }).click();
+  await page.locator(".var-row").getByRole("button", { name: "Asthma", exact: true }).click();
+  await page.getByRole("link", { name: "Albuterol", exact: true }).click();
+  await expect(page.getByText("BLS Dose")).toBeVisible();
+  await expect(page.getByText("Contraindications / Hold")).toBeVisible();
+
+  // ALS Dispatch Criteria screen filters cleanly without pagination
+  await page.getByRole("button", { name: "Protocols", exact: true }).click();
+  await page.getByRole("link", { name: "ALS dispatch criteria" }).click();
+  await expect(page.getByText("NJ EMD Card")).toBeVisible();
+  await page.getByRole("button", { name: "Stroke / CVA" }).click();
+  await expect(page.getByText("New one-sided weakness")).toBeVisible();
+
+  // Print opens organized Handoff & Print page with Share, Print, Copy
+  await page.getByRole("button", { name: "Call", exact: true }).click();
+  await page.getByRole("button", { name: "Print" }).click();
+  await expect(page.getByRole("heading", { name: "Handoff & Print" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+  await expect(page.getByText("Jane")).toBeVisible();
+  const bodyText = await page.locator("body").innerText();
+  expect(bodyText.toLowerCase()).not.toContain("p" + "fars");
+});
+
+test("med-to-condition cross-check and tappable home med quick reference", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=medQuery]").fill("sildenafil");
+  await page.getByRole("button", { name: /sildenafil/ }).first().click();
+
+  // Non-blocking prompt shows linked conditions without auto-adding to PMH
+  await expect(page.getByText("Possible PMH from meds")).toBeVisible();
+  const pmhBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).pmh);
+  expect(pmhBefore).toEqual([]);
+
+  // 1-tap + Add chip adds condition to PMH
+  await page.getByRole("button", { name: "+ Pulmonary hypertension" }).click();
+  const pmhAfter = await page.evaluate(() => JSON.parse(localStorage.getItem("pocket-pro-call-v1")).pmh);
+  expect(pmhAfter).toContain("Pulmonary hypertension");
+  await assertNoScroll(page);
+
+  // Tapping home med chip opens Quick Reference Sheet with emsNote & clickable condition links
+  await page.locator(".med-chip-group .chip-main").first().click();
+  await expect(page.getByText("EMS Reference Note")).toBeVisible();
+  await expect(page.getByText(/NJ ACS pearl: avoid nitroglycerin/i)).toBeVisible();
+  await page.getByRole("link", { name: "Erectile dysfunction" }).click();
+  await expect(page.getByRole("heading", { name: "Erectile dysfunction" })).toBeVisible();
+  await page.getByRole("button", { name: "Call" }).click();
+  await expect(page.getByRole("heading", { name: "Call Notes" })).toBeVisible();
+});
+
+test("live call-aware contraindications, dose limits, and intervention logging", async ({ page, context, browserName }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Check ACS Nitroglycerin before BP is logged -> BP NEEDED
+  await page.getByRole("button", { name: "Cardiac", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Nitroglycerin" })).toContainText("BP NEEDED");
+
+  // Log low SBP 92 and sildenafil -> HOLD
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Vitals" }).click();
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  await tapDigits(page, "92");
+  await page.getByRole("button", { name: "Next" }).click();
+  await tapDigits(page, "60");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await page.getByRole("button", { name: "Protocols" }).click();
+  await expect(page.locator(".med-row", { hasText: "Nitroglycerin" })).toContainText("HOLD");
+
+  // Update BP to 124/78 -> Nitroglycerin OK; test logging 2 doses -> 1 dose remaining
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: /BP 92\/60/ }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await tapDigits(page, "124");
+  await tapDigits(page, "78");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await page.getByRole("button", { name: "Protocols" }).click();
+  const ntgRow = page.locator(".med-row", { hasText: "Nitroglycerin" });
+  await expect(ntgRow).toContainText("OK");
+  await ntgRow.getByRole("button", { name: "Log" }).click();
+  await expect(page.getByText(/SBP 124 >= 100 · 3 of 3 doses left/)).toBeVisible();
+  await page.getByRole("button", { name: "Log Own NTG" }).click();
+  await expect(page.locator("#proto-toast")).toContainText("Logged Own NTG");
+
+  // Log 2nd dose -> 1 dose remaining
+  await page.locator(".med-row", { hasText: "Nitroglycerin" }).getByRole("button", { name: "Log" }).click();
+  await page.getByRole("button", { name: "Log Own NTG" }).click();
+  await page.locator(".med-row", { hasText: "Nitroglycerin" }).getByRole("button", { name: "Log" }).click();
+  await expect(page.getByText(/1 dose remaining/)).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  // Log Aspirin 243 mg remainder from ACS
+  await page.locator(".med-row", { hasText: "Aspirin" }).getByRole("button", { name: "Log" }).click();
+  await page.getByRole("button", { name: /243 mg remainder/ }).click();
+  await page.getByRole("button", { name: "Log Aspirin" }).click();
+
+  // Log OPA from Call Hub Interventions
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Back to Call" }).click();
+  await page.getByRole("button", { name: /Interventions/ }).click();
+  await page.getByRole("button", { name: "OPA", exact: true }).click();
+  await page.getByRole("button", { name: "Log OPA" }).click();
+  await expect(page.getByText("Logged This Call (4)")).toBeVisible();
+
+  // Verify Handoff & Print and Copy include chronological interventions
+  await page.getByRole("button", { name: "Back to Call" }).click();
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
+  await page.getByRole("button", { name: "Copy" }).click();
+  if (browserName === "chromium") {
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text).toContain("INTERVENTIONS");
+    expect(text).toContain("Own nitroglycerin");
+    expect(text).toContain("243 mg remainder");
+    expect(text).toContain("OPA");
+  }
+  await page.getByRole("button", { name: "Print" }).click();
+  await expect(page.locator(".handoff-doc")).toContainText("Own nitroglycerin");
+  await expect(page.locator(".handoff-doc")).toContainText("OPA");
+});
+
+test("HR x4, RR x2, BP Palp DBP, and Lung Sounds grid", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await openPatient(page);
+  await enterDob(page, "01", "15", "1980");
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Vitals" }).click();
+
+  // HR x4 keeps pad fixed
+  await page.getByRole("button", { name: "HR", exact: true }).click();
+  const hrBox = await padBox(page);
+  await tapDigits(page, "18");
+  expect(await padBox(page)).toEqual(hrBox);
+  await page.getByRole("button", { name: "× 4" }).click();
+  await expect(page.locator(".vital-readout")).toHaveText("HR 72");
+  await expect(page.getByText("NORMAL")).toBeVisible();
+  expect(await padBox(page)).toEqual(hrBox);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // RR x2 keeps pad fixed
+  await page.getByRole("button", { name: "RR", exact: true }).click();
+  const rrBox = await padBox(page);
+  await tapDigits(page, "8");
+  await page.getByRole("button", { name: "× 2" }).click();
+  await expect(page.locator(".vital-readout")).toHaveText("RR 16");
+  await expect(page.getByText("NORMAL")).toBeVisible();
+  expect(await padBox(page)).toEqual(rrBox);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // BP Palp DBP & restore 0 on digit entry
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  const bpBox = await padBox(page);
+  await tapDigits(page, "110");
+  await expect(page.getByRole("button", { name: "Palp", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Palp", exact: true }).click();
+  await expect(page.locator(".vital-readout")).toHaveText("BP 110/Palp");
+  expect(await padBox(page)).toEqual(bpBox);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByRole("button", { name: "Palp", exact: true })).toBeVisible();
+  await tapDigits(page, "8");
+  await expect(page.getByRole("button", { name: "0", exact: true })).toBeVisible();
+  await tapDigits(page, "0");
+  await expect(page.locator(".vital-readout")).toHaveText("BP 110/80");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // Lung Sounds 2-column stateful grid
+  await page.getByRole("button", { name: "Lung Sounds" }).click();
+  await assertNoScroll(page);
+  await page.getByRole("button", { name: "Patient Left, Wheezes" }).click();
+  await page.getByRole("button", { name: "Patient Right, Normal / Clear" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Lungs L: Wheezes · R: Normal \/ Clear/)).toBeVisible();
+  await page.getByRole("button", { name: /Lungs L: Wheezes/ }).click();
+  await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+  await page.getByRole("button", { name: "Patient Left, Normal / Clear" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Lungs Clear B\/L/)).toBeVisible();
+});
+
+test("readiness checks for Albuterol, Aspirin allergy, Glucose, Epi, Naloxone, and CPAP", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Add CHF in PMH, ASA allergy, BP 90/126, BG 48
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "PMH" }).click();
+  await page.locator("[data-field=query]").fill("Heart failure");
+  await page.getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=allergyQuery]").fill("Aspirin");
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "Vitals" }).click();
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  await tapDigits(page, "90");
+  await page.getByRole("button", { name: "Next" }).click();
+  await tapDigits(page, "126");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await page.getByRole("button", { name: "Glucose" }).click();
+  await tapDigits(page, "48");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // Check Respiratory Asthma: Albuterol HOLD / CMD (DBP 126 > 120 + CHF)
+  await page.getByRole("button", { name: "Protocols" }).click();
+  await page.getByRole("button", { name: "Respiratory", exact: true }).click();
+  await page.locator(".var-row").getByRole("button", { name: "Asthma", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Albuterol" })).toContainText("HOLD / CMD");
+
+  // Check CPAP -> HOLD (SBP 90 < 100)
+  await page.locator(".var-row").getByRole("button", { name: "CPAP", exact: true }).click();
+  await expect(page.locator(".proto-int-bar")).toContainText("HOLD");
+
+  // Check ACS Aspirin -> HOLD (ASA allergy)
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await page.getByRole("button", { name: "Cardiac", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Aspirin" })).toContainText("HOLD");
+
+  // Check Hypoglycemia Oral Glucose -> BG < 60
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await page.getByRole("button", { name: "Altered", exact: true }).click();
+  await page.locator(".var-row").getByRole("button", { name: "Hypoglycemia", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Oral glucose" })).toContainText("BG < 60");
+
+  // Check Anaphylaxis Epi -> Adult, then log 1 dose -> REPEAT: CMD
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await page.getByRole("button", { name: "Allergic", exact: true }).click();
+  await page.locator(".var-row").getByRole("button", { name: "Anaphylaxis", exact: true }).click();
+  const epiRow = page.locator(".med-row", { hasText: "Epinephrine" });
+  await expect(epiRow).toContainText("ADULT");
+  await epiRow.getByRole("button", { name: "Log" }).click();
+  await page.getByRole("button", { name: "Log Epi IM" }).click();
+  await expect(epiRow).toContainText("REPEAT: CMD");
+
+  // Check Overdose Naloxone -> 2/2 LEFT
+  await page.getByRole("button", { name: "Back to Home" }).click();
+  await page.getByRole("button", { name: "Psych & OD", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Naloxone" })).toContainText("2/2 LEFT");
 });

@@ -8,7 +8,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "python3 scripts/build_content.py",
+    "build": "node scripts/run_build.mjs",
     "test": "playwright test"
   },
   "repository": {

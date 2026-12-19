@@ -1,5 +1,5 @@
-const KEY = "pfars-call-v1";
-const UI_KEY = "pfars-ui-v1";
+const KEY = "pocket-pro-call-v1";
+const UI_KEY = "pocket-pro-ui-v1";
 
 export function emptyCall() {
   return {
@@ -13,6 +13,7 @@ export function emptyCall() {
     pmh: [],
     medications: [],
     allergies: [],
+    interventions: [],
   };
 }
 
@@ -67,6 +68,7 @@ export function loadCall() {
     const call = { ...emptyCall(), ...saved };
     if (!call.hpi && saved.complaint) call.hpi = saved.complaint;
     call.vitals = migrateVitals(call.vitals);
+    call.interventions = Array.isArray(call.interventions) ? call.interventions : [];
     return call;
   } catch {
     return emptyCall();

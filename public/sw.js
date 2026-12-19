@@ -1,9 +1,11 @@
-const CACHE = "pfars-bls-fec767c20ce0";
+const CACHE = "pocket-pro-d0a535378fc9";
 const PRECACHE = [
   "./content/bundle.json",
   "./css/app.css",
   "./index.html",
   "./js/app.js",
+  "./js/clinical.js",
+  "./js/icons.js",
   "./js/report.js",
   "./js/storage.js",
   "./js/vitals.js",

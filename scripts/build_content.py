@@ -127,7 +127,7 @@ def main() -> None:
             tree.update(path.read_bytes())
     release = tree.hexdigest()[:12]
     sw = (APP / "sw.js").read_text(encoding="utf-8")
-    sw = sw.replace("__CACHE_NAME__", f"pfars-bls-{release}")
+    sw = sw.replace("__CACHE_NAME__", f"pocket-pro-{release}")
     sw = sw.replace("__PRECACHE__", json.dumps(assets, indent=2))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
     # Keep the source app content in sync for local preview from app/.

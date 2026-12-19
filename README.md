@@ -8,7 +8,7 @@ On a call, an EMT-B needs two things fast: the right NJ BLS protocol at a glance
 
 ### Who it's for
 
-New Jersey EMT-Bs, including Princeton First Aid & Rescue Squad, using a phone on a call. The clinical source is the EMT/BLS portion of the NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025.
+New Jersey EMT-Bs using a phone on a call. The clinical source is the EMT/BLS portion of the NJ EMS Clinical Practice Protocols & Guidelines v1, 8/21/2025.
 
 ### Design rules
 
@@ -113,7 +113,7 @@ New Jersey EMT-Bs, including Princeton First Aid & Rescue Squad, using a phone o
 
 ### What it isn't
 
-Pocket Pro is not a patient care report. emsCharts is the chart. It is not medical direction, and it is not a replacement for PFARS SOP or online medical command.
+Pocket Pro is not a patient care report. emsCharts is the chart. It is not medical direction, and it is not a replacement for local agency SOP or online medical command.
 
 ## Build
 
@@ -171,12 +171,12 @@ These are intentionally not built yet. The content model should stay able to sup
 - ICD-10 codes on a medication or condition screen. For a medication, show the codes of the conditions it is commonly prescribed for. For a condition, show that condition's own code. Canonical conditions may carry an optional `icd10` field now. Leave it empty until a code has been checked against a public ICD-10 source.
 - A bidirectional cross-check. From the medication list, show the conditions those medications imply and ask "Do you have any of these conditions?" with a Yes/No choice for each condition. From the PMH list, show medications commonly prescribed for those conditions and ask "Are you taking any of these meds?" with a Yes/No choice for each medication. Yes adds the item to the matching list. The medication-to-condition links and the reverse index in the content bundle are there for that screen. The shipped app does not show suggested conditions, suggested medications, or any other med-to-condition prompt.
 - Share a call to another provider's phone: e.g. show a QR code that encodes the current call data (patient, CC/HPI, vitals, PMH, meds, allergies) so a partner with the app open can scan it and load the call locally, offline, with no server.
-  Contains PHI. Needs a design for consent, data minimization, an expiry, and no persistence of the code beyond the handoff before it is built; check PFARS/HIPAA policy.
+  Contains PHI. Needs a design for consent, data minimization, an expiry, and no persistence of the code beyond the handoff before it is built; check local agency/HIPAA policy.
 
 ## Open items
 
 1. Roger has a third feature request he hasn't given yet.
-2. RACE LVO threshold follows NJ 2.23 text ('> 5'); confirm against PFARS practice, since the RACE reference card uses >= 5.
+2. RACE LVO threshold follows NJ 2.23 text ('> 5'); confirm against local agency practice, since the RACE reference card uses >= 5.
 
 ## Tests
 

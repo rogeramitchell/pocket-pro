@@ -1,11 +1,29 @@
 import { clearCall, loadCall, loadUi, newReadingId, saveCall, saveUi } from "./storage.js";
-import { ageFromDob, ageLabel, assessVital, formatDob, nowStamp, parseDob } from "./vitals.js";
-import { copyText, groupVitals, plainText, printHtml, vitalLabel } from "./report.js";
+import { ageFromDob, ageLabel, assessLungs, assessVital, formatDob, LUNG_SOUNDS, nowStamp, parseDob } from "./vitals.js";
+import { copyText, groupVitals, handoffHtml, plainText, printHtml, shareCallNotes, vitalLabel } from "./report.js";
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
+import { icon } from "./icons.js";
+import {
+  evaluateInterventionReadiness,
+  findConditionRecord,
+  findMedicationRecord,
+  homeMedCautions,
+  INTERVENTION_CATALOG,
+  INTERVENTION_GROUPS,
+  interventionDef,
+  interventionKindsForMed,
+  protocolExtraInterventions,
+  protocolsForCondition,
+  unaddedConditionsFromMeds,
+} from "./clinical.js";
 
 const state = {
   bundle: null,
-  stack: [{ name: "home", page: 0 }],
+  workspace: "ref",
+  stacks: {
+    ref: [{ name: "home", page: 0 }],
+    call: [{ name: "call", page: 0 }],
+  },
   call: loadCall(),
   ui: loadUi(),
   updateReady: false,
@@ -16,18 +34,40 @@ const state = {
 };
 
 const app = document.getElementById("app");
+const CALL_VIEWS = new Set([
+  "call", "patient", "complaint", "vitals", "vitalpad",
+  "pmh", "meds", "handoff", "interventions", "homemed", "condition",
+]);
+
+function activeStack() {
+  return state.stacks[state.workspace];
+}
 
 function frame() {
-  return state.stack[state.stack.length - 1];
+  const stack = activeStack();
+  return stack[stack.length - 1];
 }
 
 function push(name, data = {}) {
-  state.stack.push({ name, page: 0, ...data });
+  const ws = name === "logint" ? state.workspace : CALL_VIEWS.has(name) ? "call" : "ref";
+  state.workspace = ws;
+  state.stacks[ws].push({ name, page: 0, ...data });
   render();
 }
 
 function pop() {
-  if (state.stack.length > 1) state.stack.pop();
+  const stack = activeStack();
+  if (stack.length > 1) stack.pop();
+  render();
+}
+
+function switchWorkspace(ws) {
+  if (state.workspace === ws) {
+    const stack = state.stacks[ws];
+    if (stack.length > 1) state.stacks[ws] = [stack[0]];
+  } else {
+    state.workspace = ws;
+  }
   render();
 }
 
@@ -37,6 +77,18 @@ function protocolById(id) {
 
 function medById(id) {
   return state.bundle.blsMedications.find((item) => item.id === id);
+}
+
+function categoryById(id) {
+  return state.bundle.categories.find((item) => item.id === id);
+}
+
+function variationsOf(category) {
+  return (category?.rows || []).flat();
+}
+
+function variationIds(variation) {
+  return [variation.both, variation.adult, variation.peds].filter(Boolean);
 }
 
 function persist() {
@@ -51,53 +103,87 @@ function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
-function alsLabel(request) {
-  if (request === "yes") return "Request ALS";
-  if (request === "conditional") return "Request ALS if criteria are met";
-  if (request === "consider") return "Consider ALS";
-  return "ALS request not stated in the EMT section";
+function frameShortLabel(item) {
+  if (!item) return "Back";
+  if (item.name === "home") return "Home";
+  if (item.name === "call") return "Call";
+  if (item.name === "vitals") return "Vitals";
+  if (item.name === "meds") return "Meds";
+  if (item.name === "homemed") return "Med Info";
+  if (item.name === "interventions") return "Interventions";
+  if (item.name === "als") return "ALS";
+  if (item.name === "sources") return "Sources";
+  if (item.name === "med") return medById(item.medId)?.name || "Med";
+  if (item.name === "protocol") return item.protocolId || "Protocol";
+  if (item.name === "category") {
+    const cat = categoryById(item.categoryId);
+    const v = variationsOf(cat).find((x) => x.id === item.variationId);
+    return v?.label || cat?.label || "Back";
+  }
+  return "Back";
 }
 
-function pageSlice(items, page, size) {
-  const fitted = frame().fitSize ? Math.min(size, frame().fitSize) : size;
-  const start = page * fitted;
-  return { slice: items.slice(start, start + fitted), pages: Math.max(1, Math.ceil(items.length / fitted)), size: fitted };
+function backButtonHtml() {
+  const stack = activeStack();
+  if (stack.length <= 1) return "";
+  const prev = stack[stack.length - 2];
+  const label = frameShortLabel(prev);
+  return `<button class="back-btn" data-act="back" aria-label="Back to ${esc(label)}">${icon("back")}<span>${esc(label)}</span></button>`;
 }
 
 function header(title, back, extra = "") {
   const wake = wakeStatus();
-  const wakeText = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Tap";
+  const wakeText = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
+  const stack = activeStack();
+  const homeBtn = back && state.workspace === "ref" && stack.length > 2
+    ? `<button class="icon-only-btn" data-act="gohome" aria-label="Protocols home">${icon("home")}</button>`
+    : "";
   return `<header class="top">
-    ${back ? `<button class="icon-btn" data-act="back" aria-label="Back">Back</button>` : `<button class="icon-btn" data-act="call">Call</button>`}
+    ${back ? backButtonHtml() : ""}
+    ${homeBtn}
     <h1>${esc(title)}</h1>
     ${extra}
-    <button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${wakeText}</button>
+    <button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${icon("wake")}<span>${wakeText}</span></button>
   </header>`;
+}
+
+function callCountHint() {
+  let count = (state.call.vitals?.length || 0) + (state.call.interventions?.length || 0);
+  if (state.call.firstName || state.call.lastName || state.call.dob) count += 1;
+  if (state.call.cc) count += 1;
+  return count;
+}
+
+function bottomNav() {
+  const count = callCountHint();
+  const badge = count > 0 ? `<span class="nav-badge num" aria-hidden="true">${count}</span>` : "";
+  return `<nav class="bottom-nav" aria-label="Workspace">
+    <button class="nav-tab" data-act="workspace" data-ws="ref" ${state.workspace === "ref" ? 'aria-current="page"' : ""}>
+      ${icon("protocols")}<span>Protocols</span>
+    </button>
+    <button class="nav-tab" data-act="workspace" data-ws="call" ${state.workspace === "call" ? 'aria-current="page"' : ""}>
+      ${icon("call")}<span>Call</span>${badge}
+    </button>
+  </nav>`;
 }
 
 function pager(page, pages) {
   if (pages <= 1) return "";
   return `<div class="pager">
     <button data-act="prev" ${page <= 0 ? "disabled" : ""}>Prev</button>
-    <button disabled>${page + 1} / ${pages}</button>
+    <button disabled class="num">${page + 1} / ${pages}</button>
     <button data-act="next" ${page >= pages - 1 ? "disabled" : ""}>Next</button>
   </div>`;
 }
 
 function note() {
-  return `<p class="note">Reference aid only. PFARS SOP and medical command govern. Patient data stays on this device.</p>`;
+  return `<p class="note">Reference aid only. Local agency SOP and medical command govern. Patient data stays on this device.</p>`;
 }
 
-function categoryById(id) {
-  return state.bundle.categories.find((item) => item.id === id);
-}
-
-function variationsOf(category) {
-  return (category?.rows || []).flat();
-}
-
-function variationIds(variation) {
-  return [variation.both, variation.adult, variation.peds].filter(Boolean);
+function pageSlice(items, page, size) {
+  const fitted = frame().fitSize ? Math.min(size, frame().fitSize) : size;
+  const start = page * fitted;
+  return { slice: items.slice(start, start + fitted), pages: Math.max(1, Math.ceil(items.length / fitted)), size: fitted };
 }
 
 function dobBand() {
@@ -163,9 +249,9 @@ function openRelated(protocolId) {
     const variation = variationForProtocol(category, protocolId);
     state.ui.variations[category.id] = variation.id;
     persistUi();
-    return push("category", { categoryId: category.id, variationId: variation.id, tab: "bls" });
+    return push("category", { categoryId: category.id, variationId: variation.id });
   }
-  return push("protocol", { protocolId, tab: "bls" });
+  return push("protocol", { protocolId });
 }
 
 function bandSwitch() {
@@ -178,16 +264,19 @@ function bandSwitch() {
 
 function homeView() {
   const update = state.updateReady ? `<button class="primary" data-act="update">Update content</button>` : "";
-  return `${header("NJ BLS protocols", false)}
+  return `${header("Pocket Pro · NJ BLS", false)}
     <div class="stage">
       ${update}
-      <div class="grid home-grid">${state.bundle.categories.map((category) => `<button class="tile" data-act="category" data-id="${esc(category.id)}">${esc(category.label)}</button>`).join("")}</div>
-      <div class="row slim-links">
-        <button data-act="als">ALS criteria</button>
-        <button data-act="sources">Sources</button>
+      <div class="grid home-grid">
+        ${state.bundle.categories.map((category) => `<button class="tile cat-tile" data-act="category" data-id="${esc(category.id)}" aria-label="${esc(category.label)}">${icon(category.id)}<span>${esc(category.label)}</span></button>`).join("")}
+      </div>
+      <div class="ref-links-bar">
+        <a href="#als" class="ref-link" data-act="als">${icon("als")}ALS dispatch criteria</a>
+        <a href="#sources" class="ref-link" data-act="sources">${icon("sources")}Clinical sources</a>
       </div>
     </div>
-    ${note()}`;
+    ${note()}
+    ${bottomNav()}`;
 }
 
 function fieldStep(text) {
@@ -198,52 +287,161 @@ function fieldStep(text) {
     .trim();
 }
 
-function medicLine(protocol) {
-  const text = (protocol.als?.criteria || []).join(" ").replace(/\s+/g, " ").trim();
-  if (!text) return "No ALS line is printed in the EMT section.";
-  return text;
+const EMD_FOR_CATEGORY = {
+  cardiac: "Chest pain / heart problems",
+  respiratory: "Breathing problems",
+  allergic: "Allergies / stings",
+  altered: "Stroke / CVA",
+  psych: "Overdose / poisoning",
+  sick: "Abdominal pain",
+  trauma: "Bleeding",
+  environmental: "Burns",
+  ob: "Pregnancy / childbirth",
+};
+
+const EMD_FOR_VARIATION = {
+  arrest: "Cardiac arrest / DOA",
+  choking: "Choking",
+  seizure: "Seizures",
+  stroke: "Stroke / CVA",
+  hypoglycemia: "Diabetic problems",
+  hyperglycemia: "Diabetic problems",
+  overdose: "Overdose / poisoning",
+  behavioral: "Psychiatric / behavioral",
+  abdominal: "Abdominal pain",
+  burns: "Burns",
+  bleeding: "Bleeding",
+};
+
+function alsSummary(protocol) {
+  const req = protocol.als?.request || "not-stated";
+  const badgeMap = {
+    yes: "ALS: Request",
+    conditional: "ALS: Conditional",
+    consider: "ALS: Consider",
+    "not-stated": "ALS: Not stated",
+  };
+  const raw = (protocol.als?.criteria || []).join(" ").replace(/\s+/g, " ").trim();
+  let text = raw;
+  if (req === "not-stated") {
+    const cleaned = raw
+      .replace(/The EMT section does not print (a general |an )?ALS-intercept line\.\s*/gi, "")
+      .replace(/This protocol does not print an ALS-intercept line\.\s*/gi, "")
+      .replace(/(Pediatric )?(antidote|analgesic|pain medicine).*?(Paramedic|MICN|ALS)\.\s*/gi, "")
+      .trim();
+    text = cleaned || "No ALS intercept trigger printed in EMT steps.";
+  } else if (!text) {
+    text = "See dispatch criteria.";
+  }
+  return { req, badge: badgeMap[req] || "ALS Criteria", text };
 }
 
 const MED_FACTS = {
-  aspirin: "ASA 324 mg chew. Hold for anaphylaxis to ASA/NSAIDs or active bleeding.",
-  nitroglycerin: "Own NTG only, q3–5 min, SBP ≥100, max 3. Hold sildenafil/vardenafil 24h, tadalafil 48h, IV prostacyclin. Caution inferior/RV.",
-  albuterol: "Albuterol 2.5 mg neb q5 min, max 3, if approved. Or own MDI. Hold if allergic or DBP >120 unless command.",
-  epinephrine: "Epi auto-injector IM, anterolateral thigh. Adult 0.3 mg. Peds 15–30 kg 0.15 mg; ≥30 kg 0.3 mg; <15 kg command. Repeat: command.",
-  naloxone: "Naloxone per the protocol in use. Ventilate first and between doses. Transport after a dose.",
-  glucose: "Oral glucose only if the patient can swallow and protect the airway. Adult 1–2 tubes. Peds 0.5 g/kg.",
-  "alcohol-wipe": "Alcohol wipe: inhale the vapor 3 times every 15 min. Ondansetron is not an EMT drug.",
-  oxygen: "O2 to the target in the steps. Poor breathing: BVM with 100%.",
+  aspirin: "324 mg chew (or 243 mg if 81 mg taken).",
+  nitroglycerin: "Own NTG q3–5m (max 3), SBP ≥ 100.",
+  albuterol: "2.5 mg neb q5m (max 3) or own MDI.",
+  epinephrine: "IM thigh. Adult 0.3 mg · Peds 0.15/0.3 mg.",
+  naloxone: "4 mg IN (or 1 mg/nostril). Ventilate first.",
+  glucose: "PO only if alert & swallowing.",
+  "alcohol-wipe": "Inhale vapor 3× q15m.",
+  oxygen: "Titrate to target (≥ 94%; COPD ≥ 90%).",
 };
 
-function medLine(protocol) {
-  const ids = (protocol.meds || []).filter((id) => id !== "oxygen" || (protocol.meds || []).length === 1);
-  if (!ids.length) return "";
-  const bits = ids.map((id) => MED_FACTS[id] || medById(id)?.name || id);
-  return bits.join(" ");
-}
-
-function sheetHtml(protocol, emphasis, banner) {
+function sheetHtml(protocol, emphasis, banner, emdCard = "") {
   const steps = (protocol.bls || []).map((step) => {
     const text = fieldStep(step.text);
     const hot = emphasis && step.text.includes(emphasis) ? " hot" : "";
     const cite = `<span class="cite">p.${step.page}</span>`;
     if (step.link) {
-      return `<button class="bullet${hot}" data-act="related" data-id="${esc(step.link)}">${esc(text)} ${cite}</button>`;
+      const target = protocolById(step.link);
+      const linkLabel = target ? `${target.section}` : step.link;
+      return `<p class="bullet${hot}"><span class="bullet-dot">•</span>${esc(text)} <a href="#ref" class="ref-link" data-act="related" data-id="${esc(step.link)}">See ${esc(linkLabel)}</a> ${cite}</p>`;
     }
-    return `<p class="bullet${hot}">${esc(text)} ${cite}</p>`;
+    return `<p class="bullet${hot}"><span class="bullet-dot">•</span>${esc(text)} ${cite}</p>`;
   }).join("");
-  const meds = medLine(protocol);
+
+  const band = effectiveBand();
+  const medIds = (protocol.meds || []).filter((id) => id !== "oxygen" || (protocol.meds || []).length === 1);
+  const medsHtml = medIds.length
+    ? `<div class="meds-panel">${medIds.map((id) => {
+        const med = medById(id);
+        const name = med?.name || id;
+        const summary = MED_FACTS[id] || "";
+        const kinds = interventionKindsForMed(id);
+        const primaryKind = kinds[0];
+        const readiness = primaryKind && id !== "oxygen"
+          ? evaluateInterventionReadiness(primaryKind, state.call, state.bundle, band)
+          : null;
+        const pill = readiness
+          ? `<span class="readiness-pill ${esc(readiness.status)}" title="${esc(readiness.message)}">${esc(readiness.badge)}</span>`
+          : "";
+        const actionBtn = primaryKind
+          ? `<button class="med-log-btn" data-act="logint" data-kind="${esc(primaryKind)}">${id === "oxygen" ? "Log O2" : "Log"}</button>`
+          : "";
+        return `<div class="med-row">
+          <div class="med-info">
+            ${pill}<a href="#med" class="ref-link" data-act="med" data-id="${esc(id)}">${esc(name)}</a>
+            <span class="med-summary">${esc(summary)}</span>
+          </div>
+          <div class="med-action-slot" data-med-slot="${esc(id)}">${actionBtn}</div>
+        </div>`;
+      }).join("")}</div>`
+    : "";
+
+  const extras = protocolExtraInterventions(protocol.id);
+  const extraBar = extras.length
+    ? `<div class="proto-int-bar">
+        <div class="med-info">
+          ${extras[0] === "cpap"
+            ? (() => {
+                const r = evaluateInterventionReadiness("cpap", state.call, state.bundle, band);
+                return `<span class="readiness-pill ${esc(r.status)}">${esc(r.badge)}</span><span class="med-summary">${esc(r.message)}</span>`;
+              })()
+            : `<span class="kicker">BLS Airway / O2</span>`}
+        </div>
+        <div class="med-action-slot">
+          ${extras.map((k) => {
+            const def = interventionDef(k);
+            return `<button class="med-log-btn" data-act="logint" data-kind="${esc(k)}">Log ${esc(def?.short || k)}</button>`;
+          }).join("")}
+        </div>
+      </div>`
+    : "";
+
   const seen = new Set((protocol.bls || []).map((step) => step.link).filter(Boolean));
   const extra = (protocol.related || []).filter((rel) => !seen.has(rel.id));
   const see = extra.length
-    ? `<div class="see-row">${extra.map((rel) => `<button data-act="related" data-id="${esc(rel.id)}">See ${esc(rel.label)}</button>`).join("")}</div>`
+    ? `<div class="see-row"><span class="kicker">Related:</span>${extra.map((rel) => `<a href="#ref" class="ref-link" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}</a>`).join("")}</div>`
     : "";
+
+  const als = alsSummary(protocol);
+  const emdLink = emdCard
+    ? `<a href="#als" class="ref-link" data-act="als" data-card="${esc(emdCard)}">EMD card</a>`
+    : "";
+
+  const bannerCls = banner && /no pediatric|no adult|90%|caution/i.test(banner) ? "banner warn" : "banner";
+  const toast = state.toast ? `<p class="banner ok" id="proto-toast">${esc(state.toast)}</p>` : "";
+
   return `<div class="sheet">
-    <p class="sheet-title">${esc(protocol.section)} · ${esc(protocol.title)} · pp. ${protocol.pages[0]}–${protocol.pages[1]}</p>
-    ${banner ? `<p class="banner">${esc(banner)}</p>` : ""}
-    <div class="bls-list">${steps}</div>
-    <p class="medic"><span class="label">Medic will:</span> ${esc(medicLine(protocol))}</p>
-    ${meds ? `<p class="medline"><span class="label">Meds:</span> ${esc(meds)}</p>` : ""}
+    <div class="sheet-head">
+      <div class="sheet-title-group">
+        <span class="section-pill">${esc(protocol.section)}</span>
+        <p class="sheet-title">${esc(protocol.title)}</p>
+      </div>
+      <span class="sheet-pages num">pp. ${protocol.pages[0]}–${protocol.pages[1]}</span>
+    </div>
+    ${toast}
+    ${banner ? `<p class="${bannerCls}">${esc(banner)}</p>` : ""}
+    <div class="als-strip als-${esc(als.req)}">
+      <span class="als-badge">${esc(als.badge)}</span>
+      <span class="als-text">${esc(als.text)}</span>
+      ${emdLink}
+    </div>
+    <div class="card bls-card">
+      <div class="bls-list">${steps}</div>
+    </div>
+    ${medsHtml}
+    ${extraBar}
     ${see}
   </div>`;
 }
@@ -254,77 +452,119 @@ function categoryView() {
   frame().variationId = variation.id;
   const resolved = resolveVariation(variation);
   const rows = category.rows.map((row) => `<div class="var-row" style="grid-template-columns:repeat(${row.length},1fr)">${row.map((item) => `<button data-act="variation" data-id="${esc(item.id)}" aria-pressed="${item.id === variation.id}">${esc(item.label)}</button>`).join("")}</div>`).join("");
+  const emdCard = EMD_FOR_VARIATION[variation.id] || EMD_FOR_CATEGORY[category.id] || "";
   let body = "";
   if (resolved.protocolId) {
     const protocol = protocolById(resolved.protocolId);
     const emphasis = effectiveBand() === "adult" ? variation.emphasis || "" : "";
-    body = sheetHtml(protocol, emphasis, resolved.note);
+    body = sheetHtml(protocol, emphasis, resolved.note, emdCard);
   } else {
-    body = `<div class="sheet">${resolved.note ? `<p class="banner">${esc(resolved.note)}</p>` : ""}${(resolved.related || []).map((rel) => `<button class="bullet" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}</button>`).join("")}</div>`;
+    body = `<div class="sheet">
+      ${resolved.note ? `<p class="banner warn">${esc(resolved.note)}</p>` : ""}
+      <div class="card bls-card">
+        <p class="kicker">Related pediatric airway protocols</p>
+        <div class="bls-list">${(resolved.related || []).map((rel) => `<p class="bullet"><a href="#ref" class="ref-link" data-act="related" data-id="${esc(rel.id)}">${esc(rel.label)}</a></p>`).join("")}</div>
+      </div>
+    </div>`;
   }
   return `${header(category.label, true, bandSwitch())}
     <div class="stage category-stage">
       <div class="var-rows">${rows}</div>
       ${body}
-    </div>`;
+    </div>
+    ${bottomNav()}`;
 }
 
 function protocolView() {
   const protocol = protocolById(frame().protocolId);
-  return `${header(protocol.section, true)}
+  return `${header(`Protocol ${protocol.section}`, true)}
     <div class="stage category-stage">
       ${sheetHtml(protocol, "", "")}
-    </div>`;
+    </div>
+    ${bottomNav()}`;
 }
 
 function medView() {
   const med = medById(frame().medId);
-  const rows = [
-    ...med.indications.map((item) => ({ label: "Indication", ...item })),
-    ...med.dose.map((item) => ({ label: "Dose", ...item })),
-    ...med.contraindications.map((item) => ({ label: "Contraindication", ...item })),
-    ...(med.notes || []).map((text) => ({ label: "Note", text, page: med.dose[0]?.page || "" })),
-  ];
-  const { slice, pages } = pageSlice(rows, frame().page, 3);
+  const sectionCard = (title, items, cls = "") => {
+    if (!items || !items.length) return "";
+    return `<div class="card med-detail-card ${cls}">
+      <span class="kicker">${esc(title)}</span>
+      ${items.map((item) => `<p>${esc(item.text)}${item.page ? ` <span class="cite">p.${item.page}</span>` : ""}</p>`).join("")}
+    </div>`;
+  };
+  const notes = (med.notes || []).map((text) => ({ text, page: "" }));
+  const kinds = interventionKindsForMed(med.id);
+  const r = kinds[0] && med.id !== "oxygen"
+    ? evaluateInterventionReadiness(kinds[0], state.call, state.bundle, effectiveBand())
+    : null;
+  const liveCard = r
+    ? `<div class="card readiness-card ${esc(r.status)}">
+        <span class="kicker">Current Call Readiness · ${esc(r.badge)}</span>
+        <p style="margin:3px 0 0;font-size:13.5px;">${esc(r.message)}</p>
+      </div>`
+    : "";
+  const logBtn = kinds[0]
+    ? `<button class="primary" data-act="logint" data-kind="${esc(kinds[0])}">Log ${esc(med.name)}</button>`
+    : "";
+
   return `${header(med.name, true)}
-    <div class="stage">
-      ${slice.map((item) => `<div class="card"><span class="kicker">${esc(item.label)} · p. ${item.page}</span><br>${esc(item.text)}</div>`).join("")}
+    <div class="stage scrollable">
+      ${liveCard}
+      ${sectionCard("Indications", med.indications, "")}
+      ${sectionCard("BLS Dose", med.dose, "dose")}
+      ${sectionCard("Contraindications / Hold", med.contraindications, "contra")}
+      ${sectionCard("Clinical Notes", notes, "note-card")}
+      ${logBtn}
     </div>
-    ${pager(frame().page, pages)}
-    ${note()}`;
+    ${bottomNav()}`;
 }
 
 function alsView() {
   const data = state.bundle.alsDispatch;
-  const rows = [
-    { text: data.intro },
-    ...data.sources.map((item) => ({ text: `${item.citation}: ${item.text}` })),
-    ...data.emdCards.map((card) => ({ text: `${card.card}: ${card.als.join("; ")}` })),
-    ...data.notFound.map((text) => ({ text: `Not found: ${text}` })),
-  ];
-  const { slice, pages } = pageSlice(rows, frame().page, 2);
-  return `${header("ALS criteria", true)}
-    <div class="stage">${slice.map((item) => `<div class="card">${esc(item.text)}</div>`).join("")}</div>
-    ${pager(frame().page, pages)}
-    ${note()}`;
+  const query = (state.draft.alsQuery || "").trim().toLowerCase();
+  const cards = query
+    ? data.emdCards.filter((c) => c.card.toLowerCase().includes(query) || c.als.some((a) => a.toLowerCase().includes(query)))
+    : data.emdCards;
+  const selectedName = frame().card || state.draft.alsCard || cards[0]?.card || data.emdCards[0]?.card;
+  const activeCard = cards.find((c) => c.card === selectedName) || cards[0];
+
+  return `${header("ALS Dispatch Criteria", true)}
+    <div class="stage scrollable">
+      <div class="als-strip als-conditional">
+        <span class="als-badge">Rule 1.0 + Waiver</span>
+        <span class="als-text">Request ALS for unstable vitals, respiratory distress, altered mental status, diabetic emergency w/ AMS, or life-threatening illness. Never delay hospital transport if closer than intercept.</span>
+      </div>
+      <div class="als-filter-row">
+        <input type="search" data-field="alsQuery" value="${esc(state.draft.alsQuery || "")}" placeholder="Filter EMD guidecards..." autocomplete="off">
+      </div>
+      <div class="als-chips">
+        ${cards.map((c) => `<button class="als-chip" data-act="alscard" data-card="${esc(c.card)}" aria-pressed="${activeCard?.card === c.card}">${esc(c.card)}</button>`).join("")}
+      </div>
+      ${activeCard ? `<div class="card">
+        <span class="kicker">NJ EMD Card · ${esc(activeCard.card)}</span>
+        <ul class="als-detail-list">${activeCard.als.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+      </div>` : `<div class="card"><p class="muted">No matching EMD guidecards.</p></div>`}
+    </div>
+    ${bottomNav()}`;
 }
 
 function sourcesView() {
   const vitals = state.bundle.vitals;
-  const rows = [
-    ...vitals.notes,
-    vitals.sources.pediatric.name,
-    vitals.sources.adultHeartRate.name,
-    vitals.sources.adultBloodPressure.name,
-    vitals.sources.adultRespiratoryRate.name,
-    state.bundle.medicationSource?.attribution || "Medication names: NLM RxNorm.",
-    state.bundle.conditionSource?.note || "",
+  const als = state.bundle.alsDispatch;
+  const items = [
+    { title: "Protocol Reference", text: `${state.bundle.meta.protocolEdition}. ${state.bundle.protocolSource.scope}` },
+    { title: "Vital Signs & Pulse Ox", text: `${vitals.sources.pediatric.name} (p.${vitals.sources.pediatric.page}). ${vitals.notes.join(" ")}` },
+    { title: "Adult Reference Ranges", text: `${vitals.sources.adultHeartRate.name}; ${vitals.sources.adultBloodPressure.name}; ${vitals.sources.adultRespiratoryRate.name}` },
+    { title: "ALS Dispatch Sources", text: als.sources.map((s) => s.citation).join(" · ") },
+    { title: "Source Gaps", text: als.notFound.join(" ") },
+    { title: "Medications & Conditions", text: `${state.bundle.medicationSource?.attribution || "Medication names: NLM RxNorm."} ${state.bundle.conditionSource?.note || ""}` },
   ];
-  const { slice, pages } = pageSlice(rows, frame().page, 3);
-  return `${header("Sources", true)}
-    <div class="stage">${slice.map((text) => `<div class="card">${esc(text)}</div>`).join("")}</div>
-    ${pager(frame().page, pages)}
-    ${note()}`;
+  return `${header("Clinical Sources", true)}
+    <div class="stage scrollable">
+      ${items.map((item) => `<div class="card"><span class="kicker">${esc(item.title)}</span><p style="margin:4px 0 0;font-size:13px;line-height:1.3;">${esc(item.text)}</p></div>`).join("")}
+    </div>
+    ${bottomNav()}`;
 }
 
 function patientSummary() {
@@ -355,10 +595,14 @@ function callHub() {
   const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "None";
   const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Empty");
   const medHint = `${listHint("medications", "No meds")} · ${listHint("allergies", "No allergies")}`;
-  const toast = state.toast ? `<div class="banner" id="copy-status">${esc(state.toast)}</div>` : "";
-  return `${header("Call notes", true)}
+  const ints = state.call.interventions || [];
+  const lastInt = ints.length ? ints[ints.length - 1] : null;
+  const intHint = lastInt ? `${ints.length} · ${lastInt.time} ${lastInt.label}` : "Airway, O2, BLS meds";
+  const toast = state.toast ? `<div class="banner ok" id="copy-status">${esc(state.toast)}</div>` : "";
+  return `${header("Call Notes", false)}
     <div class="stage call-stage">
       <button class="patient-card" data-act="go" data-name="patient" aria-label="Patient">
+        ${icon("patient")}
         <span class="patient-copy">
           <strong>${esc(summary.line1)}</strong>
           <span>${esc(summary.line2)}</span>
@@ -367,18 +611,39 @@ function callHub() {
       </button>
       ${toast}
       <div class="grid call-grid">
-        <button class="tile" data-act="go" data-name="complaint"><span>CC + HPI</span><span class="hint">${esc(ccHint)}</span></button>
-        <button class="tile" data-act="go" data-name="vitals"><span>Vitals</span><span class="hint">${esc(vitalHint)}</span></button>
-        <button class="tile" data-act="go" data-name="pmh"><span>PMH</span><span class="hint">${esc(listHint("pmh", "Empty"))}</span></button>
-        <button class="tile" data-act="go" data-name="meds"><span>Meds &amp; Allergies</span><span class="hint">${esc(medHint)}</span></button>
+        <button class="tile" data-act="go" data-name="complaint"><span class="call-tile-head">${icon("complaint")}<span>CC + HPI</span></span><span class="hint">${esc(ccHint)}</span></button>
+        <button class="tile" data-act="go" data-name="vitals"><span class="call-tile-head">${icon("vitals")}<span>Vitals</span></span><span class="hint">${esc(vitalHint)}</span></button>
+        <button class="tile" data-act="go" data-name="pmh"><span class="call-tile-head">${icon("pmh")}<span>PMH</span></span><span class="hint">${esc(listHint("pmh", "Empty"))}</span></button>
+        <button class="tile" data-act="go" data-name="meds"><span class="call-tile-head">${icon("meds")}<span>Meds &amp; Allergies</span></span><span class="hint">${esc(medHint)}</span></button>
       </div>
+      <button class="call-int-btn" data-act="go" data-name="interventions">
+        <span class="call-tile-head">${icon("interventions")}<span>Interventions</span></span>
+        <span class="hint">${esc(intHint)}</span>
+      </button>
       <div class="call-actions">
-        <button data-act="print">Print</button>
-        <button data-act="copy">Copy</button>
-        <button class="danger" data-act="clear">Clear</button>
+        <button data-act="print">${icon("print")}<span>Print</span></button>
+        <button data-act="copy">${icon("copy")}<span>Copy</span></button>
+        <button class="danger" data-act="clear">${icon("clear")}<span>Clear</span></button>
       </div>
     </div>
-    ${note()}`;
+    ${note()}
+    ${bottomNav()}`;
+}
+
+function handoffView() {
+  const toast = state.toast ? `<div class="banner ok" id="handoff-status">${esc(state.toast)}</div>` : "";
+  return `${header("Handoff & Print", true)}
+    <div class="handoff-bar">
+      <button class="primary" data-act="share">${icon("share")}<span>Share</span></button>
+      <button data-act="printnow">${icon("print")}<span>Print</span></button>
+      <button data-act="copy">${icon("copy")}<span>Copy</span></button>
+    </div>
+    ${toast}
+    <div class="stage scrollable">
+      ${handoffHtml(state.call, (reading) => readingStatusClass(reading))}
+    </div>
+    ${note()}
+    ${bottomNav()}`;
 }
 
 function emptyDobDraft() {
@@ -407,7 +672,7 @@ function dobPadHtml() {
     </div>
     <div class="pad-status-slot ${draft.error ? "status-high" : ""}">${draft.error ? esc(draft.error) : ""}</div>
     <div class="pad">
-      ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
+      ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button class="${key === "ok" ? "primary" : ""}" data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
     </div>
   </div>`;
 }
@@ -417,10 +682,10 @@ function patientView() {
   const dobText = state.call.dob ? formatDob(state.call.dob) : "Date of birth";
   return `${header("Patient", true)}
     <div class="stage patient-stage">
-      <div class="field"><label>First name</label><input data-field="firstName" value="${esc(state.call.firstName)}" autocomplete="off"></div>
-      <div class="field"><label>Last name</label><input data-field="lastName" value="${esc(state.call.lastName)}" autocomplete="off"></div>
+      <div class="field"><label for="firstName">First name</label><input id="firstName" data-field="firstName" value="${esc(state.call.firstName)}" autocomplete="off"></div>
+      <div class="field"><label for="lastName">Last name</label><input id="lastName" data-field="lastName" value="${esc(state.call.lastName)}" autocomplete="off"></div>
       <div class="dob-line">
-        <div class="dob-readout" aria-label="Date of birth">${esc(dobText)}</div>
+        <div class="dob-readout num" aria-label="Date of birth">${esc(dobText)}</div>
         ${age ? `<span class="age">${esc(age)}</span>` : ""}
       </div>
       ${dobPadHtml()}
@@ -438,7 +703,13 @@ function complaintView() {
 }
 
 const VITAL_BUTTONS = [
-  ["hr", "HR"], ["spo2", "SpO2"], ["bp", "BP"], ["rr", "RR"], ["glucose", "Glucose"], ["race", "RACE"],
+  ["hr", "HR", ""],
+  ["spo2", "SpO2", ""],
+  ["bp", "BP", ""],
+  ["rr", "RR", ""],
+  ["glucose", "Glucose", ""],
+  ["race", "RACE", ""],
+  ["lungs", "Lung Sounds", "vital-wide"],
 ];
 
 const RACE_ITEMS = [
@@ -482,9 +753,16 @@ function raceTotal(items) {
 }
 
 function flagClass(flag) {
+  if (flag === "MILD LOW" || flag === "ELEVATED") return "status-caution";
+  if (flag === "ABNORMAL") return "status-warn";
   if (flag === "LOW" || flag === "HIGH" || flag === "RACE > 5" || flag === "Possible LVO") return "status-high";
-  if (flag === "NORMAL" || flag === "AT OR ABOVE MINIMUM" || flag === "NOT HIGH" || flag === "NOT AN NJ EMERGENCY THRESHOLD" || flag === "Score") return "status-normal";
+  if (flag === "NORMAL" || flag === "CLEAR" || flag === "AT OR ABOVE MINIMUM" || flag === "NOT HIGH" || flag === "NOT AN NJ EMERGENCY THRESHOLD" || flag === "Score") return "status-normal";
   return "status-unknown";
+}
+
+function readingStatusClass(reading) {
+  if (reading.status) return `status-${reading.status}`;
+  return flagClass(reading.flag);
 }
 
 function vitalsView() {
@@ -493,29 +771,47 @@ function vitalsView() {
   return `${header("Vitals", true)}
     <div class="stage">
       <div class="vital-pick">
-        ${VITAL_BUTTONS.map(([id, name]) => `<button data-act="vital" data-kind="${id}">${name}</button>`).join("")}
+        ${VITAL_BUTTONS.map(([id, name, cls]) => `<button class="${cls}" data-act="vital" data-kind="${id}">${name}</button>`).join("")}
       </div>
       <div class="vital-log">
-        ${slice.map((group) => `<div class="card vital-group"><div class="kicker">${esc(group.time)}</div>${group.readings.map((reading) => `<button class="vital-row ${flagClass(reading.flag)}" data-act="editvital" data-id="${esc(reading.id)}">${esc(vitalLabel(reading))}${reading.flag ? ` · ${esc(reading.flag)}` : ""}</button>`).join("")}</div>`).join("") || `<div class="card">No vitals yet.</div>`}
+        ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((reading) => {
+          const cls = readingStatusClass(reading);
+          return `<button class="vital-row" data-act="editvital" data-id="${esc(reading.id)}"><span class="num">${esc(vitalLabel(reading))}</span>${reading.flag ? `<span class="vital-flag-pill ${cls}">${esc(reading.flag)}</span>` : ""}</button>`;
+        }).join("")}</div>`).join("") || `<div class="card"><span class="muted">No vitals yet.</span></div>`}
       </div>
     </div>
     ${pager(frame().page, pages)}
-    ${note()}`;
+    ${bottomNav()}`;
 }
 
 function assessBp(sbp, dbp, age) {
   const sys = sbp ? assessVital("sbp", sbp, age, state.bundle.vitals) : null;
-  const dia = dbp ? assessVital("dbp", dbp, age, state.bundle.vitals) : null;
+  const dia = dbp && dbp !== "Palp" ? assessVital("dbp", dbp, age, state.bundle.vitals) : null;
   const parts = [sys, dia].filter(Boolean);
-  const bad = parts.find((item) => item.status === "low" || item.status === "high");
-  const chosen = bad || parts[0];
-  if (!chosen) return null;
+  if (!parts.length) {
+    if (dbp === "Palp") {
+      return { status: "unknown", level: -1, text: "PALP", range: "Enter SBP for palpated pressure.", note: "" };
+    }
+    return null;
+  }
+  const chosen = parts.reduce((worst, cur) => ((cur.level ?? -1) > (worst.level ?? -1) ? cur : worst), parts[0]);
   return {
-    status: bad ? bad.status : chosen.status,
-    text: bad ? bad.text : chosen.text,
+    status: chosen.status,
+    level: chosen.level,
+    text: chosen.text,
     range: parts.map((item) => item.range).join(" "),
-    note: parts.map((item) => item.note).filter(Boolean).join(" "),
+    note: dbp === "Palp" ? "DBP palpated." : parts.map((item) => item.note).filter(Boolean).join(" "),
   };
+}
+
+function rangeMeterHtml(level) {
+  if (level == null || level < 0) return "";
+  return `<div class="range-meter" aria-hidden="true">
+    <span class="range-seg g${level === 0 ? " active" : ""}"></span>
+    <span class="range-seg y${level === 1 ? " active" : ""}"></span>
+    <span class="range-seg o${level === 2 ? " active" : ""}"></span>
+    <span class="range-seg r${level >= 3 ? " active" : ""}"></span>
+  </div>`;
 }
 
 function raceView() {
@@ -532,7 +828,7 @@ function raceView() {
     return name + cells;
   }).join("");
   const totalText = any ? String(total) : "—";
-  const flag = assessment?.status === "high" ? `<span class="status-high">Possible LVO</span>` : "";
+  const flag = assessment?.status === "high" ? `<span class="vital-flag-pill status-high">Possible LVO</span>` : "";
   return `${header(draft.editingId ? "Edit RACE" : "RACE", true)}
     <div class="stage race-stage">
       <div class="race-grid">
@@ -552,9 +848,49 @@ function raceView() {
     ${note()}`;
 }
 
+function lungSeverityClass(sound) {
+  if (sound === "Normal / Clear") return "sev-normal";
+  if (sound === "Diminished" || sound === "Absent") return "sev-high";
+  return "sev-warn";
+}
+
+function lungsView() {
+  const draft = state.draft.vital;
+  const canSave = Boolean(draft.left || draft.right);
+  const assessment = assessLungs(draft.left, draft.right);
+  const colButtons = (side) => LUNG_SOUNDS.map((sound) => {
+    const pressed = draft[side] === sound;
+    const sideLabel = side === "left" ? "Patient Left" : "Patient Right";
+    return `<button class="lung-btn ${lungSeverityClass(sound)}" data-act="lungpick" data-side="${side}" data-sound="${esc(sound)}" aria-label="${sideLabel}, ${esc(sound)}" aria-pressed="${pressed}">${esc(sound)}</button>`;
+  }).join("");
+  const summaryText = canSave
+    ? `L: ${draft.left || "—"} · R: ${draft.right || "—"}`
+    : "Select left and/or right lung sounds";
+
+  return `${header(draft.editingId ? "Edit Lung Sounds" : "Lung Sounds", true)}
+    <div class="stage race-stage">
+      <div class="lungs-grid">
+        <div class="lungs-col-head">Patient Left</div>
+        ${colButtons("left")}
+        <div class="lungs-col-head">Patient Right</div>
+        ${colButtons("right")}
+      </div>
+      <div class="race-bar">
+        <div class="race-total" aria-live="polite">
+          <span style="font-size:13px;font-weight:700;">${esc(summaryText)}</span>
+          ${assessment ? `<span class="vital-flag-pill status-${esc(assessment.status)}" style="align-self:flex-start;margin-top:2px;">${esc(assessment.text)}</span>` : ""}
+        </div>
+        <button class="primary" data-act="lungssave" ${canSave ? "" : "disabled"}>Save</button>
+        ${draft.editingId ? `<button class="danger" data-act="deletevital">Delete</button>` : ""}
+      </div>
+    </div>
+    ${note()}`;
+}
+
 function vitalPadView() {
   const draft = state.draft.vital;
   if (draft.kind === "race") return raceView();
+  if (draft.kind === "lungs") return lungsView();
   const age = ageFromDob(state.call.dob);
   const label = VITAL_BUTTONS.find((item) => item[0] === draft.kind)?.[1] || draft.kind;
   let assessment = null;
@@ -565,14 +901,20 @@ function vitalPadView() {
   } else {
     const value = draft.value || "—";
     const shown = draft.kind === "spo2" && draft.value ? `${draft.value}%` : value;
-    readout = `<div class="vital-readout">${esc(label)} ${esc(shown)}</div>`;
+    const mult = draft.kind === "hr" ? 4 : draft.kind === "rr" ? 2 : 0;
+    const multBtn = mult
+      ? `<button class="mult-btn" data-act="vmult" data-factor="${mult}" ${draft.value ? "" : "disabled"}>× ${mult}</button>`
+      : "";
+    readout = `<div class="vital-readout">${esc(label)} ${esc(shown)}</div>${multBtn}`;
     assessment = draft.value ? assessVital(draft.kind, draft.value, age, state.bundle.vitals) : null;
   }
   const action = draft.kind === "bp" && draft.part === "sbp" ? "next" : "ok";
+  const showPalp = draft.kind === "bp" && draft.part === "dbp" && !draft.dbp;
+  const zeroKey = showPalp ? "palp" : "0";
   const status = assessment
-    ? `<strong>${esc(assessment.text)}</strong> · ${esc(assessment.range)} ${esc(assessment.note || "")}`
-    : esc(age ? ageLabel(age) : "Enter DOB to flag ranges");
-  const statusClass = assessment ? `status-${assessment.status}` : "";
+    ? `${rangeMeterHtml(assessment.level)}<div class="pad-status-copy"><strong>${esc(assessment.text)}</strong> · ${esc(assessment.range)} ${esc(assessment.note || "")}</div>`
+    : `<div class="pad-status-copy">${esc(age ? ageLabel(age) : "Enter DOB to flag ranges")}</div>`;
+  const statusClass = assessment ? `status-${assessment.status}` : "status-unknown";
   return `${header(draft.editingId ? `Edit ${label}` : label, true)}
     <div class="stage pad-stage">
       <div class="pad-layout">
@@ -584,7 +926,11 @@ function vitalPadView() {
         <div class="pad-status-slot ${statusClass}">${status}</div>
         ${draft.editingId ? `<button class="danger delete-vital" data-act="deletevital">Delete</button>` : `<div class="delete-slot" aria-hidden="true"></div>`}
         <div class="pad">
-          ${["1","2","3","4","5","6","7","8","9","clr","0", action].map((key) => `<button data-act="vkey" data-key="${key}">${key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key}</button>`).join("")}
+          ${["1","2","3","4","5","6","7","8","9","clr", zeroKey, action].map((key) => {
+            const cls = key === "ok" || key === "next" ? "primary" : key === "palp" ? "palp-key" : "";
+            const txt = key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key === "palp" ? "Palp" : key;
+            return `<button class="${cls}" data-act="vkey" data-key="${key}">${txt}</button>`;
+          }).join("")}
         </div>
       </div>
     </div>
@@ -619,8 +965,8 @@ function medicationSuggestions(text) {
       rows.push({ label, value: label, rank: lower.startsWith(text) ? 0 : 2 });
     }
     if (genericHit) {
-      const note = brands.length ? ` (${brands.join(", ")})` : "";
-      const label = `${generic}${note}`;
+      const noteText = brands.length ? ` (${brands.join(", ")})` : "";
+      const label = `${generic}${noteText}`;
       rows.push({ label, value: label, rank: generic.toLowerCase().startsWith(text) ? 1 : 3 });
     }
   }
@@ -652,6 +998,12 @@ function chipButton(list, value) {
   const on = armed && armed.list === list && armed.value === value;
   if (on) {
     return `<button class="chip armed" data-act="confirm-drop" data-list="${esc(list)}" data-value="${esc(value)}">Remove ${esc(value)}?</button>`;
+  }
+  if (list === "medications") {
+    return `<span class="med-chip-group">
+      <button class="chip-main" data-act="homemed" data-value="${esc(value)}">${esc(value)}</button>
+      <button class="chip-drop" data-act="arm-drop" data-list="medications" data-value="${esc(value)}" aria-label="Remove ${esc(value)}">×</button>
+    </span>`;
   }
   return `<button class="chip" data-act="arm-drop" data-list="${esc(list)}" data-value="${esc(value)}">${esc(value)}</button>`;
 }
@@ -733,6 +1085,16 @@ function medsView() {
   const allergyQuery = state.draft.allergyQuery || "";
   const medMatches = isNoneList("medications") ? [] : matchesFor("medications", medQuery);
   const allergyMatches = isNoneList("allergies") ? [] : matchesFor("allergies", allergyQuery);
+  const implied = !medMatches.length && !allergyMatches.length
+    ? unaddedConditionsFromMeds(state.call, state.bundle).slice(0, 4)
+    : [];
+  const promptHtml = implied.length
+    ? `<div class="med-pmh-prompt">
+        <span class="kicker">Possible PMH from meds</span>
+        <div class="chips">${implied.map((cond) => `<button class="chip suggest-chip" data-act="add-pmh-chip" data-value="${esc(cond)}">+ ${esc(cond)}</button>`).join("")}</div>
+      </div>`
+    : "";
+
   return `${header("Meds & Allergies", true)}
     <div class="stage meds-stage">
       <div class="list-block">
@@ -740,6 +1102,7 @@ function medsView() {
         <div class="suggest">${medMatches.map((item) => `<button data-act="pick" data-list="medications" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
         <div class="chips">${realChips("medications").slice(0, 4).map((item) => chipButton("medications", item)).join("")}</div>
       </div>
+      ${promptHtml}
       <div class="list-block">
         ${searchRow("allergies", "allergyQuery", "Allergies", allergyQuery)}
         <div class="suggest">${allergyMatches.map((item) => `<button data-act="pick" data-list="allergies" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
@@ -749,27 +1112,207 @@ function medsView() {
     ${note()}`;
 }
 
+function homemedView() {
+  const entry = frame().value;
+  const record = findMedicationRecord(entry, state.bundle);
+  const cautions = homeMedCautions(record, state.call, state.bundle);
+  const existingPmh = new Set((state.call.pmh || []).map((c) => c.toLowerCase()));
+
+  const condBlock = record?.conditions?.length
+    ? `<div class="card med-detail-card">
+        <span class="kicker">Linked Conditions</span>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+          ${record.conditions.map((cond) => {
+            const added = existingPmh.has(cond.toLowerCase());
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <a href="#cond" class="ref-link" data-act="condition" data-name="${esc(cond)}">${esc(cond)}</a>
+              ${added
+                ? `<span class="readiness-pill ok">In PMH</span>`
+                : `<button class="chip suggest-chip" data-act="add-pmh-chip" data-value="${esc(cond)}">+ Add PMH</button>`}
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`
+    : `<div class="card"><span class="kicker">Catalog Match</span><p style="margin:4px 0 0;font-size:13.5px;" class="muted">Custom entry — no RxNorm condition match in offline catalog.</p></div>`;
+
+  const emsCard = record?.emsNote
+    ? `<div class="card med-detail-card note-card">
+        <span class="kicker">EMS Reference Note</span>
+        <p>${esc(record.emsNote)}</p>
+      </div>`
+    : "";
+
+  const cautionsHtml = cautions.map((c) => `<div class="card readiness-card ${esc(c.status)}">
+    <span class="kicker">BLS Caution</span>
+    <p style="margin:3px 0 0;font-size:13.5px;font-weight:700;">${esc(c.text)}</p>
+  </div>`).join("");
+
+  const armed = state.draft.armedChip && state.draft.armedChip.list === "medications" && state.draft.armedChip.value === entry;
+  const dropBtn = armed
+    ? `<button class="danger" data-act="confirm-drop" data-list="medications" data-value="${esc(entry)}" data-pop="1">Confirm Remove ${esc(entry)}?</button>`
+    : `<button class="danger" data-act="arm-drop" data-list="medications" data-value="${esc(entry)}">Remove from patient meds</button>`;
+
+  return `${header(record ? record.generic : entry, true)}
+    <div class="stage scrollable">
+      <div class="card"><span class="kicker">Logged Entry</span><p style="margin:3px 0 0;font-weight:700;">${esc(entry)}</p></div>
+      ${cautionsHtml}
+      ${emsCard}
+      ${condBlock}
+      ${dropBtn}
+    </div>
+    ${bottomNav()}`;
+}
+
+function conditionView() {
+  const name = frame().nameArg;
+  const cond = findConditionRecord(name, state.bundle);
+  const canonical = cond?.canonical || name;
+  const inPmh = (state.call.pmh || []).some((c) => c.toLowerCase() === canonical.toLowerCase());
+  const protos = protocolsForCondition(canonical, state.bundle);
+  const meds = state.bundle.conditionMedications?.[canonical] || [];
+
+  return `${header(canonical, true)}
+    <div class="stage scrollable">
+      <div class="card">
+        <span class="kicker">Condition</span>
+        <p style="margin:4px 0 6px;font-weight:800;font-size:16px;">${esc(canonical)}</p>
+        ${cond?.synonyms?.length ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">Also: ${esc(cond.synonyms.join(", "))}</p>` : ""}
+        ${inPmh
+          ? `<span class="readiness-pill ok">In Patient PMH</span>`
+          : `<button class="primary" data-act="add-pmh-chip" data-value="${esc(canonical)}">+ Add to Patient PMH</button>`}
+      </div>
+      ${protos.length ? `<div class="card med-detail-card">
+        <span class="kicker">Related NJ BLS Protocols</span>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+          ${protos.map((p) => `<a href="#ref" class="ref-link" data-act="related" data-id="${esc(p.id)}">${esc(p.section)} · ${esc(p.title)}</a>`).join("")}
+        </div>
+      </div>` : ""}
+      ${meds.length ? `<div class="card">
+        <span class="kicker">Commonly Prescribed Medications</span>
+        <p style="margin:4px 0 0;font-size:13px;line-height:1.35;">${esc(meds.slice(0, 12).join(", "))}${meds.length > 12 ? ` (+${meds.length - 12} more)` : ""}</p>
+      </div>` : ""}
+    </div>
+    ${bottomNav()}`;
+}
+
+function interventionsView() {
+  const band = effectiveBand();
+  const logged = (state.call.interventions || []).slice().reverse();
+  const armed = state.draft.armedChip;
+  const toast = state.toast ? `<div class="banner ok">${esc(state.toast)}</div>` : "";
+
+  const groupCards = INTERVENTION_GROUPS.map((grp) => {
+    const items = INTERVENTION_CATALOG.filter((item) => item.group === grp.id);
+    return `<div class="card">
+      <span class="kicker">${esc(grp.label)}</span>
+      <div class="int-group-grid" style="margin-top:5px;">
+        ${items.map((item) => {
+          const r = evaluateInterventionReadiness(item.kind, state.call, state.bundle, band);
+          return `<button class="int-pick-btn" data-act="logint" data-kind="${esc(item.kind)}">
+            <span class="dot ${esc(r.status)}" aria-hidden="true"></span>
+            <span>${esc(item.label)}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  const logList = logged.length
+    ? `<div class="card">
+        <span class="kicker">Logged This Call (${logged.length})</span>
+        <div class="chips" style="margin-top:6px;">
+          ${logged.map((item) => {
+            const on = armed && armed.list === "interventions" && armed.value === item.id;
+            if (on) {
+              return `<button class="chip armed" data-act="confirm-drop-int" data-id="${esc(item.id)}">Remove ${esc(item.time)} ${esc(item.short || item.label)}?</button>`;
+            }
+            return `<button class="chip" data-act="arm-drop" data-list="interventions" data-value="${esc(item.id)}"><span class="num">${esc(item.time)}</span> · ${esc(item.label)}${item.detail ? ` (${esc(item.detail)})` : ""}</button>`;
+          }).join("")}
+        </div>
+      </div>`
+    : `<div class="card"><span class="muted">No interventions logged yet.</span></div>`;
+
+  return `${header("Interventions", true)}
+    <div class="stage scrollable">
+      ${toast}
+      ${groupCards}
+      ${logList}
+    </div>
+    ${bottomNav()}`;
+}
+
+const OXYGEN_KINDS = ["nc", "nrb", "cpap", "bvm", "trach"];
+const BRONCH_KINDS = ["albuterol", "mdi"];
+
+function logInterventionView() {
+  const draft = state.draft.intervention;
+  const def = interventionDef(draft.kind);
+  const band = effectiveBand();
+  const readiness = evaluateInterventionReadiness(draft.kind, state.call, state.bundle, band);
+  const siblings = BRONCH_KINDS.includes(draft.kind)
+    ? BRONCH_KINDS
+    : OXYGEN_KINDS.includes(draft.kind)
+      ? OXYGEN_KINDS
+      : [];
+
+  const siblingTabs = siblings.length
+    ? `<div class="als-chips">
+        ${siblings.map((k) => {
+          const d = interventionDef(k);
+          return `<button class="als-chip" data-act="intswitch" data-kind="${esc(k)}" aria-pressed="${draft.kind === k}">${esc(d?.label || k)}</button>`;
+        }).join("")}
+      </div>`
+    : "";
+
+  const presets = def?.presets || [];
+  const btnCls = readiness.status === "hold" ? "danger" : "primary";
+  const btnLabel = readiness.status === "hold"
+    ? `Log Anyway (${readiness.badge})`
+    : `Log ${def?.short || def?.label || "Intervention"}`;
+
+  return `${header(`Log ${def?.short || def?.label || "Intervention"}`, true)}
+    <div class="stage scrollable">
+      ${siblingTabs}
+      <div class="card readiness-card ${esc(readiness.status)}">
+        <span class="kicker">Live Readiness · ${esc(readiness.badge)}</span>
+        <p style="margin:4px 0 0;font-size:13.5px;font-weight:700;">${esc(readiness.message || "Ready to log.")}</p>
+      </div>
+      <div class="card">
+        <span class="kicker">Quick Detail</span>
+        <div class="chips" style="margin-top:6px;">
+          ${presets.map((p) => `<button class="chip" data-act="intpreset" data-value="${esc(p)}" style="${draft.detail === p ? "background:var(--blue);color:#fff;border-color:var(--blue);" : ""}">${esc(p)}</button>`).join("")}
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label for="intDetail">Note / Dose / Rate</label>
+          <input id="intDetail" data-field="intDetail" value="${esc(draft.detail || "")}" placeholder="Optional detail" autocomplete="off">
+        </div>
+      </div>
+      <button class="${btnCls}" data-act="saveint">${esc(btnLabel)}</button>
+    </div>
+    ${bottomNav()}`;
+}
+
 function modalView() {
   if (!state.modal) return "";
   if (state.modal.kind === "clear1") {
     return `<div class="modal"><div class="card">
-      <p>Clear all call data?</p>
+      <p style="margin:0 0 12px;font-weight:700;">Clear all call data?</p>
       <div class="row">
         <button data-act="modal-no">Cancel</button>
-        <button data-act="clear-continue">Continue</button>
+        <button class="primary" data-act="clear-continue">Continue</button>
       </div>
     </div></div>`;
   }
   if (state.modal.kind === "clear2") {
     return `<div class="modal modal-clear2"><div class="card">
-      <p>This removes the patient, complaint, vitals, and history from this device.</p>
+      <p style="margin:0;font-weight:600;">This removes the patient, complaint, vitals, and history from this device.</p>
       <button class="danger clear-yes" data-act="clear-yes">Yes, clear everything</button>
       <button data-act="modal-no">Cancel</button>
     </div></div>`;
   }
   if (state.modal.kind === "delete") {
     return `<div class="modal"><div class="card">
-      <p>Delete this vital?</p>
+      <p style="margin:0 0 12px;font-weight:700;">Delete this vital?</p>
       <div class="row">
         <button data-act="modal-no">Cancel</button>
         <button class="danger" data-act="delete-yes">Delete</button>
@@ -793,12 +1336,17 @@ function render() {
     als: alsView,
     sources: sourcesView,
     call: callHub,
+    handoff: handoffView,
     patient: patientView,
     complaint: complaintView,
     vitals: vitalsView,
     vitalpad: vitalPadView,
     pmh: pmhView,
     meds: medsView,
+    homemed: homemedView,
+    condition: conditionView,
+    interventions: interventionsView,
+    logint: logInterventionView,
   };
   app.innerHTML = `<div class="shell">${views[current.name]()}</div>${modalView()}`;
   bind();
@@ -807,7 +1355,7 @@ function render() {
 
 function fitStage() {
   const stage = app.querySelector(".stage");
-  if (!stage) return;
+  if (!stage || stage.classList.contains("scrollable")) return;
   const current = frame();
   if (stage.scrollHeight <= stage.clientHeight + 1) return;
   const size = current.fitSize || 2;
@@ -834,11 +1382,15 @@ function bind() {
     });
     input.addEventListener("input", () => {
       const field = input.getAttribute("data-field");
-      if (field === "query" || field === "medQuery" || field === "allergyQuery") {
+      if (field === "intDetail") {
+        if (state.draft.intervention) state.draft.intervention.detail = input.value;
+        return;
+      }
+      if (field === "query" || field === "medQuery" || field === "allergyQuery" || field === "alsQuery") {
         const list = listForField(field);
         if (list && isNoneList(list)) state.call[list] = [];
         state.draft[field] = input.value;
-        persist();
+        if (list) persist();
         render();
         const again = app.querySelector(`[data-field=${field}]`);
         if (again) {
@@ -851,8 +1403,11 @@ function bind() {
       persist();
     });
   });
-  app.querySelectorAll("[data-act]").forEach((button) => {
-    button.addEventListener("click", () => onAct(button));
+  app.querySelectorAll("[data-act]").forEach((el) => {
+    el.addEventListener("click", (event) => {
+      if (el.tagName === "A") event.preventDefault();
+      onAct(el);
+    });
   });
 }
 
@@ -866,6 +1421,16 @@ function openVitalDraft(reading) {
     };
     return;
   }
+  if (reading.kind === "lungs") {
+    state.draft.vital = {
+      kind: "lungs",
+      time: reading.time,
+      editingId: reading.id,
+      left: reading.left || "",
+      right: reading.right || "",
+    };
+    return;
+  }
   if (reading.kind === "bp") {
     state.draft.vital = {
       kind: "bp",
@@ -874,6 +1439,7 @@ function openVitalDraft(reading) {
       sbp: reading.sbp == null ? "" : String(reading.sbp),
       dbp: reading.dbp == null ? "" : String(reading.dbp),
       part: "sbp",
+      replace: true,
     };
   } else {
     state.draft.vital = {
@@ -885,30 +1451,58 @@ function openVitalDraft(reading) {
   }
 }
 
+function setToast(msg) {
+  state.toast = msg;
+  render();
+  if (msg) {
+    setTimeout(() => {
+      if (state.toast === msg) {
+        state.toast = "";
+        render();
+      }
+    }, 1800);
+  }
+}
+
+function openLogIntervention(kind) {
+  const def = interventionDef(kind);
+  state.draft.intervention = {
+    kind,
+    detail: def?.presets?.[0] || "",
+  };
+  return push("logint");
+}
+
 async function onAct(button) {
   const act = button.getAttribute("data-act");
-  if (act !== "confirm-drop" && act !== "arm-drop" && act !== "confirm-none" && clearArmedChip()) {
+  if (act !== "confirm-drop" && act !== "confirm-drop-int" && act !== "arm-drop" && act !== "confirm-none" && clearArmedChip()) {
     // A tap away from the armed chip cancels removal. The tapped action still runs.
   }
   startWakeLock().then(() => {
     const badge = app.querySelector(".wake");
     if (!badge) return;
     const wake = wakeStatus();
-    badge.textContent = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Tap";
+    const span = badge.querySelector("span");
+    if (span) span.textContent = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
     badge.classList.toggle("on", wake !== "off");
     badge.classList.toggle("off", wake === "off");
   });
   if (act === "back") return pop();
+  if (act === "gohome") {
+    state.workspace = "ref";
+    state.stacks.ref = [{ name: "home", page: 0 }];
+    return render();
+  }
+  if (act === "workspace") return switchWorkspace(button.dataset.ws);
   if (act === "prev") { frame().page = Math.max(0, frame().page - 1); frame().fitSize = 0; return render(); }
   if (act === "next") { frame().page += 1; frame().fitSize = 0; return render(); }
   if (act === "category") {
     const category = categoryById(button.dataset.id);
     const variation = selectedVariation(category);
-    return push("category", { categoryId: category.id, variationId: variation.id, tab: "bls" });
+    return push("category", { categoryId: category.id, variationId: variation.id });
   }
   if (act === "variation") {
     frame().variationId = button.dataset.id;
-    frame().tab = "bls";
     frame().page = 0;
     frame().fitSize = 0;
     state.ui.variations[frame().categoryId] = button.dataset.id;
@@ -923,10 +1517,21 @@ async function onAct(button) {
     return render();
   }
   if (act === "related") return openRelated(button.dataset.id);
-  if (act === "protocol") return push("protocol", { protocolId: button.dataset.id, tab: "bls" });
+  if (act === "protocol") return push("protocol", { protocolId: button.dataset.id });
   if (act === "med") return push("med", { medId: button.dataset.id });
-  if (act === "tab") { frame().tab = button.dataset.tab; frame().page = 0; frame().fitSize = 0; return render(); }
-  if (act === "als") return push("als");
+  if (act === "homemed") return push("homemed", { value: button.dataset.value });
+  if (act === "condition") return push("condition", { nameArg: button.dataset.name });
+  if (act === "als") {
+    state.draft.alsQuery = "";
+    const card = button.dataset.card || "";
+    if (card) state.draft.alsCard = card;
+    return push("als", card ? { card } : {});
+  }
+  if (act === "alscard") {
+    frame().card = button.dataset.card;
+    state.draft.alsCard = button.dataset.card;
+    return render();
+  }
   if (act === "sources") return push("sources");
   if (act === "call") return push("call");
   if (act === "go") {
@@ -936,6 +1541,46 @@ async function onAct(button) {
       state.draft.allergyQuery = "";
     }
     return push(button.dataset.name);
+  }
+  if (act === "logint") return openLogIntervention(button.dataset.kind);
+  if (act === "intswitch") {
+    const def = interventionDef(button.dataset.kind);
+    state.draft.intervention = { kind: button.dataset.kind, detail: def?.presets?.[0] || "" };
+    return render();
+  }
+  if (act === "intpreset") {
+    state.draft.intervention.detail = button.dataset.value;
+    return render();
+  }
+  if (act === "saveint") {
+    const draft = state.draft.intervention;
+    const def = interventionDef(draft.kind);
+    const r = evaluateInterventionReadiness(draft.kind, state.call, state.bundle, effectiveBand());
+    const rec = {
+      id: newReadingId(),
+      time: nowStamp(),
+      group: def.group,
+      kind: def.kind,
+      label: def.label,
+      short: def.short,
+      detail: (draft.detail || "").trim(),
+      status: r.status,
+      warning: r.status === "hold" ? r.message : "",
+    };
+    state.call.interventions.push(rec);
+    persist();
+    pop();
+    setToast(`Logged ${def.short || def.label} at ${rec.time}`);
+    return;
+  }
+  if (act === "confirm-drop-int") {
+    const id = button.dataset.id;
+    const armed = state.draft.armedChip;
+    if (!armed || armed.list !== "interventions" || armed.value !== id) return render();
+    clearArmedChip();
+    state.call.interventions = state.call.interventions.filter((item) => item.id !== id);
+    persist();
+    return render();
   }
   if (act === "dobpart") {
     const draft = ensureDobDraft();
@@ -949,20 +1594,37 @@ async function onAct(button) {
   if (act === "vital") {
     const kind = button.dataset.kind;
     if (kind === "race") state.draft.vital = { kind, time: nowStamp(), items: emptyRaceItems() };
+    else if (kind === "lungs") state.draft.vital = { kind, time: nowStamp(), left: "", right: "" };
     else if (kind === "bp") state.draft.vital = { kind, time: nowStamp(), sbp: "", dbp: "", part: "sbp" };
     else state.draft.vital = { kind, time: nowStamp(), value: "" };
     return push("vitalpad");
   }
   if (act === "race") return racePick(button.dataset.item, Number(button.dataset.score));
   if (act === "racesave") return saveVital();
+  if (act === "lungpick") {
+    const draft = state.draft.vital;
+    if (!draft || draft.kind !== "lungs") return;
+    const side = button.dataset.side;
+    const sound = button.dataset.sound;
+    draft[side] = draft[side] === sound ? "" : sound;
+    return render();
+  }
+  if (act === "lungssave") return saveVital();
   if (act === "editvital") {
     const reading = state.call.vitals.find((item) => item.id === button.dataset.id);
     if (!reading) return;
     openVitalDraft(reading);
     return push("vitalpad");
   }
-  if (act === "bppart") { state.draft.vital.part = button.dataset.part; return render(); }
+  if (act === "bppart") { state.draft.vital.part = button.dataset.part; state.draft.vital.replace = true; return render(); }
   if (act === "vkey") return vitalKey(button.dataset.key);
+  if (act === "vmult") {
+    const draft = state.draft.vital;
+    const factor = Number(button.dataset.factor);
+    if (!draft || !draft.value || !factor) return;
+    draft.value = String(Math.min(999, Number(draft.value) * factor));
+    return render();
+  }
   if (act === "deletevital") {
     state.modal = { kind: "delete" };
     return render();
@@ -1009,11 +1671,15 @@ async function onAct(button) {
     const list = button.dataset.list;
     const field = list === "medications" ? "medQuery" : list === "allergies" ? "allergyQuery" : "query";
     const typed = (state.draft[field] || "").trim();
-    if (typed) addListValue(list, typed, false);
+    if (typed) addListValue(list, typed);
+    return render();
+  }
+  if (act === "add-pmh-chip") {
+    addListValue("pmh", button.dataset.value);
     return render();
   }
   if (act === "pick") {
-    addListValue(button.dataset.list, button.dataset.value, true);
+    addListValue(button.dataset.list, button.dataset.value);
     return render();
   }
   if (act === "arm-drop") {
@@ -1028,26 +1694,28 @@ async function onAct(button) {
     clearArmedChip();
     state.call[list] = state.call[list].filter((item) => item !== value);
     persist();
+    if (button.dataset.pop) return pop();
     return render();
   }
   if (act === "print") {
+    return push("handoff");
+  }
+  if (act === "printnow") {
     document.getElementById("print-root").innerHTML = printHtml(state.call);
     document.getElementById("print-root").hidden = false;
     window.print();
     return;
   }
+  if (act === "share") {
+    const res = await shareCallNotes(state.call);
+    if (res === "shared") setToast("Shared");
+    else if (res === "copied") setToast("Copied for sharing");
+    else if (res === "failed") setToast("Share unavailable. Copy the text instead.");
+    return;
+  }
   if (act === "copy") {
     const result = await copyText(plainText(state.call));
-    state.toast = result === "copied" ? "Copied" : "Copy failed. Select the text and copy it.";
-    render();
-    if (result === "copied") {
-      setTimeout(() => {
-        if (state.toast === "Copied") {
-          state.toast = "";
-          if (frame().name === "call") render();
-        }
-      }, 1600);
-    }
+    setToast(result === "copied" ? "Copied" : "Copy failed. Select the text and copy it.");
     return;
   }
   if (act === "clear") {
@@ -1148,6 +1816,20 @@ function vitalRecord(draft, age) {
       value: total,
       items: { ...draft.items },
       flag: assessment?.text || "",
+      status: assessment?.status || "",
+      range: assessment?.range || "",
+    };
+  }
+  if (draft.kind === "lungs") {
+    const assessment = assessLungs(draft.left, draft.right);
+    return {
+      id: draft.editingId || newReadingId(),
+      time: draft.time,
+      kind: "lungs",
+      left: draft.left || "",
+      right: draft.right || "",
+      flag: assessment?.text || "",
+      status: assessment?.status || "",
       range: assessment?.range || "",
     };
   }
@@ -1158,8 +1840,9 @@ function vitalRecord(draft, age) {
       time: draft.time,
       kind: "bp",
       sbp: draft.sbp === "" ? null : Number(draft.sbp),
-      dbp: draft.dbp === "" ? null : Number(draft.dbp),
+      dbp: draft.dbp === "" ? null : draft.dbp === "Palp" ? "Palp" : Number(draft.dbp),
       flag: assessment?.text || "",
+      status: assessment?.status || "",
       range: assessment?.range || "",
     };
   }
@@ -1170,6 +1853,7 @@ function vitalRecord(draft, age) {
     kind: draft.kind,
     value: Number(draft.value),
     flag: assessment.text,
+    status: assessment.status,
     range: assessment.range,
   };
 }
@@ -1179,6 +1863,8 @@ function saveVital() {
   const age = ageFromDob(state.call.dob);
   if (draft.kind === "race") {
     if (!raceTotal(draft.items).any) return render();
+  } else if (draft.kind === "lungs") {
+    if (!draft.left && !draft.right) return render();
   } else if (draft.kind === "bp") {
     if (!draft.sbp && !draft.dbp) return render();
   } else if (!draft.value) {
@@ -1199,19 +1885,36 @@ function saveVital() {
 function vitalKey(key) {
   const draft = state.draft.vital;
   if (key === "clr") {
-    if (draft.kind === "bp") draft[draft.part] = "";
-    else draft.value = "";
+    if (draft.kind === "bp") {
+      draft[draft.part] = "";
+      draft.replace = true;
+    } else {
+      draft.value = "";
+    }
     return render();
   }
   if (key === "next") {
     draft.part = "dbp";
+    draft.replace = true;
     return render();
   }
   if (key === "ok") return saveVital();
+  if (key === "palp") {
+    if (draft.kind === "bp" && draft.part === "dbp") {
+      draft.dbp = "Palp";
+      draft.replace = true;
+    }
+    return render();
+  }
   if (draft.kind === "bp") {
-    const next = `${draft[draft.part] || ""}${key}`.slice(0, 3);
+    const cur = (draft.replace || draft[draft.part] === "Palp") ? "" : (draft[draft.part] || "");
+    draft.replace = false;
+    const next = `${cur}${key}`.slice(0, 3);
     draft[draft.part] = next;
-    if (draft.part === "sbp" && next.length === 3) draft.part = "dbp";
+    if (draft.part === "sbp" && next.length === 3) {
+      draft.part = "dbp";
+      draft.replace = true;
+    }
     return render();
   }
   const next = `${draft.value || ""}${key}`;
@@ -1219,7 +1922,7 @@ function vitalKey(key) {
   return render();
 }
 
-function addListValue(list, value, canonical) {
+function addListValue(list, value) {
   const current = state.call[list].filter((item) => item !== "None" && item !== "NKDA");
   if (!current.includes(value)) current.push(value);
   state.call[list] = current;

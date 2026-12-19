@@ -61,7 +61,6 @@ export function ageLabel(age) {
 function bandFor(age, vitals) {
   if (!age) return { kind: "unknown", label: "Enter date of birth to flag ranges" };
   // NJ pediatric definition: day 29 until, not including, the 13th birthday.
-  const thirteenth = age.years > 13 || (age.years === 13);
   if (age.years >= 13) {
     return { kind: "adult", label: "Adult reference, age 13 or older", adult: vitals.adult };
   }
@@ -70,21 +69,30 @@ function bandFor(age, vitals) {
   return { kind: "pediatric", label: band.label, band, gapNote: band.gapNote || "" };
 }
 
-function mark(value, low, high, rangeText) {
-  if (value == null || value === "") return { status: "unknown", text: "Not entered", range: rangeText };
+function mark(value, low, high, rangeText, warnMargin = 0) {
+  if (value == null || value === "") return { status: "unknown", level: -1, text: "Not entered", range: rangeText };
   const n = Number(value);
-  if (low != null && n < low) return { status: "low", text: "LOW", range: rangeText };
-  if (high != null && n > high) return { status: "high", text: "HIGH", range: rangeText };
-  return { status: "normal", text: "NORMAL", range: rangeText };
+  if (low != null && n < low) {
+    const severe = warnMargin > 0 && n < low - warnMargin;
+    return { status: severe || warnMargin === 0 ? "low" : "warn", level: severe || warnMargin === 0 ? 3 : 2, text: "LOW", range: rangeText };
+  }
+  if (high != null && n > high) {
+    const severe = warnMargin > 0 && n > high + warnMargin;
+    return { status: severe || warnMargin === 0 ? "high" : "warn", level: severe || warnMargin === 0 ? 3 : 2, text: "HIGH", range: rangeText };
+  }
+  return { status: "normal", level: 0, text: "NORMAL", range: rangeText };
 }
 
-export function assessVital(kind, value, age, vitals, extra = {}) {
+export function assessVital(kind, value, age, vitals) {
   const group = bandFor(age, vitals);
   if (kind === "race") {
     const n = Number(value);
     const lvo = n > vitals.race.lvoAbove;
+    const status = lvo ? "high" : n >= 4 ? "warn" : n >= 1 ? "caution" : "normal";
+    const level = lvo ? 3 : n >= 4 ? 2 : n >= 1 ? 1 : 0;
     return {
-      status: lvo ? "high" : "normal",
+      status,
+      level,
       text: lvo ? "Possible LVO" : "Score",
       range: "RACE 0 to 9. No age range.",
       note: "NJ 2.23: RACE score > 5, consider a Comprehensive Stroke Center based on local protocol.",
@@ -92,18 +100,29 @@ export function assessVital(kind, value, age, vitals, extra = {}) {
   }
   if (kind === "spo2") {
     const n = Number(value);
-    if (n >= vitals.spo2.normalMin) return { status: "normal", text: "NORMAL", range: "NJ table: 94% or higher", note: "COPD and some pediatric cardiac patients have a lower book oxygen target." };
-    if (n >= vitals.spo2.mildLowMin) return { status: "low", text: "LOW", range: "NJ table: 90-93% mild hypoxia", note: "" };
-    return { status: "low", text: "LOW", range: "NJ table: under 90% moderate to severe hypoxia", note: "" };
+    if (n >= vitals.spo2.normalMin) {
+      return { status: "normal", level: 0, text: "NORMAL", range: "NJ table: 94% or higher", note: "COPD and some pediatric cardiac patients have a lower book oxygen target." };
+    }
+    if (n >= vitals.spo2.mildLowMin) {
+      return { status: "caution", level: 1, text: "MILD LOW", range: "NJ table: 90-93% mild hypoxia", note: "Target >= 90% in COPD / select pediatric cardiac patients." };
+    }
+    return { status: "low", level: 3, text: "LOW", range: "NJ table: under 90% moderate to severe hypoxia", note: "" };
   }
   if (kind === "glucose") {
     const n = Number(value);
-    if (n < vitals.glucose.njLowBelow) return { status: "low", text: "LOW", range: "NJ hypoglycemic emergency: under 60", note: "The book has no normal glucose range." };
-    if (n >= vitals.glucose.njHighAtOrAbove) return { status: "high", text: "HIGH", range: "NJ hyperglycemic emergency threshold: 250 or higher, with symptoms", note: "The book has no normal glucose range. Symptoms are also required for the emergency definition." };
-    return { status: "normal", text: "NOT AN NJ EMERGENCY THRESHOLD", range: "60 to 249. Book has no normal range.", note: "" };
+    if (n < vitals.glucose.njLowBelow) {
+      return { status: "low", level: 3, text: "LOW", range: "NJ hypoglycemic emergency: under 60", note: "The book has no normal glucose range." };
+    }
+    if (n >= vitals.glucose.njHighAtOrAbove) {
+      return { status: "high", level: 3, text: "HIGH", range: "NJ hyperglycemic emergency threshold: 250 or higher, with symptoms", note: "The book has no normal glucose range. Symptoms are also required for the emergency definition." };
+    }
+    if (n >= 200) {
+      return { status: "caution", level: 1, text: "NOT AN NJ EMERGENCY THRESHOLD", range: "60 to 249 (200+ CDC random diabetes range). Book has no normal range.", note: "" };
+    }
+    return { status: "normal", level: 0, text: "NOT AN NJ EMERGENCY THRESHOLD", range: "60 to 249. Book has no normal range.", note: "" };
   }
   if (group.kind === "unknown") {
-    return { status: "unknown", text: "NO AGE", range: group.label, note: "" };
+    return { status: "unknown", level: -1, text: "NO AGE", range: group.label, note: "" };
   }
   if (group.kind === "pediatric") {
     const band = group.band;
@@ -111,26 +130,55 @@ export function assessVital(kind, value, age, vitals, extra = {}) {
     if (kind === "rr") return { ...mark(value, band.rr[0], band.rr[1], `${band.label}: RR ${band.rr[0]}-${band.rr[1]}`), note: group.gapNote };
     if (kind === "sbp") {
       const n = Number(value);
-      if (n < band.sbpMin) return { status: "low", text: "LOW", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
-      return { status: "normal", text: "AT OR ABOVE MINIMUM", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
+      if (n < band.sbpMin) return { status: "low", level: 3, text: "LOW", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
+      return { status: "normal", level: 0, text: "AT OR ABOVE MINIMUM", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
     }
-    if (kind === "dbp") return { status: "unknown", text: "NO RANGE", range: "NJ book has no pediatric diastolic range", note: "" };
+    if (kind === "dbp") return { status: "unknown", level: -1, text: "NO RANGE", range: "NJ book has no pediatric diastolic range", note: "" };
   }
   const adult = vitals.adult;
-  if (kind === "hr") return mark(value, adult.hr[0], adult.hr[1], "Adult reference HR 60-100. NJ book has no adult table.");
-  if (kind === "rr") return mark(value, adult.rr[0], adult.rr[1], "Adult reference RR 12-20. NJ book has no adult RR table.");
+  if (kind === "hr") return mark(value, adult.hr[0], adult.hr[1], "Adult reference HR 60-100. NJ book has no adult table.", 20);
+  if (kind === "rr") return mark(value, adult.rr[0], adult.rr[1], "Adult reference RR 12-20. NJ book has no adult RR table.", 4);
   if (kind === "sbp") {
     const n = Number(value);
-    if (n < adult.sbpHypotensionBelow) return { status: "low", text: "LOW", range: "NJ protocols use SBP under 90 as hypotension. CDC normal is under 120.", note: "" };
-    if (n >= adult.sbpNormalMaxExclusive) return { status: "high", text: "HIGH", range: "CDC normal systolic is under 120. A single reading is not a diagnosis.", note: "" };
-    return { status: "normal", text: "NORMAL", range: "CDC normal systolic is under 120.", note: "" };
+    if (n < adult.sbpHypotensionBelow) return { status: "low", level: 3, text: "LOW", range: "NJ protocols use SBP under 90 as hypotension. CDC normal is under 120.", note: "" };
+    if (n >= 140) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2 range (>= 140). Normal systolic is under 120.", note: "" };
+    if (n >= 130) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1 range (130-139). Normal systolic is under 120.", note: "" };
+    if (n >= adult.sbpNormalMaxExclusive) return { status: "caution", level: 1, text: "ELEVATED", range: "CDC elevated systolic (120-129). Normal is under 120.", note: "" };
+    return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal systolic is under 120.", note: "" };
   }
   if (kind === "dbp") {
+    if (String(value) === "Palp") {
+      return { status: "unknown", level: -1, text: "PALP", range: "Palpated systolic only.", note: "" };
+    }
     const n = Number(value);
-    if (n >= adult.dbpNormalMaxExclusive) return { status: "high", text: "HIGH", range: "CDC normal diastolic is under 80.", note: "NJ book has no adult diastolic low threshold." };
-    return { status: "normal", text: "NOT HIGH", range: "CDC normal diastolic is under 80. NJ book has no adult diastolic low threshold.", note: "" };
+    if (n >= 90) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2 range (>= 90). Normal diastolic is under 80.", note: "NJ book has no adult diastolic low threshold." };
+    if (n >= adult.dbpNormalMaxExclusive) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1 range (80-89). Normal diastolic is under 80.", note: "NJ book has no adult diastolic low threshold." };
+    return { status: "normal", level: 0, text: "NOT HIGH", range: "CDC normal diastolic is under 80. NJ book has no adult diastolic low threshold.", note: "" };
   }
-  return { status: "unknown", text: "", range: "", note: "" };
+  return { status: "unknown", level: -1, text: "", range: "", note: "" };
+}
+
+export const LUNG_SOUNDS = [
+  "Normal / Clear",
+  "Wheezes",
+  "Rales / Crackles",
+  "Rhonchi",
+  "Diminished",
+  "Absent",
+];
+
+export function assessLungs(left, right) {
+  const rank = (sound) => {
+    if (!sound) return -1;
+    if (sound === "Normal / Clear") return 0;
+    if (sound === "Diminished" || sound === "Absent") return 3;
+    return 2;
+  };
+  const worst = Math.max(rank(left), rank(right));
+  if (worst < 0) return null;
+  if (worst === 0) return { status: "normal", level: 0, text: "CLEAR", range: "Bilateral clear lung sounds." };
+  if (worst === 3) return { status: "high", level: 3, text: "ABNORMAL", range: "Diminished or absent breath sounds." };
+  return { status: "warn", level: 2, text: "ABNORMAL", range: "Adventitious breath sounds noted." };
 }
 
 export function nowStamp(date = new Date()) {
