@@ -1,6 +1,6 @@
 import { clearCall, loadCall, loadUi, newReadingId, saveCall, saveUi } from "./storage.js";
 import { ageFromDob, ageLabel, assessLungs, assessVital, formatDob, LUNG_SOUNDS, nowStamp, parseDob } from "./vitals.js";
-import { copyText, groupVitals, handoffHtml, plainText, printHtml, shareCallNotes, vitalLabel } from "./report.js";
+import { copyText, groupVitals, handoffHtml, plainText, printHtml, shareCallNotes, shortFlag, vitalLabel } from "./report.js";
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
 import { icon } from "./icons.js";
 import {
@@ -776,7 +776,8 @@ function vitalsView() {
       <div class="vital-log">
         ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((reading) => {
           const cls = readingStatusClass(reading);
-          return `<button class="vital-row" data-act="editvital" data-id="${esc(reading.id)}"><span class="num">${esc(vitalLabel(reading))}</span>${reading.flag ? `<span class="vital-flag-pill ${cls}">${esc(reading.flag)}</span>` : ""}</button>`;
+          const flag = shortFlag(reading.flag);
+          return `<button class="vital-row" data-act="editvital" data-id="${esc(reading.id)}"><span class="num">${esc(vitalLabel(reading))}</span>${flag ? `<span class="vital-flag-pill ${cls}">${esc(flag)}</span>` : ""}</button>`;
         }).join("")}</div>`).join("") || `<div class="card"><span class="muted">No vitals yet.</span></div>`}
       </div>
     </div>
@@ -1391,7 +1392,10 @@ function render() {
     interventions: interventionsView,
     logint: logInterventionView,
   };
-  app.innerHTML = `<div class="shell">${views[current.name]()}</div>${modalView()}`;
+  const updateBanner = state.updateReady && current.name !== "home"
+    ? `<button class="primary" style="min-height:36px;font-size:13px;flex:none;" data-act="update">Update available · Tap to reload</button>`
+    : "";
+  app.innerHTML = `<div class="shell">${updateBanner}${views[current.name]()}</div>${modalView()}`;
   bind();
   fitStage();
 }

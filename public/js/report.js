@@ -43,7 +43,7 @@ function vitalLines(call) {
   for (const group of groups) {
     lines.push(group.time || "—");
     for (const reading of group.readings) {
-      const flag = reading.flag ? `  [${reading.flag}]` : "";
+      const flag = reading.flag ? `  [${shortFlag(reading.flag)}]` : "";
       lines.push(`  ${vitalLabel(reading)}${flag}`);
     }
   }
@@ -95,6 +95,13 @@ export function plainText(call) {
   ].join("\n");
 }
 
+export function shortFlag(flag) {
+  if (!flag) return "";
+  if (flag === "NOT AN NJ EMERGENCY THRESHOLD" || flag === "AT OR ABOVE MINIMUM" || flag === "NOT HIGH") return "NORMAL";
+  if (flag === "Possible LVO") return "LVO ALERT";
+  return flag;
+}
+
 function vitalRowsHtml(groups, flagClassFn) {
   if (!groups.length) return `<p class="muted">No vitals recorded.</p>`;
   const rows = [];
@@ -102,8 +109,9 @@ function vitalRowsHtml(groups, flagClassFn) {
     for (let i = 0; i < group.readings.length; i += 1) {
       const reading = group.readings[i];
       const cls = flagClassFn ? flagClassFn(reading) : "";
-      const flagHtml = reading.flag
-        ? `<span class="vital-flag-pill ${cls}">${escapeHtml(reading.flag)}</span>`
+      const label = shortFlag(reading.flag);
+      const flagHtml = label
+        ? `<span class="vital-flag-pill ${cls}">${escapeHtml(label)}</span>`
         : "—";
       rows.push(`<tr>
         <td class="num">${i === 0 ? escapeHtml(group.time || "—") : ""}</td>
@@ -194,7 +202,7 @@ export function printHtml(call) {
   const groups = groupVitals(call.vitals);
   const vitalHtml = groups.length
     ? `<table><thead><tr><th>Time</th><th>Vital</th><th>Status</th><th>Reference</th></tr></thead><tbody>${groups.flatMap((group) =>
-      group.readings.map((reading, i) => `<tr><td>${i === 0 ? escapeHtml(group.time || "—") : ""}</td><td><strong>${escapeHtml(vitalLabel(reading))}</strong></td><td>${escapeHtml(reading.flag || "—")}</td><td>${escapeHtml(reading.range || "")}</td></tr>`)
+      group.readings.map((reading, i) => `<tr><td>${i === 0 ? escapeHtml(group.time || "—") : ""}</td><td><strong>${escapeHtml(vitalLabel(reading))}</strong></td><td>${escapeHtml(shortFlag(reading.flag) || "—")}</td><td>${escapeHtml(reading.range || "")}</td></tr>`)
     ).join("")}</tbody></table>`
     : "<p>None recorded</p>";
   const interventions = (call.interventions || []).slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));

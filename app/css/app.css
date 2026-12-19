@@ -8,7 +8,7 @@
   --line-strong: #94a3b8;
 
   /* Bright semantic palette: blue, green, yellow, orange, red */
-  --blue: #0066ff;
+  --blue: #0056d6;
   --blue-bg: #eff6ff;
   --blue-border: #60a5fa;
   --blue-ink: #0044b3;
@@ -65,9 +65,9 @@
     --line: #293748;
     --line-strong: #475569;
 
-    --blue: #3b82f6;
+    --blue: #2563eb;
     --blue-bg: #132642;
-    --blue-border: #2563eb;
+    --blue-border: #3b82f6;
     --blue-ink: #93c5fd;
 
     --green: #22c55e;
@@ -670,10 +670,12 @@ button:disabled { opacity: 0.42; cursor: default; }
   border-radius: 8px;
 }
 .readiness-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 999px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -905,9 +907,14 @@ button:disabled { opacity: 0.42; cursor: default; }
 }
 
 .vital-flag-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex: none;
   font-size: 11px;
   font-weight: 800;
-  padding: 2px 7px;
+  line-height: 1.15;
+  padding: 3px 8px;
   border-radius: 999px;
   text-transform: uppercase;
   letter-spacing: 0.02em;

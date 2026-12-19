@@ -1023,3 +1023,47 @@ test("CDC ranges for vitals/ages vs NJ thresholds for medication readiness", asy
   await page.locator(".med-row", { hasText: "Oral glucose" }).getByRole("button", { name: "Log" }).click();
   await expect(page.getByText(/Glucose 65 \(>= 60\)/)).toBeVisible();
 });
+
+test("dark mode status pills use high-contrast text and never wrap legacy flags", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 402, height: 874 } });
+  const page = await context.newPage();
+  await page.goto("./");
+  await page.evaluate(() => {
+    localStorage.setItem("pocket-pro-call-v1", JSON.stringify({
+      firstName: "Roger",
+      lastName: "Mitchell",
+      dob: "1990-05-04",
+      cc: "Test",
+      hpi: "",
+      vitals: [
+        { id: "v1", time: "06:36", kind: "hr", value: 60, flag: "NORMAL", status: "normal" },
+        { id: "v2", time: "06:37", kind: "glucose", value: 103, flag: "NOT AN NJ EMERGENCY THRESHOLD", status: "normal" },
+        { id: "v3", time: "06:38", kind: "lungs", left: "Wheezes", right: "Wheezes", flag: "ABNORMAL", status: "warn" },
+      ],
+      pmh: [],
+      medications: [],
+      allergies: [],
+      interventions: [],
+    }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+  await page.getByRole("button", { name: "Print" }).click();
+
+  const pills = await page.locator(".handoff-table .vital-flag-pill").evaluateAll((els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      return { text: el.textContent, color: cs.color, bg: cs.backgroundColor, whiteSpace: cs.whiteSpace, height: el.getBoundingClientRect().height };
+    })
+  );
+  expect(pills.map((p) => p.text)).toEqual(["NORMAL", "NORMAL", "ABNORMAL"]);
+  expect(pills[0].color).toBe("rgb(5, 46, 22)");
+  expect(pills[0].bg).toBe("rgb(34, 197, 94)");
+  expect(pills[2].color).toBe("rgb(39, 14, 2)");
+  expect(pills[2].bg).toBe("rgb(251, 146, 60)");
+  for (const p of pills) {
+    expect(p.whiteSpace).toBe("nowrap");
+    expect(p.height).toBeLessThan(28);
+  }
+  await context.close();
+});
