@@ -12,6 +12,7 @@ import {
   INTERVENTION_GROUPS,
   interventionDef,
   interventionKindsForMed,
+  medicationProfile,
   protocolExtraInterventions,
   protocolsForCondition,
   unaddedConditionsFromMeds,
@@ -1123,8 +1124,31 @@ function medsView() {
 function homemedView() {
   const entry = frame().value;
   const record = findMedicationRecord(entry, state.bundle);
+  const profile = medicationProfile(record, state.bundle);
   const cautions = homeMedCautions(record, state.call, state.bundle);
   const existingPmh = new Set((state.call.pmh || []).map((c) => c.toLowerCase()));
+
+  const identityCard = record
+    ? `<div class="card">
+        <span class="kicker">Medication Details</span>
+        <p style="margin:4px 0 2px;font-weight:800;font-size:16px;">${esc(entry)}</p>
+        <p class="muted" style="margin:0;font-size:13px;">
+          Generic: <strong>${esc(record.generic)}</strong>${record.brands?.length ? ` · Brands: ${esc(record.brands.join(", "))}` : ""}${record.aliases?.length ? ` · Also: ${esc(record.aliases.join(", "))}` : ""}${record.rxcui ? ` · RxNorm CUI ${esc(record.rxcui)}` : ""}
+        </p>
+      </div>`
+    : `<div class="card">
+        <span class="kicker">Logged Entry</span>
+        <p style="margin:4px 0 0;font-weight:700;">${esc(entry)}</p>
+        <p style="margin:4px 0 0;font-size:13px;" class="muted">Custom entry — no RxNorm match in offline catalog.</p>
+      </div>`;
+
+  const classCard = profile
+    ? `<div class="card med-detail-card dose">
+        <span class="kicker">${esc(profile.className)}</span>
+        ${profile.vitals ? `<p><strong>Vitals / Effects:</strong> ${esc(profile.vitals)}</p>` : ""}
+        ${profile.missed ? `<p><strong>Missed / Excess:</strong> ${esc(profile.missed)}</p>` : ""}
+      </div>`
+    : "";
 
   const condBlock = record?.conditions?.length
     ? `<div class="card med-detail-card">
@@ -1141,7 +1165,16 @@ function homemedView() {
           }).join("")}
         </div>
       </div>`
-    : `<div class="card"><span class="kicker">Catalog Match</span><p style="margin:4px 0 0;font-size:13.5px;" class="muted">Custom entry — no RxNorm condition match in offline catalog.</p></div>`;
+    : "";
+
+  const protoBlock = profile?.protocols?.length
+    ? `<div class="card med-detail-card">
+        <span class="kicker">Related NJ BLS Protocols</span>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+          ${profile.protocols.map((p) => `<a href="#ref" class="ref-link" data-act="related" data-id="${esc(p.id)}">${esc(p.section)} · ${esc(p.title)}</a>`).join("")}
+        </div>
+      </div>`
+    : "";
 
   const emsCard = record?.emsNote
     ? `<div class="card med-detail-card note-card">
@@ -1162,10 +1195,12 @@ function homemedView() {
 
   return `${header(record ? record.generic : entry, true)}
     <div class="stage scrollable">
-      <div class="card"><span class="kicker">Logged Entry</span><p style="margin:3px 0 0;font-weight:700;">${esc(entry)}</p></div>
+      ${identityCard}
       ${cautionsHtml}
       ${emsCard}
+      ${classCard}
       ${condBlock}
+      ${protoBlock}
       ${dropBtn}
     </div>
     ${bottomNav()}`;

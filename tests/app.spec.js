@@ -767,6 +767,17 @@ test("med-to-condition cross-check and tappable home med quick reference", async
   await expect(page.getByRole("heading", { name: "Erectile dysfunction" })).toBeVisible();
   await page.getByRole("button", { name: "Call" }).click();
   await expect(page.getByRole("heading", { name: "Call Notes" })).toBeVisible();
+
+  // Check Vyvanse (lisdexamfetamine) rich med details (class, brands, RxCUI, vitals/missed effects, protocols)
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=medQuery]").fill("vyva");
+  await page.getByRole("button", { name: "Vyvanse (lisdexamfetamine)", exact: true }).click();
+  await page.locator(".med-chip-group .chip-main", { hasText: "Vyvanse" }).click();
+  await expect(page.getByText("CNS stimulant")).toBeVisible();
+  await expect(page.getByText(/RxNorm CUI 700810/)).toBeVisible();
+  await expect(page.getByText(/Vitals \/ Effects:/)).toBeVisible();
+  await expect(page.getByText(/Missed \/ Excess:/)).toBeVisible();
+  await expect(page.getByText("Related NJ BLS Protocols")).toBeVisible();
 });
 
 test("live call-aware contraindications, dose limits, and intervention logging", async ({ page, context, browserName }) => {

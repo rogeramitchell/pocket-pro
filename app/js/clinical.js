@@ -426,3 +426,179 @@ export function homeMedCautions(record, call, bundle) {
   }
   return cautions;
 }
+
+const MED_PROFILES = [
+  {
+    match: (g) => g.endsWith("olol") || ["carvedilol", "labetalol"].includes(g),
+    className: "Beta-blocker",
+    vitals: "Lowers HR and BP; can mask tachycardia during shock or hypoglycemia.",
+    missed: "Missed: rebound tachycardia, hypertension, or angina. Overdose: bradycardia, hypotension.",
+    protocols: ["3.1A", "2.21A"],
+  },
+  {
+    match: (g) => g.endsWith("dipine") || ["diltiazem", "verapamil"].includes(g),
+    className: "Calcium channel blocker",
+    vitals: "Lowers BP; diltiazem and verapamil also slow HR.",
+    missed: "Missed: rebound hypertension or rapid Afib. Overdose: severe hypotension, bradycardia.",
+    protocols: ["3.1A", "2.21A", "2.18A"],
+  },
+  {
+    match: (g) => g.endsWith("pril") || g.endsWith("sartan") || g === "sacubitril/valsartan",
+    className: "ACE inhibitor / ARB / ARNI",
+    vitals: "Lowers BP; ACE inhibitors can cause angioedema (lip, tongue, or airway swelling).",
+    missed: "Missed: elevated BP or worsening heart failure symptoms.",
+    protocols: ["2.2A-ana", "3.3"],
+  },
+  {
+    match: (g) => ["furosemide", "bumetanide", "torsemide", "hydrochlorothiazide", "chlorthalidone", "metolazone", "spironolactone", "eplerenone", "triamterene", "acetazolamide"].includes(g),
+    className: "Diuretic",
+    vitals: "Lowers BP and volume; watch for dehydration/orthostasis or electrolyte shifts.",
+    missed: "Missed: fluid overload, pulmonary edema, worsening dyspnea in CHF.",
+    protocols: ["3.3", "2.21A"],
+  },
+  {
+    match: (g) => ["warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin", "heparin", "fondaparinux"].includes(g),
+    className: "Anticoagulant",
+    vitals: "No direct vital change; high bleeding risk (GI bleed or intracranial bleed after minor head trauma).",
+    missed: "Missed: increased risk of DVT, PE, or stroke.",
+    protocols: ["6.7", "4.8", "2.23"],
+  },
+  {
+    match: (g) => ["clopidogrel", "prasugrel", "ticagrelor", "aspirin", "cilostazol", "dipyridamole"].includes(g),
+    className: "Antiplatelet",
+    vitals: "Increases bleeding/bruising risk; confirm no active bleeding before giving aspirin.",
+    missed: "Missed: stent thrombosis or ACS/stroke risk.",
+    protocols: ["3.0", "6.7", "4.8"],
+  },
+  {
+    match: (g) => ["lisdexamfetamine", "methylphenidate", "dexmethylphenidate", "amphetamine/dextroamphetamine", "dextroamphetamine", "modafinil", "armodafinil", "phentermine"].includes(g),
+    className: "CNS stimulant",
+    vitals: "Can elevate HR and BP; may cause restlessness or decreased appetite.",
+    missed: "Missed: fatigue or inattention (rarely urgent). Excess/OD: tachycardia, hypertension, agitation, hyperthermia.",
+    protocols: ["3.5A", "2.18A", "2.5"],
+  },
+  {
+    match: (g) => ["clonidine", "clonidine er", "guanfacine", "methyldopa", "tizanidine"].includes(g),
+    className: "Alpha-2 agonist",
+    vitals: "Lowers BP and HR; can cause sedation.",
+    missed: "Missed: abrupt rebound hypertension and tachycardia. Overdose: bradycardia, hypotension, lethargy.",
+    protocols: ["3.1A", "2.18A"],
+  },
+  {
+    match: (g) => ["sildenafil", "tadalafil", "vardenafil", "avanafil"].includes(g),
+    className: "PDE5 inhibitor",
+    vitals: "Vasodilator; causes severe hypotension if combined with nitroglycerin.",
+    missed: "Hold patient's own nitroglycerin within 24h (sildenafil/vardenafil) or 48h (tadalafil).",
+    protocols: ["3.0", "2.21A"],
+  },
+  {
+    match: (g) => ["epoprostenol", "treprostinil", "iloprost", "selexipag", "riociguat", "bosentan", "ambrisentan", "macitentan"].includes(g),
+    className: "Pulmonary HTN vasodilator",
+    vitals: "Lowers pulmonary and systemic BP; continuous infusion pumps must not be interrupted.",
+    missed: "Avoid nitroglycerin with IV prostacyclins; pump interruption risks acute right-heart collapse.",
+    protocols: ["3.0", "2.21A"],
+  },
+  {
+    match: (g) => ["nitroglycerin", "isosorbide dinitrate", "isosorbide mononitrate"].includes(g),
+    className: "Nitrate vasodilator",
+    vitals: "Lowers BP (especially SBP) and can cause reflex tachycardia or headache.",
+    missed: "Missed: angina chest pain. Home NTG tablets lose potency if exposed to light/heat.",
+    protocols: ["3.0", "3.3"],
+  },
+  {
+    match: (g) => g.startsWith("insulin") || ["glipizide", "glyburide", "glimepiride", "repaglinide", "nateglinide"].includes(g),
+    className: "Insulin / Sulfonylurea (hypoglycemia risk)",
+    vitals: "Actively lowers blood glucose; check BGL promptly for AMS, diaphoresis, or weakness.",
+    missed: "Missed: hyperglycemia/DKA. Excess or skipped meal: acute hypoglycemia (< 60 mg/dL).",
+    protocols: ["2.8A", "2.7A", "2.3A"],
+  },
+  {
+    match: (g) => ["metformin", "empagliflozin", "dapagliflozin", "canagliflozin", "semaglutide", "liraglutide", "tirzepatide", "dulaglutide", "sitagliptin", "linagliptin", "pioglitazone"].includes(g),
+    className: "Antidiabetic",
+    vitals: "Lowers blood glucose; SGLT2 inhibitors can cause euglycemic DKA during acute illness.",
+    missed: "Missed: gradual hyperglycemia.",
+    protocols: ["2.7A", "2.8A"],
+  },
+  {
+    match: (g) => ["albuterol", "levalbuterol", "ipratropium", "tiotropium", "umeclidinium", "salmeterol", "formoterol", "arformoterol", "indacaterol", "theophylline"].includes(g),
+    className: "Bronchodilator",
+    vitals: "Relaxes airway smooth muscle; beta-agonists (albuterol) can raise HR and cause tremor.",
+    missed: "Missed: wheezing, bronchospasm, dyspnea, hypoxia.",
+    protocols: ["2.4A", "2.4P-asthma", "5.3"],
+  },
+  {
+    match: (g) => ["oxycodone", "hydrocodone", "morphine", "fentanyl", "hydromorphone", "tramadol", "codeine", "methadone", "buprenorphine", "tapentadol"].includes(g),
+    className: "Opioid analgesic",
+    vitals: "Depresses respiratory drive and mentation; can lower RR, SpO2, and BP.",
+    missed: "Missed: withdrawal. Excess/OD: respiratory depression, pinpoint pupils — ventilate & consider naloxone.",
+    protocols: ["2.18A", "5.1A", "2.3A"],
+  },
+  {
+    match: (g) => ["lorazepam", "alprazolam", "diazepam", "clonazepam", "temazepam", "midazolam", "zolpidem", "eszopiclone", "zaleplon"].includes(g),
+    className: "Benzodiazepine / Sedative",
+    vitals: "CNS depressant; lowers RR, SpO2, and mentation (amplified with alcohol or opioids).",
+    missed: "Missed: rebound anxiety, tremor, or withdrawal seizures.",
+    protocols: ["2.18A", "2.19A", "2.3A"],
+  },
+  {
+    match: (g) => ["levetiracetam", "phenytoin", "fosphenytoin", "valproate", "valproic acid", "divalproex", "lamotrigine", "carbamazepine", "oxcarbazepine", "topiramate", "lacosamide", "gabapentin", "pregabalin", "phenobarbital"].includes(g),
+    className: "Anticonvulsant",
+    vitals: "High levels can cause sedation, ataxia, or nystagmus.",
+    missed: "Missed: breakthrough seizures (frequent seizure trigger).",
+    protocols: ["2.19A", "2.19P", "2.3A"],
+  },
+  {
+    match: (g) => ["prednisone", "prednisolone", "methylprednisolone", "dexamethasone", "hydrocortisone", "fludrocortisone"].includes(g),
+    className: "Systemic corticosteroid",
+    vitals: "Can elevate blood glucose and BP; chronic use suppresses adrenal response.",
+    missed: "Missed or acute stress/illness in chronic users: risk of adrenal crisis (refractory shock).",
+    protocols: ["2.1", "2.21A"],
+  },
+  {
+    match: (g) => ["sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "venlafaxine", "duloxetine", "desvenlafaxine", "bupropion", "trazodone", "mirtazapine", "amitriptyline", "nortriptyline", "doxepin"].includes(g),
+    className: "Antidepressant",
+    vitals: "Overdose of TCAs/bupropion risks seizures and arrhythmias; excess SSRI/SNRI risks serotonin syndrome (high HR, fever).",
+    missed: "Missed: dizziness, nausea, irritability.",
+    protocols: ["2.18A", "2.5"],
+  },
+  {
+    match: (g) => ["risperidone", "quetiapine", "olanzapine", "aripiprazole", "haloperidol", "ziprasidone", "clozapine", "lurasidone", "paliperidone", "lithium"].includes(g),
+    className: "Antipsychotic / Mood stabilizer",
+    vitals: "Can cause orthostatic hypotension, sedation, or dystonia; lithium toxicity causes tremor, vomiting, AMS.",
+    missed: "Missed: behavioral decompensation.",
+    protocols: ["2.5", "2.18A"],
+  },
+  {
+    match: (g) => ["ibuprofen", "naproxen", "meloxicam", "celecoxib", "ketorolac", "diclofenac", "indomethacin"].includes(g),
+    className: "NSAID",
+    vitals: "GI bleed/ulcer risk; avoid aspirin if patient has NSAID anaphylaxis.",
+    missed: "Missed: return of pain or inflammation.",
+    protocols: ["2.0A", "6.7"],
+  },
+  {
+    match: (g) => ["amiodarone", "digoxin", "flecainide", "propafenone", "sotalol", "dofetilide", "dronedarone"].includes(g),
+    className: "Antiarrhythmic / Cardiac glycoside",
+    vitals: "Affects cardiac conduction; digoxin toxicity causes bradycardia, arrhythmias, nausea.",
+    missed: "Missed: recurrent arrhythmia (Afib/SVT/VT).",
+    protocols: ["3.1A", "3.5A"],
+  },
+];
+
+/** Return class, vital-sign/missed-dose summary, and related protocols for a catalog med. */
+export function medicationProfile(record, bundle) {
+  if (!record) return null;
+  const g = String(record.generic || "").toLowerCase();
+  const hit = MED_PROFILES.find((p) => p.match(g));
+  const protoSet = new Set(hit?.protocols || []);
+  for (const cond of record.conditions || []) {
+    for (const p of protocolsForCondition(cond, bundle)) protoSet.add(p.id);
+  }
+  const allProtos = bundle?.protocols || [];
+  const protocols = [...protoSet].map((id) => allProtos.find((p) => p.id === id)).filter(Boolean);
+  return {
+    className: hit?.className || (record.conditions?.length ? `Prescribed for ${record.conditions.join(" / ")}` : "Home medication"),
+    vitals: hit?.vitals || "",
+    missed: hit?.missed || "",
+    protocols,
+  };
+}
