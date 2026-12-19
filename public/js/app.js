@@ -795,12 +795,20 @@ function assessBp(sbp, dbp, age) {
     return null;
   }
   const chosen = parts.reduce((worst, cur) => ((cur.level ?? -1) > (worst.level ?? -1) ? cur : worst), parts[0]);
+  let range = chosen.range;
+  if (sys && dia && age && age.years >= 13) {
+    if (chosen.level === 0) range = "CDC normal BP: < 120/80 mmHg";
+    else if (chosen.level === 1) range = "CDC elevated BP: 120–129 / < 80 mmHg";
+    else if (chosen.level === 2) range = "CDC Stage 1: 130–139 or 80–89 mmHg";
+    else if (sys.status === "low") range = "Hypotension: SBP < 90 mmHg";
+    else range = "CDC Stage 2: >= 140 or >= 90 mmHg";
+  }
   return {
     status: chosen.status,
     level: chosen.level,
     text: chosen.text,
-    range: parts.map((item) => item.range).join(" "),
-    note: dbp === "Palp" ? "DBP palpated." : parts.map((item) => item.note).filter(Boolean).join(" "),
+    range,
+    note: dbp === "Palp" ? "DBP palpated." : "",
   };
 }
 

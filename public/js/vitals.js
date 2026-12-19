@@ -60,13 +60,12 @@ export function ageLabel(age) {
 
 function bandFor(age, vitals) {
   if (!age) return { kind: "unknown", label: "Enter date of birth to flag ranges" };
-  // NJ pediatric definition: day 29 until, not including, the 13th birthday.
-  if (age.years >= 13) {
-    return { kind: "adult", label: "Adult reference, age 13 or older", adult: vitals.adult };
+  if (age.years >= 18) {
+    return { kind: "adult", label: "Adult (18+ yr)", adult: vitals.adult };
   }
   const bands = vitals.pediatricBands;
   const band = bands.find((item) => age.totalDays >= item.minDays && age.totalDays <= item.maxDays) || bands[bands.length - 1];
-  return { kind: "pediatric", label: band.label, band, gapNote: band.gapNote || "" };
+  return { kind: "pediatric", label: band.label, band };
 }
 
 function mark(value, low, high, rangeText, warnMargin = 0) {
@@ -94,66 +93,80 @@ export function assessVital(kind, value, age, vitals) {
       status,
       level,
       text: lvo ? "Possible LVO" : "Score",
-      range: "RACE 0 to 9. No age range.",
-      note: "NJ 2.23: RACE score > 5, consider a Comprehensive Stroke Center based on local protocol.",
+      range: "RACE 0–9 · > 5 suggests LVO.",
+      note: "",
     };
   }
   if (kind === "spo2") {
     const n = Number(value);
     if (n >= vitals.spo2.normalMin) {
-      return { status: "normal", level: 0, text: "NORMAL", range: "NJ table: 94% or higher", note: "COPD and some pediatric cardiac patients have a lower book oxygen target." };
+      return { status: "normal", level: 0, text: "NORMAL", range: "Normal SpO2: 94% or higher", note: "" };
     }
     if (n >= vitals.spo2.mildLowMin) {
-      return { status: "caution", level: 1, text: "MILD LOW", range: "NJ table: 90-93% mild hypoxia", note: "Target >= 90% in COPD / select pediatric cardiac patients." };
+      return { status: "caution", level: 1, text: "MILD LOW", range: "Mild hypoxia: 90–93% (COPD target >= 90%)", note: "" };
     }
-    return { status: "low", level: 3, text: "LOW", range: "NJ table: under 90% moderate to severe hypoxia", note: "" };
+    return { status: "low", level: 3, text: "LOW", range: "Hypoxia: under 90%", note: "" };
   }
   if (kind === "glucose") {
     const n = Number(value);
-    if (n < vitals.glucose.njLowBelow) {
-      return { status: "low", level: 3, text: "LOW", range: "NJ hypoglycemic emergency: under 60", note: "The book has no normal glucose range." };
-    }
-    if (n >= vitals.glucose.njHighAtOrAbove) {
-      return { status: "high", level: 3, text: "HIGH", range: "NJ hyperglycemic emergency threshold: 250 or higher, with symptoms", note: "The book has no normal glucose range. Symptoms are also required for the emergency definition." };
+    if (n < 70) {
+      return { status: "low", level: 3, text: "LOW", range: "CDC low blood sugar: under 70 mg/dL", note: "" };
     }
     if (n >= 200) {
-      return { status: "caution", level: 1, text: "NOT AN NJ EMERGENCY THRESHOLD", range: "60 to 249 (200+ CDC random diabetes range). Book has no normal range.", note: "" };
+      return { status: "high", level: 3, text: "HIGH", range: "CDC diabetes range: 200 mg/dL or higher", note: "" };
     }
-    return { status: "normal", level: 0, text: "NOT AN NJ EMERGENCY THRESHOLD", range: "60 to 249. Book has no normal range.", note: "" };
+    if (n >= 140) {
+      return { status: "caution", level: 1, text: "ELEVATED", range: "CDC elevated / prediabetes range: 140–199 mg/dL", note: "" };
+    }
+    return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal random glucose: 70–139 mg/dL", note: "" };
   }
   if (group.kind === "unknown") {
     return { status: "unknown", level: -1, text: "NO AGE", range: group.label, note: "" };
   }
   if (group.kind === "pediatric") {
     const band = group.band;
-    if (kind === "hr") return { ...mark(value, band.hr[0], band.hr[1], `${band.label}: HR ${band.hr[0]}-${band.hr[1]}`), note: group.gapNote };
-    if (kind === "rr") return { ...mark(value, band.rr[0], band.rr[1], `${band.label}: RR ${band.rr[0]}-${band.rr[1]}`), note: group.gapNote };
+    if (kind === "hr") return { ...mark(value, band.hr[0], band.hr[1], `${band.label}: HR ${band.hr[0]}–${band.hr[1]} bpm`), note: "" };
+    if (kind === "rr") return { ...mark(value, band.rr[0], band.rr[1], `${band.label}: RR ${band.rr[0]}–${band.rr[1]} /min`), note: "" };
     if (kind === "sbp") {
       const n = Number(value);
-      if (n < band.sbpMin) return { status: "low", level: 3, text: "LOW", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
-      return { status: "normal", level: 0, text: "AT OR ABOVE MINIMUM", range: `${band.label}: SBP above ${band.sbpMin}`, note: "NJ table gives a systolic minimum only. No pediatric high limit is printed." };
+      if (n < band.sbpMin) return { status: "low", level: 3, text: "LOW", range: `${band.label}: SBP minimum ${band.sbpMin} mmHg`, note: "" };
+      if (band.id === "adolescent" && n >= 120) {
+        if (n >= 140) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2: >= 140 mmHg", note: "" };
+        if (n >= 130) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1: 130–139 mmHg", note: "" };
+        return { status: "caution", level: 1, text: "ELEVATED", range: "CDC elevated: 120–129 mmHg", note: "" };
+      }
+      return { status: "normal", level: 0, text: "NORMAL", range: `${band.label}: SBP >= ${band.sbpMin} mmHg`, note: "" };
     }
-    if (kind === "dbp") return { status: "unknown", level: -1, text: "NO RANGE", range: "NJ book has no pediatric diastolic range", note: "" };
+    if (kind === "dbp") {
+      if (String(value) === "Palp") return { status: "unknown", level: -1, text: "PALP", range: "Palpated systolic only", note: "" };
+      const n = Number(value);
+      if (band.id === "adolescent") {
+        if (n >= 90) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2: DBP >= 90 mmHg", note: "" };
+        if (n >= 80) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1: DBP 80–89 mmHg", note: "" };
+        return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal: DBP < 80 mmHg", note: "" };
+      }
+      return { status: "unknown", level: -1, text: "NO RANGE", range: `${band.label}: uses SBP minimum`, note: "" };
+    }
   }
   const adult = vitals.adult;
-  if (kind === "hr") return mark(value, adult.hr[0], adult.hr[1], "Adult reference HR 60-100. NJ book has no adult table.", 20);
-  if (kind === "rr") return mark(value, adult.rr[0], adult.rr[1], "Adult reference RR 12-20. NJ book has no adult RR table.", 4);
+  if (kind === "hr") return mark(value, adult.hr[0], adult.hr[1], "Adult normal HR: 60–100 bpm", 20);
+  if (kind === "rr") return mark(value, adult.rr[0], adult.rr[1], "Adult normal RR: 12–20 /min", 4);
   if (kind === "sbp") {
     const n = Number(value);
-    if (n < adult.sbpHypotensionBelow) return { status: "low", level: 3, text: "LOW", range: "NJ protocols use SBP under 90 as hypotension. CDC normal is under 120.", note: "" };
-    if (n >= 140) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2 range (>= 140). Normal systolic is under 120.", note: "" };
-    if (n >= 130) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1 range (130-139). Normal systolic is under 120.", note: "" };
-    if (n >= adult.sbpNormalMaxExclusive) return { status: "caution", level: 1, text: "ELEVATED", range: "CDC elevated systolic (120-129). Normal is under 120.", note: "" };
-    return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal systolic is under 120.", note: "" };
+    if (n < adult.sbpHypotensionBelow) return { status: "low", level: 3, text: "LOW", range: "Hypotension: SBP < 90 mmHg", note: "" };
+    if (n >= 140) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2: >= 140 mmHg", note: "" };
+    if (n >= 130) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1: 130–139 mmHg", note: "" };
+    if (n >= adult.sbpNormalMaxExclusive) return { status: "caution", level: 1, text: "ELEVATED", range: "CDC elevated: 120–129 mmHg", note: "" };
+    return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal systolic: < 120 mmHg", note: "" };
   }
   if (kind === "dbp") {
     if (String(value) === "Palp") {
-      return { status: "unknown", level: -1, text: "PALP", range: "Palpated systolic only.", note: "" };
+      return { status: "unknown", level: -1, text: "PALP", range: "Palpated systolic only", note: "" };
     }
     const n = Number(value);
-    if (n >= 90) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2 range (>= 90). Normal diastolic is under 80.", note: "NJ book has no adult diastolic low threshold." };
-    if (n >= adult.dbpNormalMaxExclusive) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1 range (80-89). Normal diastolic is under 80.", note: "NJ book has no adult diastolic low threshold." };
-    return { status: "normal", level: 0, text: "NOT HIGH", range: "CDC normal diastolic is under 80. NJ book has no adult diastolic low threshold.", note: "" };
+    if (n >= 90) return { status: "high", level: 3, text: "HIGH", range: "CDC Stage 2: >= 90 mmHg", note: "" };
+    if (n >= adult.dbpNormalMaxExclusive) return { status: "warn", level: 2, text: "HIGH", range: "CDC Stage 1: 80–89 mmHg", note: "" };
+    return { status: "normal", level: 0, text: "NORMAL", range: "CDC normal diastolic: < 80 mmHg", note: "" };
   }
   return { status: "unknown", level: -1, text: "", range: "", note: "" };
 }

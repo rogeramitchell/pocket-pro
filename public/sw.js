@@ -1,4 +1,4 @@
-const CACHE = "pocket-pro-d0a535378fc9";
+const CACHE = "pocket-pro-c40357aecc67";
 const PRECACHE = [
   "./content/bundle.json",
   "./css/app.css",

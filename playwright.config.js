@@ -1,16 +1,18 @@
 import { defineConfig } from "playwright/test";
 
+const PORT = Number(process.env.PORT || 4173);
+
 export default defineConfig({
   testDir: "./tests",
   timeout: 60000,
   reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: `http://127.0.0.1:${PORT}`,
     trace: "off",
   },
   webServer: {
     command: "node scripts/serve.mjs",
-    port: 4173,
+    port: PORT,
     reuseExistingServer: true,
   },
   projects: [

@@ -224,13 +224,13 @@ test("vitals log separately and group by minute", async ({ page }) => {
   await page.getByRole("button", { name: "HR", exact: true }).click();
   await tapDigits(page, "140");
   await expect(page.getByText("HIGH")).toBeVisible();
-  await expect(page.getByText(/no adult table/i)).toBeVisible();
+  await expect(page.getByText(/Adult normal HR: 60–100/i)).toBeVisible();
   await assertNoScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Glucose" }).click();
   await tapDigits(page, "300");
   await expect(page.getByText("HIGH")).toBeVisible();
-  await expect(page.getByText(/no normal glucose range/i)).toBeVisible();
+  await expect(page.getByText(/CDC diabetes range: 200 mg\/dL or higher/i)).toBeVisible();
   await assertNoScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "RACE" }).click();
@@ -971,4 +971,41 @@ test("readiness checks for Albuterol, Aspirin allergy, Glucose, Epi, Naloxone, a
   await page.getByRole("button", { name: "Back to Home" }).click();
   await page.getByRole("button", { name: "Psych & OD", exact: true }).click();
   await expect(page.locator(".med-row", { hasText: "Naloxone" })).toContainText("2/2 LEFT");
+});
+
+test("CDC ranges for vitals/ages vs NJ thresholds for medication readiness", async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // 15-year-old: NJ protocol band is Adult (>= 13), CDC vital band is Adolescent (12-17 yr)
+  const dobYear15 = String(new Date().getFullYear() - 15);
+  await openPatient(page);
+  await enterDob(page, "01", "15", dobYear15);
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Vitals" }).click();
+
+  // CDC elevated BP 122/72 shows concise single-line CDC status without truncation
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  await tapDigits(page, "122");
+  await tapDigits(page, "72");
+  await expect(page.locator(".pad-status-slot")).toContainText("ELEVATED");
+  await expect(page.locator(".pad-status-slot")).toContainText("CDC elevated BP: 120–129 / < 80 mmHg");
+  await expect(page.locator(".pad-status-slot")).not.toContainText("NJ book");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // Glucose 65: CDC vital flag is LOW (< 70), while NJ Oral Glucose intervention uses < 60 threshold
+  await page.getByRole("button", { name: "Glucose" }).click();
+  await tapDigits(page, "65");
+  await expect(page.locator(".pad-status-slot")).toContainText("LOW");
+  await expect(page.locator(".pad-status-slot")).toContainText("CDC low blood sugar: under 70 mg/dL");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await page.getByRole("button", { name: "Protocols" }).click();
+  await page.getByRole("button", { name: "Altered", exact: true }).click();
+  await page.locator(".var-row").getByRole("button", { name: "Hypoglycemia", exact: true }).click();
+  await expect(page.locator(".med-row", { hasText: "Oral glucose" })).toContainText("BG 65");
+  await page.locator(".med-row", { hasText: "Oral glucose" }).getByRole("button", { name: "Log" }).click();
+  await expect(page.getByText(/Glucose 65 \(>= 60\)/)).toBeVisible();
 });

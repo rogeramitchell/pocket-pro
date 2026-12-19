@@ -47,8 +47,8 @@
     {"id": "infant", "label": "Infant", "minDays": 29, "maxDays": 364, "rr": [20, 40], "hr": [80, 140], "sbpMin": 70, "bookLabel": "Infant (1-2 mo)", "gapNote": "Book row is labeled Infant (1-2 mo). No separate 3-12 month row is printed."},
     {"id": "toddler", "label": "Toddler (1-3 yr)", "minDays": 365, "maxDays": 1095, "rr": [20, 30], "hr": [80, 130], "sbpMin": 70, "bookLabel": "Toddler (1-3 Yr)"},
     {"id": "preschool", "label": "Preschool (3-5 yr)", "minDays": 1096, "maxDays": 2191, "rr": [20, 30], "hr": [80, 120], "sbpMin": 75, "bookLabel": "Preschool (3-5 yr)"},
-    {"id": "school", "label": "School age (6-10)", "minDays": 2192, "maxDays": 4017, "rr": [15, 30], "hr": [70, 110], "sbpMin": 80, "bookLabel": "School Age (6-10)"},
-    {"id": "adolescent", "label": "Adolescent (11+ yr)", "minDays": 4018, "maxDays": 4747, "rr": [20, 30], "hr": [60, 105], "sbpMin": 80, "bookLabel": "Adolescent (11+yr)", "gapNote": "Used through the day before the 13th birthday, matching the book's pediatric definition. The table itself says 11+."}
+    {"id": "school", "label": "School age (6-11 yr)", "minDays": 2192, "maxDays": 4382, "rr": [15, 30], "hr": [70, 110], "sbpMin": 80, "bookLabel": "School Age (6-11)"},
+    {"id": "adolescent", "label": "Adolescent (12-17 yr)", "minDays": 4383, "maxDays": 6574, "rr": [12, 20], "hr": [60, 100], "sbpMin": 90, "bookLabel": "Adolescent (12-17 yr)"}
   ],
   "adult": {
     "hr": [60, 100],
