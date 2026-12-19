@@ -1419,7 +1419,7 @@ function interventionsView() {
           ${pickBtn("epinephrine", "Epipen")}
         </div>
         <div class="int-pick cols-4">
-          ${pickBtn("glucose", "Oral Glucose")}
+          ${pickBtn("glucose", "Glucose")}
           ${pickBtn("naloxone", "Naloxone")}
           ${pickBtn("mdi", "Own MDI")}
           ${pickBtn("nitroglycerin", "Own Nitro")}

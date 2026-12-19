@@ -857,7 +857,7 @@ test("live call-aware contraindications, dose limits, and intervention logging",
     ["Nasal", "NRB", "CPAP", "BVM"],
     ["OPA", "NPA", "Trach"],
     ["Aspirin", "Albuterol", "Epipen"],
-    ["Oral Glucose", "Naloxone", "Own MDI", "Own Nitro"],
+    ["Glucose", "Naloxone", "Own MDI", "Own Nitro"],
   ]);
   await page.getByRole("button", { name: "OPA", exact: true }).click();
   await assertNoScroll(page);
