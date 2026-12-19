@@ -4,6 +4,8 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT || 4173);
 const DIST = path.resolve("dist");
+const PUBLIC = path.resolve("public");
+const ROOT = fs.existsSync(path.join(DIST, "index.html")) ? DIST : PUBLIC;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -18,8 +20,8 @@ const MIME = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
-  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
-  if (!filePath.startsWith(DIST)) {
+  let filePath = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
+  if (!filePath.startsWith(ROOT)) {
     res.writeHead(403);
     res.end();
     return;
@@ -39,7 +41,20 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, "127.0.0.1");
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use. Try: PORT=4174 node scripts/serve.mjs`);
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
+});
+
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`Pocket Pro serving ${path.relative(process.cwd(), ROOT) || "."} at http://127.0.0.1:${PORT}`);
+  console.log("Open that URL in your browser. Press Ctrl+C to stop.");
+});
+
 const shutdown = () => {
   server.closeAllConnections?.();
   server.close(() => process.exit(0));

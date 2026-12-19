@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/run_build.mjs",
+    "preview": "node scripts/serve.mjs",
     "test": "playwright test"
   },
   "repository": {
