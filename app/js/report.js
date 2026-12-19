@@ -20,10 +20,47 @@ export function vitalLabel(reading) {
   return `${names[reading.kind] || reading.kind} ${value}`;
 }
 
+function timeToMinutes(stamp) {
+  const m = String(stamp || "").match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function hasOvernightSpan(items) {
+  let hasLate = false;
+  let hasEarly = false;
+  for (const item of items || []) {
+    const mins = timeToMinutes(item.time);
+    if (mins == null) continue;
+    if (mins >= 18 * 60) hasLate = true;
+    if (mins < 6 * 60) hasEarly = true;
+  }
+  return hasLate && hasEarly;
+}
+
+function chronoKey(item, overnight) {
+  if (typeof item?.ts === "number") return item.ts;
+  const mins = timeToMinutes(item?.time);
+  if (mins == null) return Number.MAX_SAFE_INTEGER;
+  return overnight && mins < 12 * 60 ? mins + 24 * 60 : mins;
+}
+
+export function sortChronological(items) {
+  const list = (items || []).slice();
+  const overnight = hasOvernightSpan(list);
+  return list.sort((a, b) => {
+    const ka = chronoKey(a, overnight);
+    const kb = chronoKey(b, overnight);
+    if (ka !== kb) return ka - kb;
+    return String(a?.time || "").localeCompare(String(b?.time || ""));
+  });
+}
+
 export function groupVitals(vitals) {
+  const sorted = sortChronological(vitals);
   const groups = [];
   const byTime = new Map();
-  for (const reading of vitals || []) {
+  for (const reading of sorted) {
     const time = reading.time || "";
     if (!byTime.has(time)) {
       const group = { time, readings: [] };
@@ -32,7 +69,6 @@ export function groupVitals(vitals) {
     }
     byTime.get(time).readings.push(reading);
   }
-  groups.sort((a, b) => a.time.localeCompare(b.time));
   return groups;
 }
 
@@ -51,7 +87,7 @@ function vitalLines(call) {
 }
 
 function interventionLines(call) {
-  const items = (call.interventions || []).slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const items = sortChronological(call.interventions);
   if (!items.length) return ["—"];
   return items.map((item) => {
     const detail = item.detail ? ` — ${item.detail}` : "";
@@ -127,7 +163,7 @@ function vitalRowsHtml(groups, flagClassFn) {
 }
 
 function interventionRowsHtml(call) {
-  const items = (call.interventions || []).slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const items = sortChronological(call.interventions);
   if (!items.length) return `<p class="muted">None recorded.</p>`;
   const rows = items.map((item) => `<tr>
     <td class="num">${escapeHtml(item.time || "—")}</td>
@@ -201,32 +237,34 @@ export function printHtml(call) {
   const dob = formatDob(call.dob) || "—";
   const groups = groupVitals(call.vitals);
   const vitalHtml = groups.length
-    ? `<table><thead><tr><th>Time</th><th>Vital</th><th>Status</th><th>Reference</th></tr></thead><tbody>${groups.flatMap((group) =>
-      group.readings.map((reading, i) => `<tr><td>${i === 0 ? escapeHtml(group.time || "—") : ""}</td><td><strong>${escapeHtml(vitalLabel(reading))}</strong></td><td>${escapeHtml(shortFlag(reading.flag) || "—")}</td><td>${escapeHtml(reading.range || "")}</td></tr>`)
+    ? `<table class="print-table"><thead><tr><th class="col-time">Time</th><th>Vital</th></tr></thead><tbody>${groups.flatMap((group) =>
+      group.readings.map((reading, i) => `<tr><td class="col-time">${i === 0 ? escapeHtml(group.time || "—") : ""}</td><td><strong>${escapeHtml(vitalLabel(reading))}</strong></td></tr>`)
     ).join("")}</tbody></table>`
     : "<p>None recorded</p>";
-  const interventions = (call.interventions || []).slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const interventions = sortChronological(call.interventions);
   const intHtml = interventions.length
-    ? `<table><thead><tr><th>Time</th><th>Intervention</th><th>Detail</th></tr></thead><tbody>${interventions.map((item) => `<tr><td>${escapeHtml(item.time || "—")}</td><td><strong>${escapeHtml(item.label)}</strong></td><td>${escapeHtml(item.detail || "—")}</td></tr>`).join("")}</tbody></table>`
+    ? `<table class="print-table"><thead><tr><th class="col-time">Time</th><th>Intervention</th><th>Detail</th></tr></thead><tbody>${interventions.map((item) => `<tr><td class="col-time">${escapeHtml(item.time || "—")}</td><td><strong>${escapeHtml(item.label)}</strong></td><td>${escapeHtml(item.detail || "—")}</td></tr>`).join("")}</tbody></table>`
     : "<p>None recorded</p>";
   return `
-    <h1>Pocket Pro — Call Handoff Notes</h1>
-    <p class="print-sub">Generated ${escapeHtml(nowStamp())} · Reference aid only. Local agency SOP and medical command govern. Patient data stayed on this device.</p>
+    <h1>Call Handoff Notes @ ${escapeHtml(nowStamp())}</h1>
+    <p class="print-sub">Reference aid only. Local agency SOP and medical command govern. Patient data stayed on this device.</p>
     <h2>Patient &amp; Chief Complaint</h2>
     <p><strong>${escapeHtml(name)}</strong> · DOB: ${escapeHtml(dob)} · Age: ${escapeHtml(age)}</p>
     <p><strong>Chief complaint:</strong> ${escapeHtml(call.cc || "—")}</p>
-    <h2>HPI</h2>
-    <p>${escapeHtml(call.hpi || "—")}</p>
-    <h2>Vital Signs</h2>
-    ${vitalHtml}
-    <h2>Interventions</h2>
-    ${intHtml}
-    <h2>Allergies</h2>
-    <p><strong>${escapeHtml((call.allergies || []).join(", ") || "—")}</strong></p>
-    <h2>Medications</h2>
-    <p>${escapeHtml((call.medications || []).join(", ") || "—")}</p>
-    <h2>Past Medical History</h2>
-    <p>${escapeHtml((call.pmh || []).join(", ") || "—")}</p>
+    <p><strong>HPI:</strong> ${escapeHtml(call.hpi || "—")}</p>
+    <p><strong>Allergies:</strong> ${escapeHtml((call.allergies || []).join(", ") || "—")}</p>
+    <p><strong>Medications:</strong> ${escapeHtml((call.medications || []).join(", ") || "—")}</p>
+    <p><strong>Past Medical History:</strong> ${escapeHtml((call.pmh || []).join(", ") || "—")}</p>
+    <div class="print-split">
+      <div class="print-col">
+        <h2>Vital Signs</h2>
+        ${vitalHtml}
+      </div>
+      <div class="print-col">
+        <h2>Interventions</h2>
+        ${intHtml}
+      </div>
+    </div>
   `;
 }
 

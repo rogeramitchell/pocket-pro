@@ -1459,6 +1459,7 @@ function openVitalDraft(reading) {
     state.draft.vital = {
       kind: "race",
       time: reading.time,
+      ts: reading.ts,
       editingId: reading.id,
       items: raceItemsFrom(reading.items),
     };
@@ -1468,6 +1469,7 @@ function openVitalDraft(reading) {
     state.draft.vital = {
       kind: "lungs",
       time: reading.time,
+      ts: reading.ts,
       editingId: reading.id,
       left: reading.left || "",
       right: reading.right || "",
@@ -1478,6 +1480,7 @@ function openVitalDraft(reading) {
     state.draft.vital = {
       kind: "bp",
       time: reading.time,
+      ts: reading.ts,
       editingId: reading.id,
       sbp: reading.sbp == null ? "" : String(reading.sbp),
       dbp: reading.dbp == null ? "" : String(reading.dbp),
@@ -1488,6 +1491,7 @@ function openVitalDraft(reading) {
     state.draft.vital = {
       kind: reading.kind,
       time: reading.time,
+      ts: reading.ts,
       editingId: reading.id,
       value: reading.value == null ? "" : String(reading.value),
     };
@@ -1602,6 +1606,7 @@ async function onAct(button) {
     const rec = {
       id: newReadingId(),
       time: nowStamp(),
+      ts: Date.now(),
       group: def.group,
       kind: def.kind,
       label: def.label,
@@ -1849,12 +1854,14 @@ function racePick(item, score) {
 }
 
 function vitalRecord(draft, age) {
+  const ts = typeof draft.ts === "number" ? draft.ts : Date.now();
   if (draft.kind === "race") {
     const { total, any } = raceTotal(draft.items);
     const assessment = any ? assessVital("race", total, age, state.bundle.vitals) : null;
     return {
       id: draft.editingId || newReadingId(),
       time: draft.time,
+      ts,
       kind: "race",
       value: total,
       items: { ...draft.items },
@@ -1868,6 +1875,7 @@ function vitalRecord(draft, age) {
     return {
       id: draft.editingId || newReadingId(),
       time: draft.time,
+      ts,
       kind: "lungs",
       left: draft.left || "",
       right: draft.right || "",
@@ -1881,6 +1889,7 @@ function vitalRecord(draft, age) {
     return {
       id: draft.editingId || newReadingId(),
       time: draft.time,
+      ts,
       kind: "bp",
       sbp: draft.sbp === "" ? null : Number(draft.sbp),
       dbp: draft.dbp === "" ? null : draft.dbp === "Palp" ? "Palp" : Number(draft.dbp),
@@ -1893,6 +1902,7 @@ function vitalRecord(draft, age) {
   return {
     id: draft.editingId || newReadingId(),
     time: draft.time,
+    ts,
     kind: draft.kind,
     value: Number(draft.value),
     flag: assessment.text,

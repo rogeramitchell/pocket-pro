@@ -1073,3 +1073,44 @@ test("dark mode status pills use high-contrast text and never wrap legacy flags"
   }
   await context.close();
 });
+
+test("PDF print layout uses compact SAMPLE header, side-by-side 50% tables, and overnight order", async ({ page }) => {
+  await page.goto("./");
+  const html = await page.evaluate(async () => {
+    const mod = await import("./js/report.js");
+    const call = {
+      firstName: "Roger",
+      lastName: "Mitchell",
+      dob: "1990-05-04",
+      cc: "Chest pain",
+      hpi: "Started 20 min ago",
+      allergies: ["Bee sting"],
+      medications: ["Aspirin"],
+      pmh: ["Hypertension"],
+      vitals: [
+        { id: "a", time: "00:05", kind: "hr", value: 80, flag: "NORMAL", range: "Adult normal HR" },
+        { id: "b", time: "23:59", kind: "bp", sbp: 120, dbp: 80, flag: "HIGH", range: "CDC Stage 1" },
+      ],
+      interventions: [
+        { id: "c", time: "00:06", label: "Aspirin", detail: "4 × 81 mg tablets (324 mg)" },
+        { id: "d", time: "23:59", label: "Nasal cannula", detail: "4 L/min" },
+      ],
+    };
+    return mod.printHtml(call);
+  });
+  expect(html).toMatch(/<h1>Call Handoff Notes @ \d{2}:\d{2}<\/h1>/);
+  expect(html).not.toContain("Pocket Pro");
+  expect(html).not.toContain("—");
+  expect(html).toContain("<p><strong>HPI:</strong> Started 20 min ago</p>");
+  expect(html).toContain("<p><strong>Allergies:</strong> Bee sting</p>");
+  expect(html).toContain("<p><strong>Medications:</strong> Aspirin</p>");
+  expect(html).toContain("<p><strong>Past Medical History:</strong> Hypertension</p>");
+  expect(html.indexOf("Allergies:")).toBeLessThan(html.indexOf("Medications:"));
+  expect(html.indexOf("Medications:")).toBeLessThan(html.indexOf("Past Medical History:"));
+  expect(html).toContain('class="print-split"');
+  expect(html).not.toContain("Adult normal HR");
+  expect(html).not.toContain("CDC Stage 1");
+  expect(html).not.toContain("<th>Status</th>");
+  expect(html.indexOf("23:59")).toBeLessThan(html.indexOf("00:05"));
+  expect(html.lastIndexOf("23:59")).toBeLessThan(html.lastIndexOf("00:06"));
+});
