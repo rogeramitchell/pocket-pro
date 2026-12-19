@@ -1076,8 +1076,7 @@ function medicationSuggestions(text) {
       rows.push({ label, value: label, rank: lower.startsWith(text) ? 0 : 2 });
     }
     if (genericHit) {
-      const noteText = brands.length ? ` (${brands.join(", ")})` : "";
-      const label = `${generic}${noteText}`;
+      const label = generic;
       rows.push({ label, value: label, rank: generic.toLowerCase().startsWith(text) ? 1 : 3 });
     }
   }

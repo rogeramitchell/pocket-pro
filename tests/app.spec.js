@@ -512,7 +512,17 @@ test("brand search shows Brand (generic) and the chip keeps it", async ({ page }
   expect(saved).toContain("Vyvanse (lisdexamfetamine)");
 
   await page.locator("[data-field=medQuery]").fill("lisdexamfetamine");
-  await expect(page.getByRole("button", { name: /lisdexamfetamine \(Vyvanse/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "lisdexamfetamine", exact: true })).toBeVisible();
+
+  await page.locator("[data-field=medQuery]").fill("metopr");
+  const metoprolol = page.getByRole("button", { name: "metoprolol", exact: true });
+  await expect(metoprolol).toBeVisible();
+  await metoprolol.click();
+  await expect(page.getByRole("button", { name: "metoprolol", exact: true })).toBeVisible();
+  await page.locator(".med-chip-group .chip-main", { hasText: "metoprolol" }).click();
+  await expect(page.getByText(/Generic: metoprolol/)).toBeVisible();
+  await expect(page.getByText(/Brands: Lopressor, Toprol XL/)).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
 
   await page.locator("[data-field=medQuery]").fill("toprol");
   await expect(page.getByRole("button", { name: "Toprol (metoprolol)", exact: true })).toBeVisible();
