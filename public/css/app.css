@@ -33,6 +33,18 @@
   --red-border: #f87171;
   --red-ink: #7f1d1d;
 
+  /* Solid pill / active button pairs (WCAG AA+ contrast) */
+  --solid-blue-bg: #0056d6;
+  --solid-blue-ink: #ffffff;
+  --solid-green-bg: #15803d;
+  --solid-green-ink: #ffffff;
+  --solid-yellow-bg: #facc15;
+  --solid-yellow-ink: #422006;
+  --solid-orange-bg: #c2410c;
+  --solid-orange-ink: #ffffff;
+  --solid-red-bg: #dc2626;
+  --solid-red-ink: #ffffff;
+
   --tap: 48px;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
@@ -77,6 +89,17 @@
     --red-bg: #311014;
     --red-border: #dc2626;
     --red-ink: #fecaca;
+
+    --solid-blue-bg: #60a5fa;
+    --solid-blue-ink: #071936;
+    --solid-green-bg: #22c55e;
+    --solid-green-ink: #052e16;
+    --solid-yellow-bg: #facc15;
+    --solid-yellow-ink: #1f1600;
+    --solid-orange-bg: #fb923c;
+    --solid-orange-ink: #270e02;
+    --solid-red-bg: #f87171;
+    --solid-red-ink: #2b0606;
 
     --shadow: none;
   }
@@ -753,8 +776,8 @@ button:disabled { opacity: 0.42; cursor: default; }
 .search-row { display: flex; gap: 6px; align-items: center; }
 .search-row input { flex: 1; min-width: 0; }
 .none-btn { flex: none; width: 78px; min-height: 44px; padding: 4px; font-weight: 800; font-size: 14px; }
-.none-btn.on { background: var(--green); color: #ffffff; border-color: var(--green); }
-.none-btn.armed { width: auto; min-width: 78px; background: var(--red); color: #ffffff; border-color: var(--red); }
+.none-btn.on { background: var(--solid-green-bg); color: var(--solid-green-ink); border-color: var(--solid-green-bg); }
+.none-btn.armed { width: auto; min-width: 78px; background: var(--solid-red-bg); color: var(--solid-red-ink); border-color: var(--solid-red-bg); }
 
 .add-row button { flex: 1; min-height: 42px; font-weight: 700; }
 .field input, .field textarea {
@@ -889,12 +912,12 @@ button:disabled { opacity: 0.42; cursor: default; }
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
-.vital-flag-pill.status-normal { background: var(--green); color: #ffffff; }
-.vital-flag-pill.status-caution { background: var(--yellow); color: #1f1600; }
-.vital-flag-pill.status-warn { background: var(--orange); color: #ffffff; }
+.vital-flag-pill.status-normal { background: var(--solid-green-bg); color: var(--solid-green-ink); }
+.vital-flag-pill.status-caution { background: var(--solid-yellow-bg); color: var(--solid-yellow-ink); }
+.vital-flag-pill.status-warn { background: var(--solid-orange-bg); color: var(--solid-orange-ink); }
 .vital-flag-pill.status-low,
-.vital-flag-pill.status-high { background: var(--red); color: #ffffff; }
-.vital-flag-pill.status-unknown { background: var(--blue); color: #ffffff; }
+.vital-flag-pill.status-high { background: var(--solid-red-bg); color: var(--solid-red-ink); }
+.vital-flag-pill.status-unknown { background: var(--solid-blue-bg); color: var(--solid-blue-ink); }
 
 .range-meter {
   display: grid;
@@ -1068,9 +1091,9 @@ button:disabled { opacity: 0.42; cursor: default; }
   font-weight: 600;
 }
 .chip.armed {
-  background: var(--red);
-  color: #ffffff;
-  border-color: var(--red);
+  background: var(--solid-red-bg);
+  color: var(--solid-red-ink);
+  border-color: var(--solid-red-bg);
   font-weight: 800;
 }
 .suggest { display: flex; flex-direction: column; gap: 4px; }
@@ -1202,9 +1225,9 @@ button:disabled { opacity: 0.42; cursor: default; }
   font-weight: 700;
   padding: 4px 6px;
 }
-.lung-btn[aria-pressed="true"].sev-normal { background: var(--green); border-color: var(--green); color: #ffffff; }
-.lung-btn[aria-pressed="true"].sev-warn { background: var(--orange); border-color: var(--orange); color: #ffffff; }
-.lung-btn[aria-pressed="true"].sev-high { background: var(--red); border-color: var(--red); color: #ffffff; }
+.lung-btn[aria-pressed="true"].sev-normal { background: var(--solid-green-bg); border-color: var(--solid-green-bg); color: var(--solid-green-ink); }
+.lung-btn[aria-pressed="true"].sev-warn { background: var(--solid-orange-bg); border-color: var(--solid-orange-bg); color: var(--solid-orange-ink); }
+.lung-btn[aria-pressed="true"].sev-high { background: var(--solid-red-bg); border-color: var(--solid-red-bg); color: var(--solid-red-ink); }
 
 /* Interventions picker & logger */
 .int-group-grid {
