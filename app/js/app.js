@@ -48,26 +48,56 @@ const CALL_VIEWS = new Set([
   "qrshare", "scanqr", "importqr",
 ]);
 
-function activeStack() {
-  return state.stacks[state.workspace];
+let renderScopeWs = null;
+
+function isSplitLayout() {
+  return typeof window !== "undefined" && window.matchMedia("(min-width: 720px)").matches;
 }
 
-function frame() {
-  const stack = activeStack();
+function activeWs() {
+  return renderScopeWs || state.workspace;
+}
+
+function withWs(ws, fn) {
+  const prev = renderScopeWs;
+  renderScopeWs = ws;
+  try {
+    return fn();
+  } finally {
+    renderScopeWs = prev;
+  }
+}
+
+function activeStack(ws = activeWs()) {
+  return state.stacks[ws];
+}
+
+function frame(ws = activeWs()) {
+  const stack = activeStack(ws);
   return stack[stack.length - 1];
 }
 
 function push(name, data = {}) {
-  const ws = name === "logint" ? state.workspace : CALL_VIEWS.has(name) ? "call" : "ref";
+  const split = isSplitLayout();
+  const ws = CALL_VIEWS.has(name) || (split && name === "logint")
+    ? "call"
+    : name === "logint"
+      ? activeWs()
+      : "ref";
   state.workspace = ws;
-  state.stacks[ws].push({ name, page: 0, ...data });
+  const stack = state.stacks[ws];
+  if (split && name === "logint" && stack[stack.length - 1]?.name === "logint") {
+    stack[stack.length - 1] = { name, page: 0, ...data };
+  } else {
+    stack.push({ name, page: 0, ...data });
+  }
   render();
 }
 
-function pop() {
+function pop(ws = activeWs()) {
   stopQrCamera();
-  if (frame().name === "qrshare") delete state.draft.qr;
-  const stack = activeStack();
+  if (frame(ws).name === "qrshare") delete state.draft.qr;
+  const stack = activeStack(ws);
   if (stack.length > 1) stack.pop();
   render();
 }
@@ -147,16 +177,20 @@ function backButtonHtml() {
 function header(title, back, extra = "") {
   const wake = wakeStatus();
   const wakeText = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
-  const stack = activeStack();
-  const homeBtn = back && state.workspace === "ref" && stack.length > 2
+  const ws = activeWs();
+  const stack = activeStack(ws);
+  const homeBtn = back && ws === "ref" && stack.length > 2
     ? `<button class="icon-only-btn" data-act="gohome" aria-label="Protocols home">${icon("home")}</button>`
     : "";
+  const wakeBtn = isSplitLayout() && ws === "ref"
+    ? ""
+    : `<button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${icon("wake")}<span>${wakeText}</span></button>`;
   return `<header class="top">
     ${back ? backButtonHtml() : ""}
     ${homeBtn}
     <h1>${esc(title)}</h1>
     ${extra}
-    <button class="wake ${wake === "off" ? "off" : "on"}" data-act="wake" aria-label="Screen wake status">${icon("wake")}<span>${wakeText}</span></button>
+    ${wakeBtn}
   </header>`;
 }
 
@@ -168,6 +202,7 @@ function callCountHint() {
 }
 
 function bottomNav() {
+  if (isSplitLayout()) return "";
   const count = callCountHint();
   const badge = count > 0 ? `<span class="nav-badge num" aria-hidden="true">${count}</span>` : "";
   return `<nav class="bottom-nav" aria-label="Workspace">
@@ -680,7 +715,7 @@ function scanQrView() {
   const pasteOn = Boolean(state.draft.showPasteQr);
   return `${header("Scan Call QR", true)}
     <div class="stage">
-      ${err ? `<div class="banner warn">${esc(err)}</div>` : `<div class="banner">${esc(status)}</div>`}
+      ${err ? `<div id="qr-scan-banner" class="banner warn">${esc(err)}</div>` : `<div id="qr-scan-banner" class="banner">${esc(status)}</div>`}
       <div class="scan-box">
         <video id="qr-video" playsinline muted autoplay></video>
         <div class="scan-reticle" aria-hidden="true"></div>
@@ -1504,24 +1539,40 @@ function render() {
     scanqr: scanQrView,
     importqr: importQrView,
   };
-  const updateBanner = state.updateReady && current.name !== "home"
+  const split = isSplitLayout();
+  const updateBanner = state.updateReady && (split || current.name !== "home")
     ? `<button class="primary" style="min-height:36px;font-size:13px;flex:none;" data-act="update">Update available · Tap to reload</button>`
     : "";
-  app.innerHTML = `<div class="shell">${updateBanner}${views[current.name]()}</div>${modalView()}`;
+  const bodyHtml = split
+    ? `<div class="split-panes">
+        <section class="pane pane-ref" data-pane="ref" aria-label="Protocols">${withWs("ref", () => views[frame("ref").name]())}</section>
+        <section class="pane pane-call" data-pane="call" aria-label="Call Notes">${withWs("call", () => views[frame("call").name]())}</section>
+      </div>`
+    : withWs(state.workspace, () => views[current.name]());
+  app.innerHTML = `<div class="shell${split ? " is-split" : ""}">${updateBanner}${bodyHtml}</div>${modalView()}`;
   bind();
   fitStage();
-  if (current.name === "scanqr") startQrCamera();
+  if ((split ? frame("call").name : current.name) === "scanqr") startQrCamera();
 }
 
 function fitStage() {
-  const stage = app.querySelector(".stage");
-  if (!stage || stage.classList.contains("scrollable")) return;
-  const current = frame();
-  if (stage.scrollHeight <= stage.clientHeight + 1) return;
-  const size = current.fitSize || 2;
-  if (size <= 1) return;
-  current.fitSize = size - 1;
-  render();
+  const targets = isSplitLayout()
+    ? [
+        { ws: "ref", stage: app.querySelector('[data-pane="ref"] .stage') },
+        { ws: "call", stage: app.querySelector('[data-pane="call"] .stage') },
+      ]
+    : [{ ws: state.workspace, stage: app.querySelector(".stage") }];
+  let changed = false;
+  for (const { ws, stage } of targets) {
+    if (!stage || stage.classList.contains("scrollable")) continue;
+    const current = frame(ws);
+    if (stage.scrollHeight <= stage.clientHeight + 1) continue;
+    const size = current.fitSize || 2;
+    if (size <= 1) continue;
+    current.fitSize = size - 1;
+    changed = true;
+  }
+  if (changed) render();
 }
 
 function bind() {
@@ -1580,7 +1631,8 @@ function bind() {
   app.querySelectorAll("[data-act]").forEach((el) => {
     el.addEventListener("click", (event) => {
       if (el.tagName === "A") event.preventDefault();
-      onAct(el);
+      const paneWs = el.closest("[data-pane]")?.getAttribute("data-pane") || null;
+      onAct(el, paneWs);
     });
   });
 }
@@ -1613,7 +1665,7 @@ async function startQrCamera() {
   const video = document.getElementById("qr-video");
   if (!video || !navigator.mediaDevices?.getUserMedia) {
     state.draft.scanStatus = "Camera unavailable — use Photo / Image or Paste Code.";
-    const banner = app.querySelector(".stage .banner");
+    const banner = document.getElementById("qr-scan-banner") || app.querySelector(".stage .banner");
     if (banner) banner.textContent = state.draft.scanStatus;
     return;
   }
@@ -1622,7 +1674,7 @@ async function startQrCamera() {
       video: { facingMode: { ideal: "environment" } },
       audio: false,
     });
-    if (frame().name !== "scanqr") {
+    if (frame("call").name !== "scanqr") {
       stopQrCamera();
       return;
     }
@@ -1635,7 +1687,7 @@ async function startQrCamera() {
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
     const tick = async () => {
-      if (frame().name !== "scanqr" || !qrStream) return;
+      if (frame("call").name !== "scanqr" || !qrStream) return;
       if (video.readyState >= 2 && video.videoWidth > 0) {
         try {
           if (detector) {
@@ -1666,7 +1718,7 @@ async function startQrCamera() {
     qrTimer = setTimeout(tick, 220);
   } catch {
     state.draft.scanStatus = "Camera permission blocked — use Photo / Image or Paste Code.";
-    const banner = app.querySelector(".stage .banner");
+    const banner = document.getElementById("qr-scan-banner") || app.querySelector(".stage .banner");
     if (banner) banner.textContent = state.draft.scanStatus;
   }
 }
@@ -1737,50 +1789,53 @@ function openLogIntervention(kind) {
   return push("logint");
 }
 
-async function onAct(button) {
+async function onAct(button, paneWs = null) {
+  const ws = paneWs || state.workspace;
+  if (paneWs) state.workspace = paneWs;
   const act = button.getAttribute("data-act");
   if (act !== "confirm-drop" && act !== "confirm-drop-int" && act !== "arm-drop" && act !== "confirm-none" && clearArmedChip()) {
     // A tap away from the armed chip cancels removal. The tapped action still runs.
   }
   startWakeLock().then(() => {
-    const badge = app.querySelector(".wake");
-    if (!badge) return;
     const wake = wakeStatus();
-    const span = badge.querySelector("span");
-    if (span) span.textContent = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
-    badge.classList.toggle("on", wake !== "off");
-    badge.classList.toggle("off", wake === "off");
+    app.querySelectorAll(".wake").forEach((badge) => {
+      const span = badge.querySelector("span");
+      if (span) span.textContent = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
+      badge.classList.toggle("on", wake !== "off");
+      badge.classList.toggle("off", wake === "off");
+    });
   });
-  if (act === "back") return pop();
+  if (act === "back") return pop(ws);
   if (act === "gohome") {
     state.workspace = "ref";
     state.stacks.ref = [{ name: "home", page: 0 }];
     return render();
   }
   if (act === "workspace") return switchWorkspace(button.dataset.ws);
-  if (act === "prev") { frame().page = Math.max(0, frame().page - 1); frame().fitSize = 0; return render(); }
-  if (act === "next") { frame().page += 1; frame().fitSize = 0; return render(); }
+  if (act === "prev") { frame(ws).page = Math.max(0, frame(ws).page - 1); frame(ws).fitSize = 0; return render(); }
+  if (act === "next") { frame(ws).page += 1; frame(ws).fitSize = 0; return render(); }
   if (act === "category") {
     const category = categoryById(button.dataset.id);
     const variation = selectedVariation(category);
     return push("category", { categoryId: category.id, variationId: variation.id });
   }
   if (act === "variation") {
-    frame().variationId = button.dataset.id;
-    frame().page = 0;
-    frame().fitSize = 0;
-    state.ui.variations[frame().categoryId] = button.dataset.id;
+    const cur = frame(ws);
+    cur.variationId = button.dataset.id;
+    cur.page = 0;
+    cur.fitSize = 0;
+    state.ui.variations[cur.categoryId] = button.dataset.id;
     persistUi();
     return render();
   }
   if (act === "band") {
     state.ui.bandOverride = button.dataset.band;
     persistUi();
-    frame().page = 0;
-    frame().fitSize = 0;
+    frame(ws).page = 0;
+    frame(ws).fitSize = 0;
     return render();
   }
-  if (act === "related") return openRelated(button.dataset.id);
+  if (act === "related") return withWs(ws, () => openRelated(button.dataset.id));
   if (act === "protocol") return push("protocol", { protocolId: button.dataset.id });
   if (act === "med") return push("med", { medId: button.dataset.id });
   if (act === "homemed") return push("homemed", { value: button.dataset.value });
@@ -1792,7 +1847,7 @@ async function onAct(button) {
     return push("als", card ? { card } : {});
   }
   if (act === "alscard") {
-    frame().card = button.dataset.card;
+    frame(ws).card = button.dataset.card;
     state.draft.alsCard = button.dataset.card;
     return render();
   }
@@ -1806,7 +1861,7 @@ async function onAct(button) {
     }
     return push(button.dataset.name);
   }
-  if (act === "logint") return openLogIntervention(button.dataset.kind);
+  if (act === "logint") return withWs(ws, () => openLogIntervention(button.dataset.kind));
   if (act === "intswitch") {
     const def = interventionDef(button.dataset.kind);
     state.draft.intervention = { kind: button.dataset.kind, detail: def?.presets?.[0] || "" };
@@ -1834,7 +1889,7 @@ async function onAct(button) {
     };
     state.call.interventions.push(rec);
     persist();
-    pop();
+    pop(ws);
     setToast(`Logged ${def.short || def.label} at ${rec.time}`);
     return;
   }
@@ -2304,7 +2359,11 @@ function onViewportChange() {
   syncViewport();
   const active = document.activeElement;
   if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
-  if (state.bundle) render();
+  if (state.bundle) {
+    frame("ref").fitSize = 0;
+    frame("call").fitSize = 0;
+    render();
+  }
 }
 
 document.addEventListener("pointerdown", (event) => {

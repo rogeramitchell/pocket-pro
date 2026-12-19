@@ -1286,3 +1286,70 @@ test("QR call handoff: Call Hub 25% Scan QR button, full-screen QR share, and of
   await page.getByRole("button", { name: "Load Call Data" }).click();
   await expect(page.locator(".patient-card")).toContainText("Roger Mitchell");
 });
+
+test("foldable and landscape tablet split view renders Protocols left, Call right, and hides bottom nav", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 820 });
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  const refPane = page.locator('[data-pane="ref"]');
+  const callPane = page.locator('[data-pane="call"]');
+  await expect(refPane).toBeVisible();
+  await expect(callPane).toBeVisible();
+  await expect(page.locator(".bottom-nav")).toHaveCount(0);
+
+  // Left pane is Protocols, right pane is Call Notes
+  const [refBox, callBox] = await Promise.all([refPane.boundingBox(), callPane.boundingBox()]);
+  expect(refBox && callBox).toBeTruthy();
+  expect(refBox.x + refBox.width).toBeLessThanOrEqual(callBox.x + 1);
+  await expect(refPane.getByRole("button", { name: "Cardiac" })).toBeVisible();
+  await expect(callPane.getByText("Tap to add patient")).toBeVisible();
+
+  const assertBothPanesFit = async () => {
+    const m = await page.evaluate(() => {
+      const root = document.documentElement;
+      const rStage = document.querySelector('[data-pane="ref"] .stage');
+      const cStage = document.querySelector('[data-pane="call"] .stage');
+      return {
+        docY: root.scrollHeight - root.clientHeight,
+        docX: root.scrollWidth - root.clientWidth,
+        refY: rStage && !rStage.classList.contains("scrollable") ? rStage.scrollHeight - rStage.clientHeight : 0,
+        callY: cStage && !cStage.classList.contains("scrollable") ? cStage.scrollHeight - cStage.clientHeight : 0,
+      };
+    });
+    expect(m.docY, JSON.stringify(m)).toBeLessThanOrEqual(1);
+    expect(m.docX, JSON.stringify(m)).toBeLessThanOrEqual(1);
+    expect(m.refY, JSON.stringify(m)).toBeLessThanOrEqual(1);
+    expect(m.callY, JSON.stringify(m)).toBeLessThanOrEqual(1);
+  };
+  await assertBothPanesFit();
+
+  // Left pane opens Cardiac while right pane stays Call Hub; right pane logs BP 124/78 -> updates left readiness
+  await refPane.getByRole("button", { name: "Cardiac", exact: true }).click();
+  await expect(refPane.locator(".med-row", { hasText: "Nitroglycerin" })).toContainText("BP NEEDED");
+  await callPane.getByRole("button", { name: "Vitals" }).click();
+  await callPane.getByRole("button", { name: "BP", exact: true }).click();
+  for (const k of "124") await callPane.getByRole("button", { name: k, exact: true }).click();
+  for (const k of "78") await callPane.getByRole("button", { name: k, exact: true }).click();
+  await callPane.getByRole("button", { name: "Save" }).click();
+  await expect(refPane.locator(".med-row", { hasText: "Nitroglycerin" })).toContainText("OK");
+  await assertBothPanesFit();
+
+  // Tapping Log on left protocol opens Log Own NTG on the right pane while keeping Cardiac on the left
+  await refPane.locator(".med-row", { hasText: "Nitroglycerin" }).getByRole("button", { name: "Log" }).click();
+  await expect(refPane.locator(".med-row", { hasText: "Nitroglycerin" })).toBeVisible();
+  await expect(callPane.getByRole("button", { name: "Log Own NTG" })).toBeVisible();
+  await callPane.getByRole("button", { name: "Log Own NTG" }).click();
+  await expect(callPane.getByText(/BP 124\/78/)).toBeVisible();
+
+  // Also test landscape tablet (1024x768) fits cleanly
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await assertBothPanesFit();
+  await expect(page.locator(".bottom-nav")).toHaveCount(0);
+
+  // Refolding back to phone width (390x844) restores single pane + bottom nav
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".split-panes")).toHaveCount(0);
+  await expect(page.locator(".bottom-nav")).toBeVisible();
+});
