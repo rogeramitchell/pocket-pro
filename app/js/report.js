@@ -83,14 +83,14 @@ export function plainText(call) {
     "INTERVENTIONS",
     ...interventionLines(call),
     "",
-    "PAST MEDICAL HISTORY",
-    (call.pmh || []).join(", ") || "—",
+    "ALLERGIES",
+    (call.allergies || []).join(", ") || "—",
     "",
     "MEDICATIONS",
     (call.medications || []).join(", ") || "—",
     "",
-    "ALLERGIES",
-    (call.allergies || []).join(", ") || "—",
+    "PAST MEDICAL HISTORY",
+    (call.pmh || []).join(", ") || "—",
     "",
   ].join("\n");
 }
@@ -184,13 +184,13 @@ export function handoffHtml(call, flagClassFn) {
     </div>
 
     <div class="card handoff-section">
-      <h3>Past Medical History</h3>
-      <p>${escapeHtml((call.pmh || []).join(", ") || "None recorded")}</p>
+      <h3>Home Medications</h3>
+      <p>${escapeHtml((call.medications || []).join(", ") || "None recorded")}</p>
     </div>
 
     <div class="card handoff-section">
-      <h3>Home Medications</h3>
-      <p>${escapeHtml((call.medications || []).join(", ") || "None recorded")}</p>
+      <h3>Past Medical History</h3>
+      <p>${escapeHtml((call.pmh || []).join(", ") || "None recorded")}</p>
     </div>
   </div>`;
 }
@@ -223,10 +223,10 @@ export function printHtml(call) {
     ${intHtml}
     <h2>Allergies</h2>
     <p><strong>${escapeHtml((call.allergies || []).join(", ") || "—")}</strong></p>
-    <h2>Past Medical History</h2>
-    <p>${escapeHtml((call.pmh || []).join(", ") || "—")}</p>
     <h2>Medications</h2>
     <p>${escapeHtml((call.medications || []).join(", ") || "—")}</p>
+    <h2>Past Medical History</h2>
+    <p>${escapeHtml((call.pmh || []).join(", ") || "—")}</p>
   `;
 }
 

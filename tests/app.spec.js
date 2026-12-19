@@ -857,6 +857,12 @@ test("live call-aware contraindications, dose limits, and intervention logging",
   await page.getByRole("button", { name: "Print" }).click();
   await expect(page.locator(".handoff-doc")).toContainText("Own nitroglycerin");
   await expect(page.locator(".handoff-doc")).toContainText("OPA");
+  const sectionHeads = await page.locator(".handoff-doc h3").allInnerTexts();
+  expect(sectionHeads.slice(-3).map((s) => s.toUpperCase())).toEqual([
+    "ALLERGIES",
+    "HOME MEDICATIONS",
+    "PAST MEDICAL HISTORY",
+  ]);
 });
 
 test("HR x4, RR x2, BP Palp DBP, and Lung Sounds grid", async ({ page }) => {
