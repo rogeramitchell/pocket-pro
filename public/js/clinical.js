@@ -150,7 +150,7 @@ export const INTERVENTION_CATALOG = [
     kind: "nc",
     group: "oxygen",
     label: "Nasal cannula",
-    short: "NC",
+    short: "Nasal",
     presets: ["2 L/min", "4 L/min", "6 L/min"],
   },
   {
@@ -185,7 +185,7 @@ export const INTERVENTION_CATALOG = [
     kind: "epinephrine",
     group: "med",
     label: "Epinephrine auto-injector",
-    short: "Epi IM",
+    short: "Epipen",
     presets: ["0.3 mg IM (Adult)", "0.15 mg IM (Peds 15-30 kg)", "0.3 mg IM (Peds >= 30 kg)"],
   },
   {
@@ -232,7 +232,7 @@ export const INTERVENTION_CATALOG = [
     kind: "nitroglycerin",
     group: "med",
     label: "Own nitroglycerin",
-    short: "Own NTG",
+    short: "Own Nitro",
     presets: ["SL Tablet (0.4 mg)", "SL Spray (0.4 mg)"],
   },
 ];
@@ -292,7 +292,7 @@ export function evaluateInterventionReadiness(kind, call, bundle, band = "adult"
       return { status: "ok", badge: "OK", message: `SBP ${sbp} >= 100 · ${remLabel}`, remaining, max: 3 };
     }
     const remNote = doses < 3 ? ` · ${remaining} of 3 left` : "";
-    return { status, badge: status === "hold" ? "HOLD" : "BP NEEDED", message: `${reasons.join(" · ")}${remNote}`, remaining, max: 3 };
+    return { status, badge: status === "hold" ? "HOLD" : "NEED BP", message: `${reasons.join(" · ")}${remNote}`, remaining, max: 3 };
   }
 
   if (kind === "albuterol" || kind === "mdi") {
@@ -327,7 +327,7 @@ export function evaluateInterventionReadiness(kind, call, bundle, band = "adult"
     }
     return {
       status,
-      badge: status === "hold" ? "HOLD / CMD" : status === "warn" ? "CAUTION" : "CHECK BP",
+      badge: status === "hold" ? "HOLD / CMD" : status === "warn" ? "CAUTION" : "NEED BP",
       message: `${reasons.join(" · ")} · ${remLabel}`,
       remaining,
       max: 3,
@@ -350,7 +350,7 @@ export function evaluateInterventionReadiness(kind, call, bundle, band = "adult"
 
   if (kind === "glucose") {
     if (bg == null) {
-      return { status: "caution", badge: "CHECK BG", message: "Glucose not logged — verify alert & able to swallow" };
+      return { status: "caution", badge: "NEED BG", message: "Glucose not logged — verify alert & able to swallow" };
     }
     if (bg < 60) {
       return { status: "ok", badge: "BG < 60", message: `Glucose ${bg} mg/dL — confirm alert & able to swallow` };
@@ -380,7 +380,7 @@ export function evaluateInterventionReadiness(kind, call, bundle, band = "adult"
 
   if (kind === "cpap") {
     if (sbp == null) {
-      return { status: "caution", badge: "BP REQ", message: "BP required before CPAP (SBP >= 100)" };
+      return { status: "caution", badge: "NEED BP", message: "BP required before CPAP (SBP >= 100)" };
     }
     if (sbp < 100) {
       return { status: "hold", badge: "HOLD", message: `Contraindicated: SBP ${sbp} < 100 mmHg` };

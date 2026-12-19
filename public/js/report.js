@@ -268,6 +268,33 @@ export function printHtml(call) {
   `;
 }
 
+export function printDocumentHtml(call) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call Handoff Notes</title>
+  <style>
+    body { margin: 18px; color: #000000; background: #ffffff; font: 11pt/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    h1 { font-size: 15pt; margin: 0 0 2px; }
+    .print-sub { font-size: 9pt; color: #333; margin: 0 0 10px; }
+    h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.04em; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #111; }
+    p { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    td, th { border: 1px solid #888; padding: 3px 6px; text-align: left; font-size: 9.5pt; vertical-align: top; }
+    th { background: #f1f5f9; }
+    .print-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin-top: 6px; }
+    .print-col { min-width: 0; }
+    .print-col h2 { margin-top: 4px; }
+    .col-time { width: 46px; white-space: nowrap; }
+    @page { size: letter; margin: 0.45in; }
+  </style>
+</head>
+<body>${printHtml(call)}</body>
+</html>`;
+}
+
 export async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
     try {

@@ -1,6 +1,6 @@
 import { clearCall, loadCall, loadUi, newReadingId, saveCall, saveUi } from "./storage.js";
 import { ageFromDob, ageLabel, assessLungs, assessVital, formatDob, LUNG_SOUNDS, nowStamp, parseDob } from "./vitals.js";
-import { copyText, groupVitals, handoffHtml, plainText, printHtml, shareCallNotes, shortFlag, vitalLabel } from "./report.js";
+import { copyText, groupVitals, handoffHtml, plainText, printDocumentHtml, printHtml, shareCallNotes, shortFlag, vitalLabel } from "./report.js";
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
 import { icon } from "./icons.js";
 import {
@@ -176,7 +176,7 @@ function backButtonHtml() {
 
 function header(title, back, extra = "") {
   const wake = wakeStatus();
-  const wakeText = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
+  const wakeText = wake === "off" ? "Wake" : "No Sleep";
   const ws = activeWs();
   const stack = activeStack(ws);
   const homeBtn = back && ws === "ref" && stack.length > 2
@@ -572,15 +572,29 @@ function medView() {
     ${bottomNav()}`;
 }
 
-function alsView() {
+function alsFilterCards() {
   const data = state.bundle.alsDispatch;
   const query = (state.draft.alsQuery || "").trim().toLowerCase();
   const cards = query
     ? data.emdCards.filter((c) => c.card.toLowerCase().includes(query) || c.als.some((a) => a.toLowerCase().includes(query)))
     : data.emdCards;
-  const selectedName = frame().card || state.draft.alsCard || cards[0]?.card || data.emdCards[0]?.card;
+  const selectedName = frame("ref").card || state.draft.alsCard || cards[0]?.card || data.emdCards[0]?.card;
   const activeCard = cards.find((c) => c.card === selectedName) || cards[0];
+  return { cards, activeCard };
+}
 
+function alsResultsHtml() {
+  const { cards, activeCard } = alsFilterCards();
+  return `<div class="als-chips">
+      ${cards.map((c) => `<button class="als-chip" data-act="alscard" data-card="${esc(c.card)}" aria-pressed="${activeCard?.card === c.card}">${esc(c.card)}</button>`).join("")}
+    </div>
+    ${activeCard ? `<div class="card">
+      <span class="kicker">NJ EMD Card · ${esc(activeCard.card)}</span>
+      <ul class="als-detail-list">${activeCard.als.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+    </div>` : `<div class="card"><p class="muted">No matching EMD guidecards.</p></div>`}`;
+}
+
+function alsView() {
   return `${header("ALS Dispatch Criteria", true)}
     <div class="stage scrollable">
       <div class="als-strip als-conditional">
@@ -590,13 +604,7 @@ function alsView() {
       <div class="als-filter-row">
         <input type="search" data-field="alsQuery" value="${esc(state.draft.alsQuery || "")}" placeholder="Filter EMD guidecards..." autocomplete="off">
       </div>
-      <div class="als-chips">
-        ${cards.map((c) => `<button class="als-chip" data-act="alscard" data-card="${esc(c.card)}" aria-pressed="${activeCard?.card === c.card}">${esc(c.card)}</button>`).join("")}
-      </div>
-      ${activeCard ? `<div class="card">
-        <span class="kicker">NJ EMD Card · ${esc(activeCard.card)}</span>
-        <ul class="als-detail-list">${activeCard.als.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
-      </div>` : `<div class="card"><p class="muted">No matching EMD guidecards.</p></div>`}
+      <div id="als-results">${alsResultsHtml()}</div>
     </div>
     ${bottomNav()}`;
 }
@@ -645,9 +653,12 @@ function callHub() {
   const summary = patientSummary();
   const empty = isCallEmpty(state.call);
   const lastVital = state.call.vitals.length ? state.call.vitals[state.call.vitals.length - 1] : null;
-  const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "None";
-  const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Empty");
-  const medHint = `${listHint("medications", "No meds")} · ${listHint("allergies", "No allergies")}`;
+  const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "HR, BP, SpO2, RR...";
+  const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Complaint & onset");
+  const hasMedOrAllergy = Boolean((state.call.medications || []).length || (state.call.allergies || []).length);
+  const medHint = hasMedOrAllergy
+    ? `${listHint("medications", "No meds")} · ${listHint("allergies", "No allergies")}`
+    : "Meds & allergies";
   const ints = state.call.interventions || [];
   const lastInt = ints.length ? ints[ints.length - 1] : null;
   const intHint = lastInt ? `${ints.length} · ${lastInt.time} ${lastInt.label}` : "Airway, O2, BLS meds";
@@ -675,7 +686,7 @@ function callHub() {
       <div class="grid call-grid">
         <button class="tile" data-act="go" data-name="complaint"><span class="call-tile-head">${icon("complaint")}<span>CC + HPI</span></span><span class="hint">${esc(ccHint)}</span></button>
         <button class="tile" data-act="go" data-name="vitals"><span class="call-tile-head">${icon("vitals")}<span>Vitals</span></span><span class="hint">${esc(vitalHint)}</span></button>
-        <button class="tile" data-act="go" data-name="pmh"><span class="call-tile-head">${icon("pmh")}<span>PMH</span></span><span class="hint">${esc(listHint("pmh", "Empty"))}</span></button>
+        <button class="tile" data-act="go" data-name="pmh"><span class="call-tile-head">${icon("pmh")}<span>PMH</span></span><span class="hint">${esc(listHint("pmh", "Medical history"))}</span></button>
         <button class="tile" data-act="go" data-name="meds"><span class="call-tile-head">${icon("meds")}<span>Meds &amp; Allergies</span></span><span class="hint">${esc(medHint)}</span></button>
       </div>
       <button class="call-int-btn" data-act="go" data-name="interventions">
@@ -683,7 +694,7 @@ function callHub() {
         <span class="hint">${esc(intHint)}</span>
       </button>
       <div class="call-actions">
-        <button data-act="print">${icon("print")}<span>Print</span></button>
+        <button data-act="print">${icon("print")}<span>Handoff</span></button>
         <button data-act="copy">${icon("copy")}<span>Copy</span></button>
         <button class="danger" data-act="clear">${icon("clear")}<span>Clear</span></button>
       </div>
@@ -707,7 +718,7 @@ function qrShareView() {
         <div class="muted" style="font-size:12px;margin-top:2px;">Contains PHI · Expires ${esc(expStamp)} (15 min) · Not stored after closing</div>
       </div>
       <div class="row" style="width:100%;flex:none;">
-        <button data-act="shareos">${icon("share")}<span>OS Share</span></button>
+        <button data-act="shareos">${icon("share")}<span>Share Text</span></button>
         <button class="primary" data-act="back">Done</button>
       </div>
     </div>`;
@@ -775,7 +786,7 @@ function handoffView() {
   const toast = state.toast ? `<div class="banner ok" id="handoff-status">${esc(state.toast)}</div>` : "";
   return `${header("Handoff & Print", true)}
     <div class="handoff-bar">
-      <button class="primary" data-act="share">${icon("share")}<span>Share</span></button>
+      <button class="primary" data-act="share">${icon("share")}<span>Share QR</span></button>
       <button data-act="printnow">${icon("print")}<span>Print</span></button>
       <button data-act="copy">${icon("copy")}<span>Copy</span></button>
     </div>
@@ -813,7 +824,7 @@ function dobPadHtml() {
     </div>
     <div class="pad-status-slot ${draft.error ? "status-high" : ""}">${draft.error ? esc(draft.error) : ""}</div>
     <div class="pad">
-      ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button class="${key === "ok" ? "primary" : ""}" data-act="dobkey" data-key="${key}">${key === "clr" ? "Clear" : key === "ok" ? "Save" : key}</button>`).join("")}
+      ${["1","2","3","4","5","6","7","8","9","clr","0","ok"].map((key) => `<button class="${key === "ok" ? "primary" : ""}" data-act="dobkey" data-key="${key}"${key === "clr" ? ' aria-label="Erase digit"' : ""}>${key === "clr" ? "⌫" : key === "ok" ? "Save" : key}</button>`).join("")}
     </div>
   </div>`;
 }
@@ -1078,8 +1089,8 @@ function vitalPadView() {
         <div class="pad">
           ${["1","2","3","4","5","6","7","8","9","clr", zeroKey, action].map((key) => {
             const cls = key === "ok" || key === "next" ? "primary" : key === "palp" ? "palp-key" : "";
-            const txt = key === "clr" ? "Clear" : key === "next" ? "Next" : key === "ok" ? "Save" : key === "palp" ? "Palp" : key;
-            return `<button class="${cls}" data-act="vkey" data-key="${key}">${txt}</button>`;
+            const txt = key === "clr" ? "⌫" : key === "next" ? "Next" : key === "ok" ? "Save" : key === "palp" ? "Palp" : key;
+            return `<button class="${cls}" data-act="vkey" data-key="${key}"${key === "clr" ? ' aria-label="Erase digit"' : ""}>${txt}</button>`;
           }).join("")}
         </div>
       </div>
@@ -1154,6 +1165,12 @@ function chipButton(list, value) {
       <button class="chip-drop" data-act="arm-drop" data-list="medications" data-value="${esc(value)}" aria-label="Remove ${esc(value)}">×</button>
     </span>`;
   }
+  if (list === "pmh") {
+    return `<span class="med-chip-group">
+      <button class="chip-main" data-act="condition" data-name="${esc(value)}">${esc(value)}</button>
+      <button class="chip-drop" data-act="arm-drop" data-list="pmh" data-value="${esc(value)}" aria-label="Remove ${esc(value)}">×</button>
+    </span>`;
+  }
   return `<button class="chip" data-act="arm-drop" data-list="${esc(list)}" data-value="${esc(value)}">${esc(value)}</button>`;
 }
 
@@ -1210,19 +1227,41 @@ function searchRow(list, field, label, value) {
         <input id="${field}" data-field="${field}" value="${esc(on ? "" : value)}" placeholder="${on ? "None recorded" : "Search"}" class="${on ? "none-on" : ""}" autocomplete="off">
         <button class="none-btn${on ? " on" : ""}${armed ? " armed" : ""}" data-act="${armed ? "confirm-none" : "none"}" data-list="${list}" aria-pressed="${on ? "true" : "false"}">${text}</button>
       </div>
-    </div>
-    <div class="row add-row"><button data-act="addtyped" data-list="${list}">Add typed</button></div>`;
+    </div>`;
+}
+
+function suggestHtml(list, query) {
+  const matches = isNoneList(list) ? [] : matchesFor(list, query);
+  const trimmed = String(query || "").trim();
+  const hasExact = trimmed && matches.some((item) => item.label.toLowerCase() === trimmed.toLowerCase());
+  const addRow = trimmed && !hasExact
+    ? `<button class="suggest-add" data-act="addtyped" data-list="${esc(list)}">+ Add “${esc(trimmed)}”</button>`
+    : "";
+  return {
+    matches,
+    html: `${matches.map((item) => `<button data-act="pick" data-list="${esc(list)}" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}${addRow}`,
+  };
+}
+
+function medPmhPromptHtml(hasMatches) {
+  if (hasMatches) return "";
+  const implied = unaddedConditionsFromMeds(state.call, state.bundle).slice(0, 4);
+  if (!implied.length) return "";
+  return `<div class="med-pmh-prompt">
+    <span class="kicker">Possible PMH from meds</span>
+    <div class="chips">${implied.map((cond) => `<button class="chip suggest-chip" data-act="add-pmh-chip" data-value="${esc(cond)}">+ ${esc(cond)}</button>`).join("")}</div>
+  </div>`;
 }
 
 function pmhView() {
   const query = state.draft.query || "";
-  const matches = isNoneList("pmh") ? [] : matchesFor("pmh", query);
+  const sugg = suggestHtml("pmh", query);
   const chips = realChips("pmh");
   const chipPage = pageSlice(chips, frame().page, 6);
   return `${header("PMH", true)}
     <div class="stage">
       ${searchRow("pmh", "query", "Search or type a condition", query)}
-      <div class="suggest">${matches.map((item) => `<button data-act="pick" data-list="pmh" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
+      <div class="suggest" id="suggest-pmh">${sugg.html}</div>
       <div class="chips">${chipPage.slice.map((item) => chipButton("pmh", item)).join("")}</div>
     </div>
     ${pager(frame().page, chipPage.pages)}
@@ -1230,34 +1269,50 @@ function pmhView() {
 }
 
 function medsView() {
+  const activeTab = state.draft.medsTab === "allergies" ? "allergies" : "medications";
   const medQuery = state.draft.medQuery || "";
   const allergyQuery = state.draft.allergyQuery || "";
-  const medMatches = isNoneList("medications") ? [] : matchesFor("medications", medQuery);
-  const allergyMatches = isNoneList("allergies") ? [] : matchesFor("allergies", allergyQuery);
-  const implied = !medMatches.length && !allergyMatches.length
-    ? unaddedConditionsFromMeds(state.call, state.bundle).slice(0, 4)
-    : [];
-  const promptHtml = implied.length
-    ? `<div class="med-pmh-prompt">
-        <span class="kicker">Possible PMH from meds</span>
-        <div class="chips">${implied.map((cond) => `<button class="chip suggest-chip" data-act="add-pmh-chip" data-value="${esc(cond)}">+ ${esc(cond)}</button>`).join("")}</div>
-      </div>`
-    : "";
+  const medChips = realChips("medications");
+  const allergyChips = realChips("allergies");
+  const medBadge = isNoneList("medications") ? "None" : String(medChips.length);
+  const allergyBadge = isNoneList("allergies") ? "NKDA" : String(allergyChips.length);
+
+  const chipPage = activeTab === "medications"
+    ? pageSlice(medChips, frame().page, 6)
+    : pageSlice(allergyChips, frame().page, 6);
+
+  const tabBody = activeTab === "medications"
+    ? (() => {
+        const sugg = suggestHtml("medications", medQuery);
+        return `<div class="list-block">
+            ${searchRow("medications", "medQuery", "Search medications", medQuery)}
+            <div class="suggest" id="suggest-medications">${sugg.html}</div>
+            <div class="chips">${chipPage.slice.map((item) => chipButton("medications", item)).join("")}</div>
+          </div>
+          <div id="med-pmh-slot">${medPmhPromptHtml(sugg.matches.length > 0 || Boolean(medQuery.trim()))}</div>`;
+      })()
+    : (() => {
+        const sugg = suggestHtml("allergies", allergyQuery);
+        return `<div class="list-block">
+            ${searchRow("allergies", "allergyQuery", "Search allergies", allergyQuery)}
+            <div class="suggest" id="suggest-allergies">${sugg.html}</div>
+            <div class="chips">${chipPage.slice.map((item) => chipButton("allergies", item)).join("")}</div>
+          </div>`;
+      })();
 
   return `${header("Meds & Allergies", true)}
     <div class="stage meds-stage">
-      <div class="list-block">
-        ${searchRow("medications", "medQuery", "Medications", medQuery)}
-        <div class="suggest">${medMatches.map((item) => `<button data-act="pick" data-list="medications" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
-        <div class="chips">${realChips("medications").slice(0, 4).map((item) => chipButton("medications", item)).join("")}</div>
+      <div class="meds-tabs" role="tablist" aria-label="Medications or Allergies">
+        <button class="meds-tab" role="tab" data-act="medstab" data-tab="medications" aria-selected="${activeTab === "medications"}">
+          <span>Medications</span><span class="meds-tab-count num">${esc(medBadge)}</span>
+        </button>
+        <button class="meds-tab" role="tab" data-act="medstab" data-tab="allergies" aria-selected="${activeTab === "allergies"}">
+          <span>Allergies</span><span class="meds-tab-count num">${esc(allergyBadge)}</span>
+        </button>
       </div>
-      ${promptHtml}
-      <div class="list-block">
-        ${searchRow("allergies", "allergyQuery", "Allergies", allergyQuery)}
-        <div class="suggest">${allergyMatches.map((item) => `<button data-act="pick" data-list="allergies" data-value="${esc(item.value)}">${esc(item.label)}</button>`).join("")}</div>
-        <div class="chips">${realChips("allergies").slice(0, 4).map((item) => chipButton("allergies", item)).join("")}</div>
-      </div>
+      ${tabBody}
     </div>
+    ${pager(frame().page, chipPage.pages)}
     ${note()}`;
 }
 
@@ -1359,7 +1414,7 @@ function conditionView() {
       <div class="card">
         <span class="kicker">Condition</span>
         <p style="margin:4px 0 6px;font-weight:800;font-size:16px;">${esc(canonical)}</p>
-        ${cond?.synonyms?.length ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">Also: ${esc(cond.synonyms.join(", "))}</p>` : ""}
+        ${cond?.synonyms?.length ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">Also: ${esc(cond.synonyms.join(", "))}</p>` : !cond ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">Custom condition entry — no matching catalog entry.</p>` : ""}
         ${inPmh
           ? `<span class="readiness-pill ok">In Patient PMH</span>`
           : `<button class="primary" data-act="add-pmh-chip" data-value="${esc(canonical)}">+ Add to Patient PMH</button>`}
@@ -1579,6 +1634,51 @@ function fitStage() {
   if (changed) render();
 }
 
+const searchTimers = {};
+
+function clearSearchTimers() {
+  for (const key of Object.keys(searchTimers)) {
+    clearTimeout(searchTimers[key]);
+    delete searchTimers[key];
+  }
+}
+
+function bindActScope(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-act]").forEach((el) => {
+    el.addEventListener("click", (event) => {
+      if (el.tagName === "A") event.preventDefault();
+      const paneWs = el.closest("[data-pane]")?.getAttribute("data-pane") || null;
+      onAct(el, paneWs);
+    });
+  });
+}
+
+function refreshSearchUi(field) {
+  if (field === "alsQuery") {
+    const target = document.getElementById("als-results");
+    if (!target) return;
+    target.innerHTML = alsResultsHtml();
+    bindActScope(target);
+    return;
+  }
+  const list = listForField(field);
+  if (!list) return;
+  const target = document.getElementById(`suggest-${list}`);
+  if (!target) return;
+  const query = state.draft[field] || "";
+  const sugg = suggestHtml(list, query);
+  target.innerHTML = sugg.html;
+  bindActScope(target);
+  if (list === "medications") {
+    const slot = document.getElementById("med-pmh-slot");
+    if (slot) {
+      slot.innerHTML = medPmhPromptHtml(sugg.matches.length > 0 || Boolean(query.trim()));
+      bindActScope(slot);
+    }
+  }
+}
+
 function bind() {
   app.querySelectorAll("[data-field]").forEach((input) => {
     input.addEventListener("focus", () => {
@@ -1603,15 +1703,28 @@ function bind() {
       }
       if (field === "query" || field === "medQuery" || field === "allergyQuery" || field === "alsQuery") {
         const list = listForField(field);
-        if (list && isNoneList(list)) state.call[list] = [];
-        state.draft[field] = input.value;
-        if (list) persist();
-        render();
-        const again = app.querySelector(`[data-field=${field}]`);
-        if (again) {
-          again.focus();
-          again.setSelectionRange(again.value.length, again.value.length);
+        if (list && isNoneList(list)) {
+          state.call[list] = [];
+          persist();
+          input.classList.remove("none-on");
+          input.placeholder = "Search";
+          const button = input.parentElement?.querySelector(".none-btn");
+          if (button) {
+            button.classList.remove("on");
+            button.setAttribute("aria-pressed", "false");
+            button.textContent = noneToken(list);
+          }
         }
+        state.draft[field] = input.value;
+        clearTimeout(searchTimers[field]);
+        if (!input.value.trim()) {
+          refreshSearchUi(field);
+          return;
+        }
+        searchTimers[field] = setTimeout(() => {
+          delete searchTimers[field];
+          refreshSearchUi(field);
+        }, 160);
         return;
       }
       state.call[field] = input.value;
@@ -1632,13 +1745,7 @@ function bind() {
       }
     });
   }
-  app.querySelectorAll("[data-act]").forEach((el) => {
-    el.addEventListener("click", (event) => {
-      if (el.tagName === "A") event.preventDefault();
-      const paneWs = el.closest("[data-pane]")?.getAttribute("data-pane") || null;
-      onAct(el, paneWs);
-    });
-  });
+  bindActScope(app);
 }
 
 let qrStream = null;
@@ -1767,6 +1874,7 @@ function openVitalDraft(reading) {
       ts: reading.ts,
       editingId: reading.id,
       value: reading.value == null ? "" : String(reading.value),
+      replace: true,
     };
   }
 }
@@ -1804,7 +1912,7 @@ async function onAct(button, paneWs = null) {
     const wake = wakeStatus();
     app.querySelectorAll(".wake").forEach((badge) => {
       const span = badge.querySelector("span");
-      if (span) span.textContent = wake === "lock" ? "Awake" : wake === "video" ? "Awake*" : "Wake";
+      if (span) span.textContent = wake === "off" ? "Wake" : "No Sleep";
       badge.classList.toggle("on", wake !== "off");
       badge.classList.toggle("off", wake === "off");
     });
@@ -1858,12 +1966,20 @@ async function onAct(button, paneWs = null) {
   if (act === "sources") return push("sources");
   if (act === "call") return push("call");
   if (act === "go") {
+    clearSearchTimers();
     if (button.dataset.name === "pmh" || button.dataset.name === "meds") {
       state.draft.query = "";
       state.draft.medQuery = "";
       state.draft.allergyQuery = "";
+      if (button.dataset.name === "meds") state.draft.medsTab = "medications";
     }
     return push(button.dataset.name);
+  }
+  if (act === "medstab") {
+    clearSearchTimers();
+    frame(ws).page = 0;
+    state.draft.medsTab = button.dataset.tab === "allergies" ? "allergies" : "medications";
+    return render();
   }
   if (act === "logint") return withWs(ws, () => openLogIntervention(button.dataset.kind));
   if (act === "intswitch") {
@@ -1980,6 +2096,7 @@ async function onAct(button, paneWs = null) {
     return render();
   }
   if (act === "confirm-none") {
+    clearSearchTimers();
     const list = button.dataset.list;
     const armed = state.draft.armedChip;
     if (!armed || armed.list !== list || armed.value !== "__none__") return render();
@@ -1992,6 +2109,7 @@ async function onAct(button, paneWs = null) {
     return render();
   }
   if (act === "addtyped") {
+    clearSearchTimers();
     const list = button.dataset.list;
     const field = list === "medications" ? "medQuery" : list === "allergies" ? "allergyQuery" : "query";
     const typed = (state.draft[field] || "").trim();
@@ -2003,6 +2121,7 @@ async function onAct(button, paneWs = null) {
     return render();
   }
   if (act === "pick") {
+    clearSearchTimers();
     addListValue(button.dataset.list, button.dataset.value);
     return render();
   }
@@ -2025,6 +2144,20 @@ async function onAct(button, paneWs = null) {
     return push("handoff");
   }
   if (act === "printnow") {
+    const iosStandalone = (/iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
+      && (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches);
+    if (iosStandalone) {
+      const blob = new Blob([printDocumentHtml(state.call)], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      if (win) {
+        setToast("Opened printable sheet — tap Share → Print");
+        return;
+      }
+      setToast("Tap Share Text or Copy for printing");
+      return;
+    }
     document.getElementById("print-root").innerHTML = printHtml(state.call);
     document.getElementById("print-root").hidden = false;
     window.print();
@@ -2124,8 +2257,9 @@ function dobKey(key) {
   const draft = ensureDobDraft();
   draft.error = "";
   if (key === "clr") {
-    draft[draft.part] = "";
-    draft.replace = true;
+    const val = String(draft[draft.part] || "");
+    draft[draft.part] = val.slice(0, -1);
+    draft.replace = false;
     persist();
     return render();
   }
@@ -2258,10 +2392,11 @@ function vitalKey(key) {
   const draft = state.draft.vital;
   if (key === "clr") {
     if (draft.kind === "bp") {
-      draft[draft.part] = "";
-      draft.replace = true;
+      const val = String(draft[draft.part] || "");
+      draft[draft.part] = val === "Palp" ? "" : val.slice(0, -1);
+      draft.replace = false;
     } else {
-      draft.value = "";
+      draft.value = String(draft.value || "").slice(0, -1);
     }
     return render();
   }
@@ -2289,7 +2424,9 @@ function vitalKey(key) {
     }
     return render();
   }
-  const next = `${draft.value || ""}${key}`;
+  const cur = draft.replace ? "" : (draft.value || "");
+  draft.replace = false;
+  const next = `${cur}${key}`;
   draft.value = next.slice(0, 3);
   return render();
 }

@@ -1133,10 +1133,49 @@ button:disabled { opacity: 0.42; cursor: default; }
   border-color: var(--solid-red-bg);
   font-weight: 800;
 }
-.suggest { display: flex; flex-direction: column; gap: 4px; }
+.suggest { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .suggest button { justify-content: flex-start; text-align: left; min-height: 40px; font-size: 14px; }
-.meds-stage { gap: 6px; }
-.list-block { display: flex; flex-direction: column; gap: 4px; }
+.suggest button.suggest-add { font-weight: 700; color: var(--blue-ink); border-style: dashed; border-color: var(--blue-border); background: var(--blue-bg); }
+.meds-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  flex: none;
+}
+.meds-tab {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+.meds-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.meds-tab-count {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.meds-tab[aria-selected="true"] .meds-tab-count {
+  background: var(--blue-bg);
+  color: var(--blue-ink);
+}
+.meds-stage { gap: 8px; }
+.list-block { display: flex; flex-direction: column; gap: 6px; flex: none; }
 
 /* Call Hub */
 .patient-row {
