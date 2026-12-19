@@ -1,13 +1,16 @@
-const CACHE = "pocket-pro-1fb8d0138837";
+const CACHE = "pocket-pro-5cb4a2cd751e";
 const PRECACHE = [
   "./content/bundle.json",
   "./css/app.css",
   "./index.html",
   "./js/app.js",
   "./js/clinical.js",
+  "./js/handoff_qr.js",
   "./js/icons.js",
   "./js/report.js",
   "./js/storage.js",
+  "./js/vendor/jsqr.js",
+  "./js/vendor/qrcode.js",
   "./js/vitals.js",
   "./js/wakelock.js",
   "./manifest.webmanifest",

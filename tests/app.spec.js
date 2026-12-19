@@ -1114,3 +1114,152 @@ test("PDF print layout uses compact SAMPLE header, side-by-side 50% tables, and 
   expect(html.indexOf("23:59")).toBeLessThan(html.indexOf("00:05"));
   expect(html.lastIndexOf("23:59")).toBeLessThan(html.lastIndexOf("00:06"));
 });
+
+test("QR call handoff: Call Hub 25% Scan QR button, full-screen QR share, and offline import", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.getByRole("button", { name: /Call/i }).click();
+
+  // Empty call shows Tap to add patient (75%) + Scan QR (25%)
+  const patientBtn = page.locator(".patient-card");
+  const scanBtn = page.locator(".scan-qr-btn");
+  await expect(patientBtn).toBeVisible();
+  await expect(scanBtn).toBeVisible();
+  const [pBox, sBox] = await Promise.all([patientBtn.boundingBox(), scanBtn.boundingBox()]);
+  expect(pBox && sBox).toBeTruthy();
+  const ratio = sBox.width / (pBox.width + sBox.width);
+  expect(ratio).toBeGreaterThan(0.2);
+  expect(ratio).toBeLessThan(0.32);
+
+  // Also check 360x640 compact viewport has no overflow
+  await page.setViewportSize({ width: 360, height: 640 });
+  const hasOverflow360 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasOverflow360).toBe(false);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // Entering any data hides Scan QR; clearing restores it
+  await patientBtn.click();
+  await page.locator('[data-field="firstName"]').fill("Alex");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(scanBtn).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Yes, clear everything" }).click();
+  await expect(page.locator(".scan-qr-btn")).toBeVisible();
+
+  // Populate call data and open Handoff & Print -> Share (full-screen QR)
+  await page.locator(".patient-card").click();
+  await page.locator('[data-field="firstName"]').fill("Roger");
+  await page.locator('[data-field="lastName"]').fill("Mitchell");
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "CC + HPI" }).click();
+  await page.locator('[data-field="cc"]').fill("Shortness of breath");
+  await page.locator('[data-field="hpi"]').fill("Started 15 min ago");
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "PMH" }).click();
+  await page.locator("[data-field=query]").fill("Asthma");
+  await page.getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await page.locator("[data-field=allergyQuery]").fill("Penicillin");
+  await page.locator(".list-block").nth(1).getByRole("button", { name: "Add typed" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await page.getByRole("button", { name: "Print" }).click();
+  await page.getByRole("button", { name: "Share" }).click();
+
+  await expect(page.locator(".qr-frame svg.qr-svg")).toBeVisible();
+  await expect(page.getByRole("button", { name: "OS Share" })).toBeVisible();
+  const hasQrOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasQrOverflow).toBe(false);
+
+  // Closing QR screen leaves Handoff & Print intact without persisting QR image
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator(".qr-frame")).toHaveCount(0);
+
+  // Encode/decode unit round-trip including expired token rejection and SVG -> jsQR decode
+  const roundTrip = await page.evaluate(async () => {
+    const qrMod = await import("./js/handoff_qr.js");
+    const bundleRes = await fetch("./content/bundle.json");
+    const vitalsRef = (await bundleRes.json()).vitals;
+    const sampleCall = {
+      firstName: "Roger",
+      lastName: "Mitchell",
+      dob: "1990-05-04",
+      cc: "Chest pain",
+      hpi: "Started at rest",
+      allergies: ["Bee sting"],
+      medications: ["Aspirin"],
+      pmh: ["Hypertension"],
+      vitals: [{ id: "v1", time: "23:55", kind: "hr", value: 84, flag: "NORMAL", status: "normal" }],
+      interventions: [{ id: "i1", time: "23:56", label: "Nasal cannula", detail: "4 L/min" }],
+    };
+    const encoded = await qrMod.encodeCallQrPayload(sampleCall);
+    const decoded = await qrMod.decodeCallQrPayload(encoded.text, vitalsRef);
+
+    // Render SVG to canvas and verify offline jsQR pixel decode succeeds
+    const svgText = qrMod.qrSvg(encoded.text);
+    const blob = new Blob([svgText], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 420;
+    canvas.height = 420;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 10, 10, 400, 400);
+    URL.revokeObjectURL(url);
+    const imageDecoded = qrMod.decodeImageDataQr(ctx.getImageData(0, 0, canvas.width, canvas.height));
+
+    // Expired payload rejection
+    let expiredErr = "";
+    try {
+      const expJson = JSON.stringify({ v: 1, exp: Date.now() - 10000, c: "Expired" });
+      const expBytes = new TextEncoder().encode(expJson);
+      let bin = "";
+      for (let i = 0; i < expBytes.length; i += 1) bin += String.fromCharCode(expBytes[i]);
+      const expToken = "u." + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      await qrMod.decodeCallQrPayload(`PP1:${expToken}`, vitalsRef);
+    } catch (e) {
+      expiredErr = String(e.message || e);
+    }
+
+    return { encoded, decoded, imageDecoded, expiredErr };
+  });
+
+  expect(roundTrip.decoded.call.firstName).toBe("Roger");
+  expect(roundTrip.decoded.call.vitals[0].flag).toBe("NORMAL");
+  expect(roundTrip.imageDecoded).toBe(roundTrip.encoded.text);
+  expect(roundTrip.expiredErr).toMatch(/expired/i);
+
+  // Clear call, open Scan QR -> Paste Code -> Load -> Load Call Data
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Yes, clear everything" }).click();
+  await page.locator(".scan-qr-btn").click();
+  await page.getByRole("button", { name: "Paste Code" }).click();
+  await page.locator("#qrPaste").fill(roundTrip.encoded.text);
+  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Load Call Data" })).toBeVisible();
+  await page.getByRole("button", { name: "Load Call Data" }).click();
+  await expect(page.locator(".patient-card")).toContainText("Roger Mitchell");
+
+  // Also test #handoff= hash auto-import on boot and immediate URL hash cleanup
+  await page.goto(`./#handoff=${encodeURIComponent(roundTrip.encoded.token)}`);
+  await expect(page.getByRole("button", { name: "Load Call Data" })).toBeVisible();
+  const currentHash = await page.evaluate(() => window.location.hash);
+  expect(currentHash).toBe("");
+  await page.getByRole("button", { name: "Load Call Data" }).click();
+  await expect(page.locator(".patient-card")).toContainText("Roger Mitchell");
+});

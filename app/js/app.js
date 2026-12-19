@@ -4,6 +4,14 @@ import { copyText, groupVitals, handoffHtml, plainText, printHtml, shareCallNote
 import { reacquireWakeLock, startWakeLock, wakeStatus } from "./wakelock.js";
 import { icon } from "./icons.js";
 import {
+  decodeCallQrPayload,
+  decodeImageDataQr,
+  decodeQrFromImageFile,
+  encodeCallQrPayload,
+  isCallEmpty,
+  qrSvg,
+} from "./handoff_qr.js";
+import {
   evaluateInterventionReadiness,
   findConditionRecord,
   findMedicationRecord,
@@ -37,6 +45,7 @@ const app = document.getElementById("app");
 const CALL_VIEWS = new Set([
   "call", "patient", "complaint", "vitals", "vitalpad",
   "pmh", "meds", "handoff", "interventions", "homemed", "condition",
+  "qrshare", "scanqr", "importqr",
 ]);
 
 function activeStack() {
@@ -56,12 +65,16 @@ function push(name, data = {}) {
 }
 
 function pop() {
+  stopQrCamera();
+  if (frame().name === "qrshare") delete state.draft.qr;
   const stack = activeStack();
   if (stack.length > 1) stack.pop();
   render();
 }
 
 function switchWorkspace(ws) {
+  stopQrCamera();
+  delete state.draft.qr;
   if (state.workspace === ws) {
     const stack = state.stacks[ws];
     if (stack.length > 1) state.stacks[ws] = [stack[0]];
@@ -591,6 +604,7 @@ function listHint(list, emptyLabel) {
 
 function callHub() {
   const summary = patientSummary();
+  const empty = isCallEmpty(state.call);
   const lastVital = state.call.vitals.length ? state.call.vitals[state.call.vitals.length - 1] : null;
   const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "None";
   const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Empty");
@@ -599,16 +613,25 @@ function callHub() {
   const lastInt = ints.length ? ints[ints.length - 1] : null;
   const intHint = lastInt ? `${ints.length} · ${lastInt.time} ${lastInt.label}` : "Airway, O2, BLS meds";
   const toast = state.toast ? `<div class="banner ok" id="copy-status">${esc(state.toast)}</div>` : "";
+  const patientBtn = `<button class="patient-card" data-act="go" data-name="patient" aria-label="Patient">
+    ${icon("patient")}
+    <span class="patient-copy">
+      <strong>${esc(summary.line1)}</strong>
+      <span>${esc(summary.line2)}</span>
+    </span>
+    <span class="chevron" aria-hidden="true">›</span>
+  </button>`;
+  const patientArea = empty
+    ? `<div class="patient-row">
+        ${patientBtn}
+        <button class="scan-qr-btn" data-act="scanqr" aria-label="Scan QR">
+          ${icon("qr")}<span>Scan QR</span>
+        </button>
+      </div>`
+    : patientBtn;
   return `${header("Call Notes", false)}
     <div class="stage call-stage">
-      <button class="patient-card" data-act="go" data-name="patient" aria-label="Patient">
-        ${icon("patient")}
-        <span class="patient-copy">
-          <strong>${esc(summary.line1)}</strong>
-          <span>${esc(summary.line2)}</span>
-        </span>
-        <span class="chevron" aria-hidden="true">›</span>
-      </button>
+      ${patientArea}
       ${toast}
       <div class="grid call-grid">
         <button class="tile" data-act="go" data-name="complaint"><span class="call-tile-head">${icon("complaint")}<span>CC + HPI</span></span><span class="hint">${esc(ccHint)}</span></button>
@@ -628,6 +651,85 @@ function callHub() {
     </div>
     ${note()}
     ${bottomNav()}`;
+}
+
+function qrShareView() {
+  const qr = state.draft.qr;
+  if (!qr) return handoffView();
+  const name = `${state.call.firstName} ${state.call.lastName}`.trim() || "Unknown patient";
+  const expStamp = nowStamp(new Date(qr.exp));
+  const vCount = state.call.vitals?.length || 0;
+  const iCount = state.call.interventions?.length || 0;
+  return `${header("Share Call QR", true)}
+    <div class="stage qr-stage">
+      <div class="qr-frame">${qr.svg}</div>
+      <div class="qr-meta">
+        <div><strong>${esc(name)}</strong> · ${vCount} vital${vCount === 1 ? "" : "s"} · ${iCount} intervention${iCount === 1 ? "" : "s"}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px;">Contains PHI · Expires ${esc(expStamp)} (15 min) · Not stored after closing</div>
+      </div>
+      <div class="row" style="width:100%;flex:none;">
+        <button data-act="shareos">${icon("share")}<span>OS Share</span></button>
+        <button class="primary" data-act="back">Done</button>
+      </div>
+    </div>`;
+}
+
+function scanQrView() {
+  const err = state.draft.scanError || "";
+  const status = state.draft.scanStatus || "Point camera at partner's Share QR code";
+  const pasteOn = Boolean(state.draft.showPasteQr);
+  return `${header("Scan Call QR", true)}
+    <div class="stage">
+      ${err ? `<div class="banner warn">${esc(err)}</div>` : `<div class="banner">${esc(status)}</div>`}
+      <div class="scan-box">
+        <video id="qr-video" playsinline muted autoplay></video>
+        <div class="scan-reticle" aria-hidden="true"></div>
+      </div>
+      ${pasteOn ? `<div class="field" style="flex:none;">
+        <div class="search-row">
+          <input id="qrPaste" data-field="qrPaste" value="${esc(state.draft.qrPaste || "")}" placeholder="Paste handoff URL or code" autocomplete="off">
+          <button class="primary" style="flex:none;" data-act="decodepaste">Load</button>
+        </div>
+      </div>` : ""}
+      <div class="row" style="flex:none;">
+        <label class="scan-file-label">
+          <span>Photo / Image</span>
+          <input id="qr-file" type="file" accept="image/*" capture="environment">
+        </label>
+        <button data-act="togglepaste">${pasteOn ? "Hide Paste" : "Paste Code"}</button>
+      </div>
+    </div>`;
+}
+
+function importQrView() {
+  const preview = state.draft.importPreview;
+  if (!preview) return callHub();
+  const c = preview.call;
+  const name = `${c.firstName} ${c.lastName}`.trim() || "Unknown patient";
+  const dob = formatDob(c.dob) || "DOB unknown";
+  const age = c.dob ? ageLabel(ageFromDob(c.dob)) : "Age unknown";
+  return `${header("Load Handoff", true)}
+    <div class="stage scrollable">
+      <div class="banner">Scanned call data ready to load locally on this device.</div>
+      <div class="card">
+        <span class="kicker">Patient &amp; Complaint</span>
+        <p style="margin:4px 0 2px;font-weight:800;font-size:16px;">${esc(name)}</p>
+        <p class="muted" style="margin:0 0 4px;font-size:13px;">${esc(age)} · ${esc(dob)}</p>
+        <p style="margin:0;font-weight:700;">CC: ${esc(c.cc || "—")}</p>
+        ${c.hpi ? `<p style="margin:4px 0 0;font-size:13px;">HPI: ${esc(c.hpi)}</p>` : ""}
+      </div>
+      <div class="card">
+        <span class="kicker">Summary</span>
+        <p style="margin:4px 0 0;font-size:13.5px;">Vitals: <strong>${c.vitals.length}</strong> · Interventions: <strong>${c.interventions.length}</strong></p>
+        <p style="margin:4px 0 0;font-size:13.5px;">Allergies: <strong>${esc(c.allergies.join(", ") || "—")}</strong></p>
+        <p style="margin:4px 0 0;font-size:13.5px;">Medications: ${esc(c.medications.join(", ") || "—")}</p>
+        <p style="margin:4px 0 0;font-size:13.5px;">PMH: ${esc(c.pmh.join(", ") || "—")}</p>
+      </div>
+      <div class="row">
+        <button data-act="cancelimport">Cancel</button>
+        <button class="primary" data-act="confirmimport">Load Call Data</button>
+      </div>
+    </div>`;
 }
 
 function handoffView() {
@@ -1391,6 +1493,9 @@ function render() {
     condition: conditionView,
     interventions: interventionsView,
     logint: logInterventionView,
+    qrshare: qrShareView,
+    scanqr: scanQrView,
+    importqr: importQrView,
   };
   const updateBanner = state.updateReady && current.name !== "home"
     ? `<button class="primary" style="min-height:36px;font-size:13px;flex:none;" data-act="update">Update available · Tap to reload</button>`
@@ -1398,6 +1503,7 @@ function render() {
   app.innerHTML = `<div class="shell">${updateBanner}${views[current.name]()}</div>${modalView()}`;
   bind();
   fitStage();
+  if (current.name === "scanqr") startQrCamera();
 }
 
 function fitStage() {
@@ -1429,6 +1535,10 @@ function bind() {
     });
     input.addEventListener("input", () => {
       const field = input.getAttribute("data-field");
+      if (field === "qrPaste") {
+        state.draft.qrPaste = input.value;
+        return;
+      }
       if (field === "query" || field === "medQuery" || field === "allergyQuery" || field === "alsQuery") {
         const list = listForField(field);
         if (list && isNoneList(list)) state.call[list] = [];
@@ -1446,12 +1556,112 @@ function bind() {
       persist();
     });
   });
+  const fileInput = document.getElementById("qr-file");
+  if (fileInput) {
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        const raw = await decodeQrFromImageFile(file);
+        await handleScannedText(raw);
+      } catch (err) {
+        state.draft.scanError = err.message || "Could not read QR code.";
+        render();
+      }
+    });
+  }
   app.querySelectorAll("[data-act]").forEach((el) => {
     el.addEventListener("click", (event) => {
       if (el.tagName === "A") event.preventDefault();
       onAct(el);
     });
   });
+}
+
+let qrStream = null;
+let qrTimer = null;
+
+function stopQrCamera() {
+  if (qrTimer) {
+    clearTimeout(qrTimer);
+    qrTimer = null;
+  }
+  if (qrStream) {
+    for (const track of qrStream.getTracks()) track.stop();
+    qrStream = null;
+  }
+}
+
+async function handleScannedText(raw) {
+  stopQrCamera();
+  const preview = await decodeCallQrPayload(raw, state.bundle?.vitals);
+  state.draft.importPreview = preview;
+  state.draft.scanError = "";
+  state.draft.qrPaste = "";
+  return push("importqr");
+}
+
+async function startQrCamera() {
+  stopQrCamera();
+  const video = document.getElementById("qr-video");
+  if (!video || !navigator.mediaDevices?.getUserMedia) {
+    state.draft.scanStatus = "Camera unavailable — use Photo / Image or Paste Code.";
+    const banner = app.querySelector(".stage .banner");
+    if (banner) banner.textContent = state.draft.scanStatus;
+    return;
+  }
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+    if (frame().name !== "scanqr") {
+      stopQrCamera();
+      return;
+    }
+    video.srcObject = qrStream;
+    await video.play();
+    const detector = "BarcodeDetector" in window
+      ? new window.BarcodeDetector({ formats: ["qr_code"] })
+      : null;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    const tick = async () => {
+      if (frame().name !== "scanqr" || !qrStream) return;
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        try {
+          if (detector) {
+            const hits = await detector.detect(video);
+            if (hits && hits.length && hits[0].rawValue) {
+              await handleScannedText(hits[0].rawValue);
+              return;
+            }
+          }
+          const maxDim = 640;
+          const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+          const w = Math.max(1, Math.round(video.videoWidth * scale));
+          const h = Math.max(1, Math.round(video.videoHeight * scale));
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(video, 0, 0, w, h);
+          const raw = decodeImageDataQr(ctx.getImageData(0, 0, w, h));
+          if (raw) {
+            await handleScannedText(raw);
+            return;
+          }
+        } catch {
+          // Continue scanning until valid QR is found.
+        }
+      }
+      qrTimer = setTimeout(tick, 180);
+    };
+    qrTimer = setTimeout(tick, 220);
+  } catch {
+    state.draft.scanStatus = "Camera permission blocked — use Photo / Image or Paste Code.";
+    const banner = app.querySelector(".stage .banner");
+    if (banner) banner.textContent = state.draft.scanStatus;
+  }
 }
 
 function openVitalDraft(reading) {
@@ -1755,11 +1965,54 @@ async function onAct(button) {
     return;
   }
   if (act === "share") {
+    const payload = await encodeCallQrPayload(state.call);
+    state.draft.qr = { ...payload, svg: qrSvg(payload.text) };
+    return push("qrshare");
+  }
+  if (act === "shareos") {
     const res = await shareCallNotes(state.call);
     if (res === "shared") setToast("Shared");
     else if (res === "copied") setToast("Copied for sharing");
     else if (res === "failed") setToast("Share unavailable. Copy the text instead.");
     return;
+  }
+  if (act === "scanqr") {
+    state.draft.scanError = "";
+    state.draft.scanStatus = "";
+    state.draft.showPasteQr = false;
+    state.draft.qrPaste = "";
+    return push("scanqr");
+  }
+  if (act === "togglepaste") {
+    state.draft.showPasteQr = !state.draft.showPasteQr;
+    state.draft.scanError = "";
+    return render();
+  }
+  if (act === "decodepaste") {
+    try {
+      await handleScannedText(state.draft.qrPaste || "");
+    } catch (err) {
+      state.draft.scanError = err.message || "Invalid QR code.";
+      render();
+    }
+    return;
+  }
+  if (act === "confirmimport") {
+    const preview = state.draft.importPreview;
+    if (!preview) return pop();
+    state.call = preview.call;
+    state.ui.bandOverride = null;
+    persist();
+    persistUi();
+    delete state.draft.importPreview;
+    state.workspace = "call";
+    state.stacks.call = [{ name: "call", page: 0 }];
+    setToast("Call data loaded");
+    return;
+  }
+  if (act === "cancelimport") {
+    delete state.draft.importPreview;
+    return pop();
   }
   if (act === "copy") {
     const result = await copyText(plainText(state.call));
@@ -1985,12 +2238,30 @@ function addListValue(list, value) {
   persist();
 }
 
+async function handleHandoffHash() {
+  if (!window.location.hash || !window.location.hash.includes("handoff=")) return false;
+  const rawHash = window.location.hash;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  try {
+    state.draft.importPreview = await decodeCallQrPayload(rawHash, state.bundle?.vitals);
+    state.workspace = "call";
+    state.stacks.call = [{ name: "call", page: 0 }, { name: "importqr", page: 0 }];
+  } catch (err) {
+    state.workspace = "call";
+    state.stacks.call = [{ name: "call", page: 0 }];
+    state.toast = err.message || "Could not load handoff QR.";
+  }
+  return true;
+}
+
 async function boot() {
   const response = await fetch("./content/bundle.json");
   state.bundle = await response.json();
+  await handleHandoffHash();
   render();
   if ("serviceWorker" in navigator) {
     const reg = await navigator.serviceWorker.register("./sw.js");
+    reg.update().catch(() => {});
     if (reg.waiting) {
       state.updateReady = true;
       state.waitingWorker = reg.waiting;
@@ -2005,6 +2276,9 @@ async function boot() {
           render();
         }
       });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine) reg.update().catch(() => {});
     });
   }
 }
@@ -2031,7 +2305,13 @@ document.addEventListener("pointerdown", (event) => {
   if (event.target.closest && event.target.closest("[data-act]")) return;
   if (clearArmedChip()) render();
 });
-document.addEventListener("visibilitychange", () => { reacquireWakeLock(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") stopQrCamera();
+  reacquireWakeLock();
+});
+window.addEventListener("hashchange", () => {
+  if (state.bundle) handleHandoffHash().then((handled) => { if (handled) render(); });
+});
 window.addEventListener("resize", onViewportChange);
 window.visualViewport?.addEventListener("resize", onViewportChange);
 window.visualViewport?.addEventListener("scroll", syncViewport);

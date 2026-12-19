@@ -30,6 +30,7 @@ const PATHS = {
   als: `<path d="M12 6v4"/><path d="M5.5 18a7 7 0 0 1 13 0"/><path d="M4 20.5h16"/><path d="M5.5 7.5 4 6M18.5 7.5 20 6"/>`,
   sources: `<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/>`,
   interventions: `<path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/>`,
+  qr: `<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M6 6h2v2H6zM16 6h2v2h-2zM6 16h2v2H6z"/><path d="M14 14h2v2h-2zM18 14h2.5v2.5M14 18h2.5v2.5M18 18h2v2h-2z"/>`,
 };
 
 export function icon(name, cls = "") {

@@ -1109,6 +1109,32 @@ button:disabled { opacity: 0.42; cursor: default; }
 .list-block { display: flex; flex-direction: column; gap: 4px; }
 
 /* Call Hub */
+.patient-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  flex: none;
+}
+.patient-row .patient-card {
+  flex: 3;
+  min-width: 0;
+  width: auto;
+}
+.scan-qr-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 62px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--blue-bg);
+  border-color: var(--blue-border);
+  color: var(--blue-ink);
+}
+.scan-qr-btn .icon { width: 22px; height: 22px; }
+
 .patient-card {
   display: flex;
   align-items: center;
@@ -1303,6 +1329,79 @@ button:disabled { opacity: 0.42; cursor: default; }
 .dot.caution { background: var(--yellow); }
 .dot.warn { background: var(--orange); }
 .dot.hold { background: var(--red); }
+
+/* QR Share & Scan views */
+.qr-stage {
+  justify-content: space-between;
+  align-items: center;
+}
+.qr-frame {
+  width: min(100%, 360px);
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.qr-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.qr-meta {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+}
+.scan-box {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 200px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #05080c;
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scan-reticle {
+  position: absolute;
+  width: min(62%, 220px);
+  aspect-ratio: 1 / 1;
+  border: 3px solid var(--blue-border);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.scan-file-label {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.scan-file-label input { display: none; }
 
 .readiness-card {
   border-left: 4px solid var(--green);
