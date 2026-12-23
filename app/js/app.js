@@ -219,23 +219,8 @@ function bottomNav() {
   </nav>`;
 }
 
-function pager(page, pages) {
-  if (pages <= 1) return "";
-  return `<div class="pager">
-    <button data-act="prev" ${page <= 0 ? "disabled" : ""}>Prev</button>
-    <button disabled class="num">${page + 1} / ${pages}</button>
-    <button data-act="next" ${page >= pages - 1 ? "disabled" : ""}>Next</button>
-  </div>`;
-}
-
 function note() {
   return `<p class="note">Reference aid only. Local agency SOP and medical command govern. Patient data stays on this device.</p>`;
-}
-
-function pageSlice(items, page, size) {
-  const fitted = frame().fitSize ? Math.min(size, frame().fitSize) : size;
-  const start = page * fitted;
-  return { slice: items.slice(start, start + fitted), pages: Math.max(1, Math.ceil(items.length / fitted)), size: fitted };
 }
 
 function dobBand() {
@@ -654,7 +639,9 @@ function callHub() {
   const empty = isCallEmpty(state.call);
   const lastVital = state.call.vitals.length ? state.call.vitals[state.call.vitals.length - 1] : null;
   const vitalHint = lastVital ? `${state.call.vitals.length} · ${lastVital.time}` : "HR, BP, SpO2, RR...";
-  const ccHint = state.call.cc ? state.call.cc : (state.call.hpi ? "HPI entered" : "Complaint & onset");
+  const ccHint = state.call.hpi
+    ? state.call.hpi.replace(/\s+/g, " ").trim()
+    : (state.call.cc ? "CC entered · Add HPI" : "Complaint & onset");
   const hasMedOrAllergy = Boolean((state.call.medications || []).length || (state.call.allergies || []).length);
   const medHint = hasMedOrAllergy
     ? `${listHint("medications", "No meds")} · ${listHint("allergies", "No allergies")}`
@@ -919,21 +906,19 @@ function readingStatusClass(reading) {
 
 function vitalsView() {
   const groups = groupVitals(state.call.vitals);
-  const { slice, pages } = pageSlice(groups, frame().page, 3);
   return `${header("Vitals", true)}
     <div class="stage">
       <div class="vital-pick">
         ${VITAL_BUTTONS.map(([id, name, cls]) => `<button class="${cls}" data-act="vital" data-kind="${id}">${name}</button>`).join("")}
       </div>
       <div class="vital-log">
-        ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((reading) => {
+        ${groups.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((reading) => {
           const cls = readingStatusClass(reading);
           const flag = shortFlag(reading.flag);
           return `<button class="vital-row" data-act="editvital" data-id="${esc(reading.id)}"><span class="num">${esc(vitalLabel(reading))}</span>${flag ? `<span class="vital-flag-pill ${cls}">${esc(flag)}</span>` : ""}</button>`;
         }).join("")}</div>`).join("") || `<div class="card"><span class="muted">No vitals yet.</span></div>`}
       </div>
     </div>
-    ${pager(frame().page, pages)}
     ${bottomNav()}`;
 }
 
@@ -1257,14 +1242,12 @@ function pmhView() {
   const query = state.draft.query || "";
   const sugg = suggestHtml("pmh", query);
   const chips = realChips("pmh");
-  const chipPage = pageSlice(chips, frame().page, 6);
   return `${header("PMH", true)}
     <div class="stage">
       ${searchRow("pmh", "query", "Search or type a condition", query)}
       <div class="suggest" id="suggest-pmh">${sugg.html}</div>
-      <div class="chips">${chipPage.slice.map((item) => chipButton("pmh", item)).join("")}</div>
+      <div class="chips chips-scroll">${chips.map((item) => chipButton("pmh", item)).join("")}</div>
     </div>
-    ${pager(frame().page, chipPage.pages)}
     ${note()}`;
 }
 
@@ -1277,26 +1260,26 @@ function medsView() {
   const medBadge = isNoneList("medications") ? "None" : String(medChips.length);
   const allergyBadge = isNoneList("allergies") ? "NKDA" : String(allergyChips.length);
 
-  const chipPage = activeTab === "medications"
-    ? pageSlice(medChips, frame().page, 6)
-    : pageSlice(allergyChips, frame().page, 6);
-
   const tabBody = activeTab === "medications"
     ? (() => {
         const sugg = suggestHtml("medications", medQuery);
         return `<div class="list-block">
             ${searchRow("medications", "medQuery", "Search medications", medQuery)}
             <div class="suggest" id="suggest-medications">${sugg.html}</div>
-            <div class="chips">${chipPage.slice.map((item) => chipButton("medications", item)).join("")}</div>
-          </div>
-          <div id="med-pmh-slot">${medPmhPromptHtml(sugg.matches.length > 0 || Boolean(medQuery.trim()))}</div>`;
+            <div class="meds-scroll">
+              <div class="chips">${medChips.map((item) => chipButton("medications", item)).join("")}</div>
+              <div id="med-pmh-slot">${medPmhPromptHtml(sugg.matches.length > 0 || Boolean(medQuery.trim()))}</div>
+            </div>
+          </div>`;
       })()
     : (() => {
         const sugg = suggestHtml("allergies", allergyQuery);
         return `<div class="list-block">
             ${searchRow("allergies", "allergyQuery", "Search allergies", allergyQuery)}
             <div class="suggest" id="suggest-allergies">${sugg.html}</div>
-            <div class="chips">${chipPage.slice.map((item) => chipButton("allergies", item)).join("")}</div>
+            <div class="meds-scroll">
+              <div class="chips">${allergyChips.map((item) => chipButton("allergies", item)).join("")}</div>
+            </div>
           </div>`;
       })();
 
@@ -1312,7 +1295,6 @@ function medsView() {
       </div>
       ${tabBody}
     </div>
-    ${pager(frame().page, chipPage.pages)}
     ${note()}`;
 }
 
@@ -1437,7 +1419,6 @@ function interventionsView() {
   const band = effectiveBand();
   const logged = (state.call.interventions || []).slice();
   const groups = groupVitals(logged); // Reuses chronological minute grouping!
-  const { slice, pages } = pageSlice(groups, frame().page, 2);
   const armed = state.draft.armedChip;
   const toast = state.toast ? `<div class="banner ok">${esc(state.toast)}</div>` : "";
 
@@ -1481,7 +1462,7 @@ function interventionsView() {
         </div>
       </div>
       <div class="vital-log">
-        ${slice.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((item) => {
+        ${groups.map((group) => `<div class="card vital-group"><div class="kicker num">${esc(group.time)}</div>${group.readings.map((item) => {
           const on = armed && armed.list === "interventions" && armed.value === item.id;
           if (on) {
             return `<button class="vital-row armed-row" data-act="confirm-drop-int" data-id="${esc(item.id)}">Remove ${esc(item.short || item.label)}?</button>`;
@@ -1490,7 +1471,6 @@ function interventionsView() {
         }).join("")}</div>`).join("") || `<div class="card"><span class="muted">No interventions yet.</span></div>`}
       </div>
     </div>
-    ${pager(frame().page, pages)}
     ${bottomNav()}`;
 }
 
@@ -1924,8 +1904,6 @@ async function onAct(button, paneWs = null) {
     return render();
   }
   if (act === "workspace") return switchWorkspace(button.dataset.ws);
-  if (act === "prev") { frame(ws).page = Math.max(0, frame(ws).page - 1); frame(ws).fitSize = 0; return render(); }
-  if (act === "next") { frame(ws).page += 1; frame(ws).fitSize = 0; return render(); }
   if (act === "category") {
     const category = categoryById(button.dataset.id);
     const variation = selectedVariation(category);
@@ -2434,6 +2412,9 @@ function vitalKey(key) {
 function addListValue(list, value) {
   const current = state.call[list].filter((item) => item !== "None" && item !== "NKDA");
   if (!current.includes(value)) current.push(value);
+  if (list === "medications") {
+    current.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  }
   state.call[list] = current;
   if (list === "pmh") state.draft.query = "";
   if (list === "medications") state.draft.medQuery = "";

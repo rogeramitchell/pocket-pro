@@ -892,9 +892,11 @@ button:disabled { opacity: 0.42; cursor: default; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
 }
-.vital-group { display: flex; flex-direction: column; gap: 3px; }
+.vital-group { display: flex; flex-direction: column; gap: 3px; flex: none; }
 .vital-row {
   min-height: 36px;
   width: 100%;
@@ -1175,7 +1177,26 @@ button:disabled { opacity: 0.42; cursor: default; }
   color: var(--blue-ink);
 }
 .meds-stage { gap: 8px; }
-.list-block { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.list-block { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+.chips-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-content: flex-start;
+  padding-bottom: 4px;
+}
+.meds-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+.meds-scroll .chips { flex: none; }
 
 /* Call Hub */
 .patient-row {

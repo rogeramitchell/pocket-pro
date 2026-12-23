@@ -217,7 +217,9 @@ export async function decodeCallQrPayload(raw, vitalsRef) {
   call.cc = String(data.c || "");
   call.hpi = String(data.h || "");
   call.pmh = Array.isArray(data.p) ? data.p.map(String) : [];
-  call.medications = Array.isArray(data.m) ? data.m.map(String) : [];
+  call.medications = Array.isArray(data.m)
+    ? data.m.map(String).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+    : [];
   call.allergies = Array.isArray(data.a) ? data.a.map(String) : [];
   call.vitals = (Array.isArray(data.vt) ? data.vt.map(expandVital).filter(Boolean) : []).map((r) => {
     if (vitalsRef && !r.range && r.kind !== "lungs") {

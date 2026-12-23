@@ -1439,3 +1439,79 @@ test("debounced non-destructive typeahead, Meds/Allergies tabs, PMH condition ch
   expect(openedUrl.startsWith("blob:")).toBe(true);
   await expect(page.locator("#handoff-status")).toContainText("Opened printable sheet");
 });
+
+test("scrollable call lists without pagination, alphabetical home meds, and HPI hint on CC + HPI tile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.evaluate(() => {
+    const call = {
+      firstName: "Jane",
+      lastName: "Doe",
+      dob: "1980-01-15",
+      cc: "Chest pain",
+      hpi: "",
+      pmh: ["Asthma", "Diabetes", "Hypertension", "COPD", "Atrial fibrillation", "Heart failure", "Stroke", "CAD"],
+      medications: ["Vyvanse (lisdexamfetamine)"],
+      allergies: ["Penicillin", "Sulfa", "Aspirin", "Codeine", "Latex", "Shellfish", "Contrast"],
+      vitals: [
+        { id: "v1", time: "10:01", kind: "hr", value: 80, flag: "NORMAL", status: "normal" },
+        { id: "v2", time: "10:02", kind: "bp", sbp: 120, dbp: 78, flag: "NORMAL", status: "normal" },
+        { id: "v3", time: "10:03", kind: "spo2", value: 98, flag: "NORMAL", status: "normal" },
+        { id: "v4", time: "10:04", kind: "rr", value: 16, flag: "NORMAL", status: "normal" },
+      ],
+      interventions: [
+        { id: "i1", time: "10:01", label: "Nasal cannula", short: "Nasal", detail: "4 L/min" },
+        { id: "i2", time: "10:02", label: "Aspirin", short: "Aspirin", detail: "324 mg" },
+        { id: "i3", time: "10:03", label: "Own nitroglycerin", short: "Own Nitro", detail: "0.4 mg SL" },
+      ],
+    };
+    localStorage.setItem("pocket-pro-call-v1", JSON.stringify(call));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Call" }).click();
+
+  // Only CC entered -> Patient tile shows CC, CC + HPI tile shows "CC entered · Add HPI"
+  await expect(page.locator(".patient-card")).toContainText("Chest pain");
+  await expect(page.locator('[data-name="complaint"] .hint')).toHaveText("CC entered · Add HPI");
+
+  // Enter HPI -> CC + HPI tile displays concise HPI while Patient tile keeps CC
+  await page.locator('[data-name="complaint"]').click();
+  await page.locator('[data-field="hpi"]').fill("Substernal pressure x20 min");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator(".patient-card")).toContainText("Chest pain");
+  await expect(page.locator('[data-name="complaint"] .hint')).toHaveText("Substernal pressure x20 min");
+
+  // Vitals renders all 4 minute groups cleanly with no pagination
+  await page.getByRole("button", { name: "Vitals" }).click();
+  await expect(page.locator(".pager")).toHaveCount(0);
+  await expect(page.locator(".vital-group")).toHaveCount(4);
+  await page.getByRole("button", { name: "Back" }).click();
+
+  // PMH renders all 8 chips cleanly with no pagination
+  await page.getByRole("button", { name: "PMH" }).click();
+  await expect(page.locator(".pager")).toHaveCount(0);
+  await expect(page.locator(".chips-scroll .med-chip-group")).toHaveCount(8);
+  await page.getByRole("button", { name: "Back" }).click();
+
+  // Meds & Allergies renders all items with no pagination AND sorts meds alphabetically
+  await page.getByRole("button", { name: "Meds & Allergies" }).click();
+  await expect(page.locator(".pager")).toHaveCount(0);
+  for (const q of ["aspirin", "metopr", "atorvast"]) {
+    await page.locator("#medQuery").fill(q);
+    await page.locator("#suggest-medications button").first().click();
+  }
+  const medOrder = await page.locator(".meds-scroll .chip-main").allInnerTexts();
+  const expectedSorted = [...medOrder].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  expect(medOrder).toEqual(expectedSorted);
+  await expect(page.locator(".meds-scroll .chip-main")).toHaveCount(4);
+
+  await page.getByRole("tab", { name: /Allergies/ }).click();
+  await expect(page.locator(".pager")).toHaveCount(0);
+  await expect(page.locator(".meds-scroll .chip")).toHaveCount(7);
+  await page.getByRole("button", { name: "Back" }).click();
+
+  // Interventions renders all 3 minute groups cleanly with no pagination
+  await page.getByRole("button", { name: /Interventions/ }).click();
+  await expect(page.locator(".pager")).toHaveCount(0);
+  await expect(page.locator(".vital-group")).toHaveCount(3);
+});
